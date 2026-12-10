@@ -13,7 +13,7 @@ export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: `${TOOL_COUNT} Free Privacy-First Developer Tools | WebToolkit Pro`,
-  description: `Access Web Toolkit Pro: ${TOOL_COUNT} secure, free client-side developer tools. Offline-first utilities for bulk UUID generation, secure local data conversion, and technical SEO.`,
+  description: `Access ${TOOL_COUNT} secure, free client-side developer tools. Offline-first utilities for JSON, Base64, UUIDs, hashing, regex and SEO — private by design.`,
   keywords: ['wtkpro', 'WebToolkit', 'WebToolkit Pro', 'web toolkit', 'web toolkits', 'developer tools', 'json formatter', 'client-side tools'],
   alternates: {
     canonical: 'https://wtkpro.site/',
@@ -84,7 +84,7 @@ export default function Home() {
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 bg-elevated border border-border rounded-full px-5 py-2 mb-8 text-sm font-mono text-[#00D4B4] uppercase tracking-widest">
             <Shield className="w-4 h-4 shrink-0" />
-            Zero-Server Security Model
+            Free developer tools — nothing uploaded
           </div>
 
           <h1 className="text-[var(--font-size-4xl)] font-bold text-foreground mb-6 leading-[1.1] tracking-tighter">
@@ -95,11 +95,27 @@ export default function Home() {
           </h1>
 
           <p className="text-[var(--font-size-lg)] text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-            Format JSON, encode Base64, count words, test regex and more — every tool is free and runs entirely in your browser. No sign-ups, and your data never leaves your device.
+            Format JSON, test a regex, check a cron job, generate a Dockerfile — paste it in, get the answer, nothing leaves your device.
           </p>
 
           <div className="mb-4">
             <ToolSearch tools={searchTools} />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            <span className="text-sm text-muted-foreground">Popular:</span>
+            {[
+              { name: 'JSON Formatter', href: '/tools/json-formatter/' },
+              { name: 'Regex Tester', href: '/tools/regex-tester/' },
+              { name: 'JWT Decoder', href: '/tools/jwt-decoder-generator/' },
+              { name: 'SQL Toolkit', href: '/tools/sql-toolkit/' },
+              { name: 'Dockerfile Generator', href: '/tools/dockerfile-generator/' },
+              { name: 'Gitignore Generator', href: '/tools/gitignore-generator/' },
+            ].map((t) => (
+              <Link key={t.href} href={t.href} className="px-3 py-1.5 bg-white/70 dark:bg-[#0D1526]/70 border border-gray-200 dark:border-[#1E2D47] rounded-full text-xs font-bold text-gray-700 dark:text-white hover:border-[#00D4B4]/50">
+                {t.name}
+              </Link>
+            ))}
           </div>
           
           <div className="text-sm font-medium text-muted-foreground mb-8">
@@ -183,6 +199,65 @@ export default function Home() {
             <Link href="/tools/" prefetch={false} className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 font-black text-lg hover:gap-3 transition-all uppercase tracking-widest text-sm">
               View All {TOOL_COUNT} Tools <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* New developer tools */}
+      <section className="py-[var(--space-lg)] bg-transparent">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-[var(--font-size-3xl)] font-black text-gray-900 dark:text-white mb-4">New for developers</h2>
+            <p className="text-[var(--font-size-lg)] text-gray-500 dark:text-slate-400 max-w-xl mx-auto">Eight tools developers kept asking for. Same promise as the rest: free, no sign-up, nothing uploaded.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { name: 'TOML to YAML Converter', href: '/tools/toml-yaml-converter/', desc: 'Convert TOML config to YAML, or JSON to TOML.' },
+              { name: 'Gitignore Generator', href: '/tools/gitignore-generator/', desc: 'A clean .gitignore for your stack, in seconds.' },
+              { name: 'Dockerfile Generator', href: '/tools/dockerfile-generator/', desc: 'A production-ready Dockerfile, multi-stage included.' },
+              { name: 'Semver Checker', href: '/tools/semver-checker/', desc: 'Compare versions and test ranges like ^1.2.0.' },
+              { name: 'YAML Formatter', href: '/tools/yaml-formatter/', desc: 'Fix messy YAML, with the broken line named.' },
+              { name: 'JSON Schema Validator', href: '/tools/json-schema-validator/', desc: 'Every validation error, with its exact path.' },
+              { name: 'HTTP Status Codes', href: '/tools/http-status-codes/', desc: 'What 404, 429 and 500 mean, and when to use them.' },
+              { name: 'Env File Validator', href: '/tools/env-file-validator/', desc: 'Find .env mistakes before they break your app.' },
+            ].map((tool) => (
+              <Link key={tool.href} href={tool.href} className="card-premium p-6 group flex flex-col items-start h-full">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{tool.name}</h3>
+                <p className="text-sm text-gray-500 dark:text-slate-400 mb-4 flex-grow">{tool.desc}</p>
+                <span className="text-sm font-mono text-[#00D4B4] uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all mt-auto">
+                  Try it free <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Developer workflows — chain tools instead of hunting for them */}
+      <section className="py-[var(--space-lg)] bg-transparent">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-[var(--font-size-3xl)] font-black text-gray-900 dark:text-white mb-4">Workflows, not just tools</h2>
+            <p className="text-[var(--font-size-lg)] text-gray-500 dark:text-slate-400 max-w-xl mx-auto">The jobs developers actually do, as a chain of tools. Start at step one and follow the arrows.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { title: 'Ship JSON safely', steps: [['Format it', '/tools/json-formatter/'], ['Validate it', '/tools/json-schema-validator/'], ['Convert it', '/tools/json-yaml-jsonl-converter/']] },
+              { title: 'Set up a project', steps: [['Ignore the junk', '/tools/gitignore-generator/'], ['Scaffold .env', '/tools/dotenv-generator/'], ['Check the .env', '/tools/env-file-validator/'], ['Containerise it', '/tools/dockerfile-generator/']] },
+              { title: 'Debug an API', steps: [['Read the status', '/tools/http-status-codes/'], ['Test the endpoint', '/tools/api-endpoint-verifier/'], ['Turn curl into code', '/tools/curl-converter/'], ['Decode the token', '/tools/jwt-decoder-generator/']] },
+            ].map((flow) => (
+              <div key={flow.title} className="card-premium p-6">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">{flow.title}</h3>
+                <ol className="space-y-3">
+                  {flow.steps.map(([label, href], i) => (
+                    <li key={href} className="flex items-center gap-3">
+                      <span className="w-6 h-6 rounded-full bg-[#00D4B4]/10 text-[#00D4B4] text-xs font-black flex items-center justify-center shrink-0">{i + 1}</span>
+                      <Link href={href} className="text-sm font-bold text-gray-900 dark:text-white hover:text-[#00D4B4]">{label} →</Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -313,7 +388,7 @@ export default function Home() {
               "name": "Is WebToolkit Pro entirely free?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": `Yes, all ${TOOL_COUNT} developer tools in our directory are 100% free for individual developers. There are no sign-ups, no paywalls, and no hidden subscriptions. We charge only for our Enterprise Desktop compliance product.`
+                "text": `Yes, all ${TOOL_COUNT} developer tools in our directory are 100% free for everyone, free forever. There are no sign-ups, no paywalls, and no hidden subscriptions.`
               }
             }]
           })

@@ -1,235 +1,136 @@
 ---
-title: "Achieving a 3ms TTFB: Edge Caching & Core Web Vitals (2026)"
-slug: "3ms-ttfb-performance-study"
-meta-description: "Learn how we achieved a 3ms Time to First Byte (TTFB) by optimizing Vercel Edge caching, Stale-While-Revalidate protocols, and Brotli compression levels."
-meta-keywords: "TTFB optimization, Edge Caching, Vercel Edge, Next.js Performance, 3ms TTFB, CDN performance architecture, Brotli compression ratios, TLS 1.3 handshake latency, how to improve ttfb, stale-while-revalidate nextjs"
-canonical: "https://wtkpro.site/blog/3ms-ttfb-performance-study/"
-article:published_time: "2026-04-24"
-article:modified_time: "2026-06-14"
-article:author: "Abu Sufyan"
-article:section: "Engineering"
-article:tag: "Performance, Edge-Computing"
-og:title: "Achieving a 3ms TTFB: Edge Caching & Core Web Vitals"
-og:description: "Learn how we achieved a 3ms Time to First Byte (TTFB) by optimizing Vercel Edge caching, Stale-While-Revalidate protocols, and Brotli compression levels."
-og:image: "https://wtkpro.site/blog/3ms-ttfb-performance-study.jpg"
-og:type: "article"
-twitter:card: "summary_large_image"
-robots: "index, follow"
+title: "TTFB, Measured: How to Time Your First Byte With curl and Read the Result"
+seoTitle: "TTFB Measured: How to Time Your First Byte With curl"
+description: "What Time to First Byte actually measures, how to time it yourself with one curl command, what a real measurement looks like, and the two levers that move it: edge caching and compression level."
+date: '2026-04-24'
+lastUpdated: '2026-12-10'
+category: "Engineering"
+tags: ["Performance", "Edge-Computing", "TTFB", "Caching"]
+keywords: ["ttfb optimization", "measure ttfb curl", "time to first byte", "edge caching", "stale-while-revalidate", "brotli compression"]
+readTime: '7 min read'
+tldr: "TTFB is the time from request to first byte: DNS + TCP + TLS + server processing + transport. Measure it with curl's time_starttransfer, compare runs from the same machine, and move it with edge caching (serve from RAM, revalidate in the background) and sane compression levels — not with a target number copied from someone else's dashboard."
+author: "Abu Sufyan"
+image: "/blog/3ms-ttfb-performance-study.jpg"
+imageAlt: "Measuring Time to First Byte"
+expertTips:
+  - "Compare TTFB runs from the same machine and network. A number measured from another continent is not comparable to yours."
+  - "A single curl run is noise — run it three times and look at the spread before concluding anything."
+  - "Serve cacheable HTML from the edge and revalidate in the background (stale-while-revalidate) instead of making the first visitor pay for a rebuild."
+faqs:
+  - q: "What is a good TTFB?"
+    a: "Google's Web Vitals guidance treats under 800ms as good for the 75th percentile of real users, but the useful comparison is your own site before and after a change, measured the same way. A single global number is not a meaningful target — distance alone puts a floor under it."
+  - q: "Why does TTFB vary so much between runs?"
+    a: "Because it includes DNS, TCP, TLS, server work, and transport. A cold cache, a cold serverless function, a DNS miss, or a longer route each add their own delay, so consecutive runs of the same URL can differ by hundreds of milliseconds."
+  - q: "Does stale-while-revalidate make content stale?"
+    a: "It serves the cached copy instantly and refreshes it in the background, so a visitor can see content up to the revalidation window old. Set the window to match how fresh the page needs to be — a marketing page tolerates a day, a price page does not."
+  - q: "Should I use Brotli level 11?"
+    a: "For files compressed once at build time, yes — the cost is paid once. For responses compressed on the fly per request, use a lower level (around 4): level 11 spends far more CPU per request for a small size saving, and that CPU time sits inside TTFB."
 ---
 
-[Home](https://wtkpro.site/) / [Blog](https://wtkpro.site/blog/) / Achieving a 3ms TTFB: Edge Caching & Core Web Vitals (2026)
+## Quick answer
 
-# Achieving a 3ms TTFB: Edge Caching & Core Web Vitals (2026)
+Time to First Byte (TTFB) is the time from sending a request to receiving the first byte of the response. It is a sum — DNS lookup, TCP handshake, TLS negotiation, server processing, and transport — not a single thing, which is why it varies and why a single "good" number is misleading. The honest way to work with it is to measure it yourself, the same way, several times, and change one thing at a time. This post shows the measurement, a real run with real numbers, and the two levers that actually move TTFB.
 
-**How to migrate API logic to Edge networks and leverage SWR to achieve near-instantaneous server response times.**
+## Measure it yourself with curl
 
-*Published April 24, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-Stack Systems Engineer*
+One command, no setup. The `-w` flag prints timings after the request:
 
----
+```bash
+curl -s -o /dev/null -w "ttfb=%{time_starttransfer}s total=%{time_total}s size=%{size_download}B code=%{http_code}\n" \
+  https://wtkpro.site/blog/jwt-decode-without-sending-to-server/
+```
 
-## Quick Answer
+- `time_starttransfer` — TTFB: when the first byte arrived.
+- `time_total` — the whole request, including downloading the body.
+- `size_download` — bytes received, so you can tell whether you measured the page you think you did.
+- `http_code` — 200 means the timing is for a real page, not an error.
 
-To achieve a 3ms Time to First Byte (TTFB), you must completely bypass origin server computations and database lookups during the initial request. This is accomplished by deploying your frontend to a global Edge CDN, utilizing a strict `stale-while-revalidate` (SWR) caching directive to serve from RAM, and optimizing dynamic Brotli compression to Level 4 instead of Level 11 to avoid CPU bottlenecks.
+Run it three times and look at the spread. Here is a real run, measured from this VM on 2026-12-10 (behind an egress proxy, so the absolute numbers reflect that path — the point is the method and the variation, not the values):
 
-👉 **[Try the IP & Geo Lookup Tool free →](/tools/what-is-my-ip/)** — Test your local network routing and latency directly from your browser.
+```text
+ttfb=0.978379s total=1.157184s size=256645B code=200
+ttfb=0.459153s total=0.636442s size=256645B code=200
+ttfb=0.417785s total=0.599425s size=256645B code=200
+```
 
----
+Three runs of the same URL: 978ms, 459ms, 418ms. The first run was more than twice the third. Same page, same machine, seconds apart — the difference is cache warmth, route, and server state, all of which live inside TTFB. Anyone quoting a single TTFB number to one decimal place is quoting noise. Compare runs from the same machine, and compare medians, not single shots.
 
-## Why This Happens (In-Depth Analysis)
+To split TTFB into its stages, ask curl for each one:
 
-Three months ago, I was looking at our Web Vitals dashboard and noticed our Next.js App Router API was occasionally serving users a brutal 400ms Time to First Byte (TTFB). We were running on Vercel's global Edge network. We were supposed to be getting 10ms responses. So what was going wrong?
+```bash
+curl -s -o /dev/null -w "dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s\n" \
+  https://wtkpro.site/blog/jwt-decode-without-sending-to-server/
+```
 
-After attaching DataDog tracers to our edge functions, I realized we had fundamentally misunderstood how `Cache-Control` headers behave during V8 isolate cold starts. We were blindly trusting the defaults. 
+- `time_namelookup` — DNS. High on first contact with a new domain, near zero when cached.
+- `time_connect` — TCP handshake. One round trip.
+- `time_appconnect` — TLS handshake completion. The gap between this and `time_connect` is the TLS cost.
+- `time_starttransfer` minus `time_appconnect` — everything the server did, plus transport.
 
-Time to First Byte (TTFB) is the exact time it takes for a user's browser to receive the very first packet of data from your server. In 2026, if you can't hit a TTFB under 50ms, Google's Helpful Content system will silently demote your Core Web Vitals scores. The reality is that physics plays a huge role here. The speed of light in a fiber-optic cable is roughly 200,000 km/s. If a user in Singapore requests a server located in Virginia, USA (roughly 15,000 km), the physical round-trip time (RTT) is 150ms. The only way to bypass this physical limit is to replicate content to edge servers located physically close to the user.
+If `time_appconnect` is most of your TTFB, the problem is handshake cost (consider session resumption, HTTP/2 or HTTP/3). If the gap after `time_appconnect` dominates, the problem is server work or distance.
 
-But proximity isn't enough. Here are the raw architectural bottlenecks we discovered:
+## Why distance puts a floor under TTFB
 
-1. **Brotli Level 11 CPU Spikes:** I had set our compression to the maximum level (11) thinking it would speed up the network transfer. However, Brotli Level 11 requires immense CPU cycles to build the compression tree. For dynamic edge responses, this added 150ms of blocking computation before the first byte was sent.
-2. **Cold Start Latency:** Relying on on-demand serverless functions meant that when traffic spiked, new V8 isolates had to boot up, parse the JavaScript bundles, and execute. This routinely added 300ms to responses.
-3. **Synchronous Revalidation:** We were using a standard `max-age` cache. When the cache expired, the very next user would be forced to wait for the entire origin server round-trip before getting a response.
+Light in a fibre-optic cable travels at roughly 200,000 km/s. A user in Singapore requesting a server in Virginia, USA — about 15,000 km away — faces a physical round-trip floor of about 150ms (15,000 km ÷ 200,000 km/s = 75ms one way, 150ms return) before any server does any work at all. No amount of code optimisation beats physics; the only answer to distance is proximity — serve the response from an edge node near the user, so the round trip is short.
 
----
+That is also why a single global TTFB target is not meaningful. A page served from an edge node 50 km away and the same page served from an origin 15,000 km away will never have the same TTFB, and neither number says anything about the other. Measure from where your users are, and compare like with like.
 
-## How to Fix It (Step-by-Step Tutorial)
+## Lever 1: serve from the edge, revalidate in the background
 
-Fixing a 400ms TTFB requires moving the computation out of the critical request path. Here is how we engineered our 3ms response times.
-
-### 1. Implement Stale-While-Revalidate (SWR) Caching
-
-To serve a page in 3ms, the Edge Node must never wait for backend computations, database queries, or serverless cold starts. The content must reside directly in the edge node's local Random Access Memory (RAM). 
-
-We achieved this by forcing aggressive Incremental Static Regeneration (ISR) using `stale-while-revalidate`:
+The largest single reduction in TTFB comes from not doing work during the request at all. If the HTML is already rendered and sitting in an edge node's memory, the first byte can go out immediately; the work of refreshing it happens afterwards, in the background. That is `stale-while-revalidate`:
 
 ```http
 Cache-Control: public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400
 ```
 
-*   **`public, max-age=0`:** Tells the user's browser *not* to cache the HTML file locally. If we update the site layout, we need them to request the fresh structure immediately, not load a stale local file.
-*   **`s-maxage=31536000`:** Tells the Edge CDN to hold the pre-rendered HTML in its cache for a full year. 
-*   **`stale-while-revalidate=86400`:** When a user requests a page older than 24 hours, the Edge node still returns the stale cached page instantly (yielding our 3ms TTFB). In the background, it triggers a non-blocking process to rebuild the page with fresh data.
+What each part does:
 
-### 2. Tune Brotli Compression Levels for Edge Execution
+- **`public, max-age=0`** — the visitor's browser does not cache the HTML. If you change the layout, the next visit fetches fresh markup instead of showing a stale local copy.
+- **`s-maxage=31536000`** — shared caches (the edge CDN) may hold the pre-rendered HTML for up to a year.
+- **`stale-while-revalidate=86400`** — when a request arrives for a copy older than the window, the edge node still returns the cached page immediately, and triggers a non-blocking rebuild in the background. The visitor who triggered the rebuild never waits for it.
 
-Once the Edge node retrieves the HTML from RAM, it must compress it before transmitting it over the TCP wire. Brotli outperforms Gzip because it uses a pre-compiled dictionary of 13,000 common HTML/CSS syntax words.
+The trade-off is freshness: a visitor can receive a page up to the revalidation window old. Set the window to match the page — a marketing page tolerates a day, a page showing a price or a stock level does not. And note what this does *not* do: it does not make a cold, uncached, dynamic page fast. The first request after a deploy, or for a page nobody has visited, still pays for the full render.
 
-However, you must separate static build-time compression from dynamic edge compression:
+## Lever 2: do not pay maximum compression cost per request
+
+Brotli compresses better than Gzip, partly because it ships with a built-in dictionary of common web text. But compression level is a trade-off between size and CPU time, and that CPU time sits inside TTFB when compression happens per request.
+
+The rule is simple: **compress once at build time, compress cheaply at request time.**
+
+- **Static assets (build time):** use the highest level you like — Brotli 11, for example. The cost is paid once when you build, never by a visitor.
+- **Dynamic responses (request time):** use a moderate level, around Brotli 4. Level 11 spends far more CPU building its compression tree for a small additional size saving, and every millisecond of that CPU time delays the first byte.
+
+In a Next.js config that looks like this — compression handled by the platform at a sane default, not cranked to maximum in application code:
 
 ```javascript
-// next.config.js
+// next.config.js — let the platform compress; do not set level 11 per request
 module.exports = {
-  // Use Vercel's optimized defaults for dynamic routes (Brotli Level 4)
-  compress: true, 
-  
-  // Custom headers to ensure origin doesn't double-compress
-  async headers() {
-    return [
-      {
-        source: '/api/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, s-maxage=86400, stale-while-revalidate=43200' }
-        ],
-      },
-    ]
-  }
-}
+  compress: true,
+};
 ```
 
-*   **Static Assets:** Pre-compress your CSS, JS, and Fonts at build time using Brotli Level 11. The CPU cost is paid once during CI/CD.
-*   **Dynamic Responses:** Let the Edge server compress API JSON or dynamic HTML on the fly using Brotli Level 4. It executes with sub-millisecond CPU overhead.
+If you are setting compression levels yourself, check whether the response is compressed per request or once at build time before choosing the level. That distinction matters more than the level itself.
 
-### 3. Eliminate Main-Thread Blocks
+## What not to conclude from TTFB
 
-An instantaneous TTFB is useless if your page is packed with heavy, blocking JavaScript files that lock up the browser's main rendering thread. Move all third-party analytics to non-blocking background execution using asynchronous strategies.
+- **A single fast number proves nothing.** One 3ms reading from a warm edge cache next door is a measurement of a warm cache, not of your site. Report the distribution (median, p75, p95) from real-user data if you have it, or at minimum three curl runs from the same machine.
+- **TTFB is not page speed.** A fast first byte followed by a 2 MB render-blocking bundle is still a slow page. TTFB is one input to Core Web Vitals (it feeds LCP), not a substitute for them.
+- **Do not chase someone else's number.** A TTFB measured from a different city, a different network, or a different cache state is not comparable to yours. The comparison that matters is your site, measured the same way, before and after a change.
 
-```tsx
-import Script from 'next/script'
+## Frequently asked questions
 
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <Script
-          id="gtag-init"
-          src="https://www.googletagmanager.com/gtag/js?id=G-123"
-          strategy="lazyOnload" // Postpones loading until the page is fully interactive
-        />
-      </body>
-    </html>
-  )
-}
-```
+**Q: What is a good TTFB?**
 
-### Faster way: use Ping & Latency Testing Tools
+A: Google's Web Vitals guidance treats under 800ms as good for the 75th percentile of real users, but the useful comparison is your own site before and after a change, measured the same way. A single global number is not a meaningful target — distance alone puts a floor under it.
 
-Measuring TTFB correctly is vital. Stop using Chrome DevTools to measure network latency—Chrome includes DNS resolution and layout render blocks in its TTFB metric. I had to use raw `curl` commands to see the actual server response times. You can use our [IP Address & Geo Lookup](/tools/what-is-my-ip/) to quickly identify where you are testing from and ensure your edge routing is behaving as expected without writing complex terminal commands.
+**Q: Why does TTFB vary so much between runs?**
 
----
+A: Because it includes DNS, TCP, TLS, server work, and transport. A cold cache, a cold serverless function, a DNS miss, or a longer route each add their own delay, so consecutive runs of the same URL can differ by hundreds of milliseconds.
 
-## Edge Cases Most Guides Miss
+**Q: Does stale-while-revalidate make content stale?**
 
-**The TCP Head-of-Line Blocking Problem**
-Even with a 3ms server response, users on poor networks may experience delays due to TCP packet loss. TCP requires packets to arrive in order. If packet #2 drops, packet #3 cannot be processed until #2 is retransmitted. To solve this, ensure your CDN is utilizing HTTP/3 (QUIC), which runs over UDP and allows independent data streams to process out of order.
+A: It serves the cached copy instantly and refreshes it in the background, so a visitor can see content up to the revalidation window old. Set the window to match how fresh the page needs to be — a marketing page tolerates a day, a price page does not.
 
-**Cache Header Conflicts**
-If you have multiple CDN layers (e.g., Cloudflare in front of Vercel), your outer CDN might strip or override the `stale-while-revalidate` directive. Always verify your HTTP response headers in production to ensure the inner `Cache-Control` rules propagate fully to the user.
+**Q: Should I use Brotli level 11?**
 
-**Vary Headers Destroying Cache Hit Ratios**
-Be incredibly careful with the `Vary` header. If your server sends `Vary: User-Agent`, your CDN will create a separate cache entry for every single browser version that visits your site, plunging your cache hit ratio to near zero. Only vary by necessary parameters like `Accept-Encoding`.
-
----
-
-## Comprehensive FAQ
-
-### What is the physical limit of web response times?
-The physical limit is dictated by the speed of light. In a fiber-optic cable, light travels roughly 200,000 km/s. If a user in Singapore requests a server in Virginia (15,000 km away), the absolute minimum round-trip time is 150ms. Replicating content to global edge servers is the only way to bypass this limitation.
-
-### How does stale-while-revalidate prevent caching delays?
-The Stale-While-Revalidate (SWR) cache strategy returns existing cached content instantly to the user (achieving that 3ms TTFB) while simultaneously triggering a non-blocking background network request to fetch and rebuild the data. The next user will receive the freshly built content.
-
-### Why does Brotli compress web assets better than Gzip?
-Brotli utilizes a modern compression algorithm paired with a built-in static dictionary containing over 13,000 common words, phrases, and standard HTML/CSS/JS syntax structures. Gzip, on the other hand, must build its compression dictionary from scratch for every single file it processes.
-
-### Does a fast TTFB guarantee good Core Web Vitals?
-No. TTFB is a foundational metric, but if your page contains heavy JavaScript payloads, unoptimized images, or render-blocking CSS, your Largest Contentful Paint (LCP) and Cumulative Layout Shift (CLS) scores will still suffer. A 3ms TTFB simply guarantees the browser can start parsing your code immediately.
-
----
-
-## About the Author
-
-**Abu Sufyan** — Full-stack developer and infrastructure engineer with expertise in edge computing, Vercel/Next.js performance optimization, and distributed systems. Founder of WebToolkit Pro. [GitHub](https://github.com/abusufyan-netizen)
-
----
-
-**Related tools:**
-- [IP Address & Geo Lookup](/tools/what-is-my-ip/) — Check your routing paths and geographical IP data instantly.
-- [JSON Validator & Formatter](/tools/json-formatter/) — Format and validate your JSON API responses locally in your browser.
-
----
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Achieving a 3ms TTFB: Edge Caching & Core Web Vitals (2026)",
-  "description": "Learn how we achieved a 3ms Time to First Byte (TTFB) by optimizing Vercel Edge caching, Stale-While-Revalidate protocols, and Brotli compression levels.",
-  "datePublished": "2026-04-24",
-  "dateModified": "2026-06-14",
-  "author": {
-    "@type": "Person",
-    "name": "Abu Sufyan",
-    "url": "https://github.com/abusufyan-netizen"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "WebToolkit Pro",
-    "url": "https://wtkpro.site"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://wtkpro.site/blog/3ms-ttfb-performance-study/"
-  }
-}
-```
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is the physical limit of web response times?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The physical limit is dictated by the speed of light. In a fiber-optic cable, light travels roughly 200,000 km/s. If a user in Singapore requests a server in Virginia (15,000 km away), the absolute minimum round-trip time is 150ms. Replicating content to global edge servers is the only way to bypass this limitation."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does stale-while-revalidate prevent caching delays?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The Stale-While-Revalidate (SWR) cache strategy returns existing cached content instantly to the user (achieving that 3ms TTFB) while simultaneously triggering a non-blocking background network request to fetch and rebuild the data. The next user will receive the freshly built content."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why does Brotli compress web assets better than Gzip?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Brotli utilizes a modern compression algorithm paired with a built-in static dictionary containing over 13,000 common words, phrases, and standard HTML/CSS/JS syntax structures. Gzip, on the other hand, must build its compression dictionary from scratch for every single file it processes."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does a fast TTFB guarantee good Core Web Vitals?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. TTFB is a foundational metric, but if your page contains heavy JavaScript payloads, unoptimized images, or render-blocking CSS, your Largest Contentful Paint (LCP) and Cumulative Layout Shift (CLS) scores will still suffer. A 3ms TTFB simply guarantees the browser can start parsing your code immediately."
-      }
-    }
-  ]
-}
-```
+A: For files compressed once at build time, yes — the cost is paid once. For responses compressed on the fly per request, use a lower level (around 4): level 11 spends far more CPU per request for a small size saving, and that CPU time sits inside TTFB.

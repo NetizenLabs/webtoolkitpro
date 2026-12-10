@@ -5617,7 +5617,7 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Critical Path CSS Generator — Optimize Above-the-Fold Rendering
+      title: Critical CSS Generator — Speed Up First Paint
       description: Generate the critical CSS needed for your above-the-fold content. Inline these styles to eliminate render-blocking resources and achieve near-instant page loads for better SEO and UX.
     content:
       title: Critical CSS Generator — Boost Your LCP Score
@@ -6029,7 +6029,15 @@ tools:
       description: Generate perfectly optimized viewport and mobile-friendly meta tags. Ensure your site passes the Google Mobile-Friendly test and ranks well in mobile-first indexing.
     content:
       title: Mobile Meta Tag Generator — Optimize for Mobile SEO
-      description: Generate perfectly optimized viewport and mobile-friendly meta tags. Ensure your site passes the Google Mobile-Friendly test and ranks well in mobile-first indexing.
+      description: >-
+        Generate the meta tags that make a page behave on phones: the viewport tag
+        that stops the browser rendering your page at desktop width and zooming
+        out, plus theme-color and Apple-specific tags for a polished mobile
+        presence. Pick your scaling behaviour and the tool emits the exact HTML
+        for your <head>. The one rule that matters: never disable pinch-zoom —
+        maximum-scale=1.0 and user-scalable=no block zooming and fail WCAG 1.4.4.
+        The generator uses maximum-scale=5.0, which keeps zoom available up to
+        500%.
       keywords:
         - viewport meta tag generator
         - optimize site for mobile search
@@ -6039,7 +6047,12 @@ tools:
         - mobile first indexing seo tool
       tldr: Ensure your site is perfectly responsive and search-ready with optimized mobile meta tags.
       entity_definition: Mobile-Friendly Meta Tag Gen is a technical utility for implementing responsive design standards. It generates the 'viewport' tag and legacy tags like 'HandheldFriendly', which are essential for telling browsers and search engines how to scale content on smaller screens, a core requirement for Mobile-First Indexing.
-      how_it_works: Users select their desired scaling behaviors, and the tool provides the exact HTML syntax required for the <head> section.
+      how_it_works: >-
+        Choose how the page should scale — the standard is width=device-width
+        with initial-scale=1.0 — and pick any extras: theme-color for the browser
+        chrome, Apple touch tags, or legacy HandheldFriendly/MobileOptimized tags
+        for old devices. The tool emits the exact <meta> lines to paste into your
+        page's <head>.
       use_cases:
         - Setting up new responsive web projects
         - Fixing 'Content wider than screen' errors in GSC
@@ -6054,16 +6067,41 @@ tools:
           answer: 'Usually: <meta name=''viewport'' content=''width=device-width, initial-scale=1.0''>'
         - question: Does this affect mobile-first indexing?
           answer: Yes. Without a proper viewport tag, Google may assume your site is not mobile-friendly, which can harm your rankings.
-      practical_application: The mobile viewport meta tag dictates how a browser scales a webpage on touch devices. Omitting this tag forces the browser to render the page at a desktop width (usually 980px) and zoom out, completely destroying the mobile layout and causing Google to apply a heavy SEO 'Mobile-unfriendly' penalty.
+        - question: Should I set maximum-scale=1.0 or user-scalable=no?
+          answer: >-
+            No. Both block pinch-zoom, which fails WCAG 1.4.4 (Resize Text) and
+            hurts low-vision users. The generator uses maximum-scale=5.0
+            instead, so users can still zoom to 500% while the layout starts at
+            the right size.
+      practical_application: >-
+        The mobile viewport meta tag dictates how a browser scales a webpage on
+        touch devices. Omitting this tag forces the browser to render the page at
+        a desktop width (usually 980px) and zoom out, completely destroying the
+        mobile layout and causing Google to apply a heavy SEO 'Mobile-unfriendly'
+        penalty. The fix is one line in <head>:
+        <meta name="viewport" content="width=device-width, initial-scale=1.0,
+        maximum-scale=5.0">. Each part does a job: width=device-width makes the
+        layout viewport match the device width, initial-scale=1.0 starts the page
+        unzoomed, and maximum-scale=5.0 leaves pinch-zoom available to 500%
+        instead of blocking it. Add a theme-color tag and the mobile browser
+        chrome matches your site instead of defaulting to white.
       code_blueprints:
         - language: html
           title: Required Responsive Viewport
-          code: |-
-            <!-- Absolutely mandatory for responsive web design -->
+          code: '<!-- Absolutely mandatory for responsive web design -->
+
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
+
             <!-- Apple iOS PWA specific tags -->
+
+            <meta name="apple-mobile-web-app-capable" content="yes">'
+        - language: html
+          title: Theme color and Apple touch tags
+          code: |-
+            <meta name="theme-color" content="#0B1120">
             <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="WTK Pro">
     seo:
       title: Mobile App Meta Tag Generator — iOS & Android Links
       description: Generate Apple Smart App Banner and Android App Link meta tags. Seamlessly route mobile web users to your native app on the App Store or Google Play.
@@ -6367,7 +6405,15 @@ tools:
       description: Identify and visualize complex redirect chains on your website. Audit multiple 301 hops to improve page speed and preserve SEO link equity.
     content:
       title: Redirect Chain Finder — Optimize Your Link Equity
-      description: Identify and visualize complex redirect chains on your website. Audit multiple 301 hops to improve page speed and preserve SEO link equity.
+      description: >-
+        See the full path a URL takes before it lands — every hop, its status
+        code and its type — instead of guessing why a page is slow or losing
+        ranking signal. The tool simulates a crawler walking a sequence of URLs
+        and flags each hop: how many there are, whether each step is a permanent
+        301 or a temporary 302, and where the chain ends. A chain of four or more
+        hops can make Googlebot give up on the link, and every hop costs time and
+        a little link equity. Note that this is a simulator — it maps a chain you
+        enter; to trace a live URL, use the curl command in the code example.
       keywords:
         - identify multiple redirect hops
         - audit redirect chains for seo
@@ -6376,8 +6422,14 @@ tools:
         - seo redirect auditor helper
         - link equity preservation tool
       tldr: Spot and fix performance-draining redirect chains to preserve your link equity and speed up your site.
-      entity_definition: Redirect Chain Finder (Sim) is a technical SEO utility for auditing link paths. It helps developers visualize when a URL goes through multiple redirects (e.g., A -> B -> C) before reaching its destination. Eliminating these 'chains' reduces server load, improves page speed, and ensures search engines can crawl the site more efficiently.
-      how_it_works: The tool simulates a crawler's path through a sequence of URLs, highlighting each 'hop' and its impact on the crawl budget and user experience.
+      entity_definition: Redirect Chain Finder (Sim) is a technical SEO utility for auditing link paths. It helps developers visualize when a URL goes through multiple redirects (e.g., A -> B -> C) before reaching its destination. Eliminating these 'chains' reduces server load, improves page speed, and ensures search engines can crawl your site more efficiently.
+      how_it_works: >-
+        Enter the sequence of URLs a request follows, and the tool lays them out
+        as a timeline: each hop with its status code, 301 or 302, and the latency
+        it adds. It flags loops, counts the hops, and recommends the shortest
+        path — usually pointing the first URL straight at the final destination.
+        To trace a real URL instead of a simulated chain, run the curl command in
+        the code example.
       use_cases:
         - Auditing site-wide migrations
         - Identifying infinite redirect loops
@@ -6392,13 +6444,30 @@ tools:
           answer: Every hop delays the page load and can slightly dilute the 'link juice' passed from the original URL.
         - question: How many redirects are too many?
           answer: Ideally, keep it to one hop. Google may stop following a chain after 5 or more hops.
-      practical_application: Search engine crawlers strictly limit the number of redirects they will follow (crawl budget). A chain of 4 or more redirects (A -> B -> C -> D) will likely cause Googlebot to drop the link entirely. Finding and squashing redirect chains directly to the final 301 target recovers lost PageRank.
+        - question: 301 or 302 — which one should I use for a permanent move?
+          answer: >-
+            301. A 301 (Moved Permanently) tells search engines the move is
+            permanent, so they update their index and pass ranking signal to the
+            new URL. A 302 (Found) means temporary — the old URL keeps its
+            ranking, which is wrong for a move that will never be reversed.
+      practical_application: >-
+        Search engine crawlers strictly limit the number of redirects they will
+        follow (crawl budget). A chain of 4 or more redirects (A -> B -> C -> D)
+        will likely cause Googlebot to drop the link entirely. The classic case is
+        a migration done in stages: /old-page redirects to /interim, which
+        redirects to /new-page, which redirects to /final-page — three hops where
+        one would do. The fix is to point /old-page straight at /final-page with a
+        single 301. A healthy chain looks like this, traced live with curl:
+        http://github.com returns one 301 to https://github.com/ and a 200 —
+        hops=1, code=200. If your trace shows hops=3 or more, collapse the chain
+        to a single hop.
       code_blueprints:
         - language: bash
-          title: cURL Redirect Trace
+          title: Trace a live redirect chain with curl
           code: |-
             # Trace all redirects until the final destination
-            curl -Ls -o /dev/null -w %{url_effective} https://old-domain.com
+            curl -Ls -o /dev/null -w 'final=%{url_effective} hops=%{num_redirects} code=%{http_code}\n' http://github.com
+            # final=https://github.com/ hops=1 code=200
     seo:
       title: Redirect Chain Checker — Analyze 301 HTTP Redirects
       description: Trace the path of HTTP redirects. Identify infinite loops and long redirect chains that harm your SEO crawl budget and slow down page load times.
@@ -7686,7 +7755,14 @@ tools:
       description: Translate text to Morse code or the NATO phonetic alphabet instantly. A professional utility for radio communication, technical naming, and secure messaging.
     content:
       title: Morse Code & Phonetic Converter — Instant Translation
-      description: Translate text to Morse code or the NATO phonetic alphabet instantly. A professional utility for radio communication, technical naming, and secure messaging.
+      description: >-
+        Translate text to Morse code or the NATO phonetic alphabet, and back.
+        Morse maps each letter and digit to dots and dashes — A is .-, B is -...,
+        SOS is ...---... — and the NATO alphabet spells letters as words (Alpha,
+        Bravo, Charlie) so they survive noisy radio. The tool converts as you
+        type, in both directions, and runs entirely in your browser. It is a text
+        converter, not an audio player: it gives you the dots and dashes to use,
+        it does not play them.
       keywords:
         - nato phonetic alphabet converter online
         - morse code translator for radio
@@ -7696,7 +7772,12 @@ tools:
         - secure communication helper
       tldr: Instantly translate text into Morse code or the NATO phonetic alphabet for clear technical communication.
       entity_definition: Morse Code & Phonetic Converter is a communication utility that translates standard text into specialized signaling systems. It supports the International Morse Code (dots and dashes) and the NATO Phonetic Alphabet (Alpha, Bravo, Charlie), which is the global standard for clear radio and telephonic communication.
-      how_it_works: The tool uses a standard dictionary mapping of alphanumeric characters to their corresponding Morse or Phonetic representations.
+      how_it_works: >-
+        Type text and the tool looks each character up in a standard dictionary:
+        letters A–Z, digits 0–9, and the NATO word for each letter. Morse letters
+        are separated by a space and words by a slash, so the output can be
+        decoded again without ambiguity. Paste Morse back in to decode it to
+        text.
       use_cases:
         - Standardizing technical naming conventions
         - Radio communication training
@@ -7710,18 +7791,38 @@ tools:
         - question: What is the NATO Phonetic Alphabet?
           answer: It is a spelling alphabet used by radio operators to ensure letters are understood regardless of noise or accent.
         - question: Can this tool play the Morse audio?
-          answer: Currently, we focus on high-speed text-based translation for documentation and communication.
-      practical_application: Morse code is the ultimate fallback for low-bandwidth, high-noise communication environments. In software, it is occasionally utilized in embedded systems (like Arduino or Raspberry Pi) to flash LED diagnostic error codes when an electronic device fails to establish a serial or network connection.
+          answer: >-
+            No — this tool converts text to Morse code and back. It does not play
+            audio. If you need sound, the Arduino example in the code section
+            shows how the same SOS pattern drives an LED (or a buzzer) with timed
+            on/off signals.
+        - question: What is SOS in Morse code?
+          answer: >-
+            ...---... — three dots, three dashes, three dots. It is the
+            international distress signal because the pattern is unmistakable.
+      practical_application: >-
+        Morse code is the ultimate fallback for low-bandwidth, high-noise
+        communication environments. In software, it is occasionally utilized in
+        embedded systems (like Arduino or Raspberry Pi) to flash LED diagnostic
+        error codes when an electronic device fails to establish a serial or
+        network connection. The encodings are exact: "HELLO" is
+        .... . .-.. .-.. --- (H is ...., E is ., L is .-.., O is ---) and "SOS" is
+        ... --- .... In NATO words the same "HELLO" is Hotel Echo Lima Lima Oscar
+        — the spelling you read out on a radio so that a noisy channel cannot turn
+        an M into an N.
       code_blueprints:
         - language: cpp
           title: Arduino SOS Flash
+          code: "void flashSOS() {\n  // 3 short, 3 long, 3 short\n  for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(200); digitalWrite(LED_BUILTIN, LOW); delay(200); }\n  for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(600); digitalWrite(LED_BUILTIN, LOW); delay(200); }\n  for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(200); digitalWrite(LED_BUILTIN, LOW); delay(200); }\n}"
+        - language: javascript
+          title: Morse lookup table (letters used in the examples)
           code: |-
-            void flashSOS() {
-              // 3 short, 3 long, 3 short
-              for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(200); digitalWrite(LED_BUILTIN, LOW); delay(200); }
-              for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(600); digitalWrite(LED_BUILTIN, LOW); delay(200); }
-              for(int i=0; i<3; i++) { digitalWrite(LED_BUILTIN, HIGH); delay(200); digitalWrite(LED_BUILTIN, LOW); delay(200); }
+            const MORSE = { H: '....', E: '.', L: '.-..', O: '---', S: '...' };
+            function toMorse(text) {
+              return [...text.toUpperCase()].map((c) => MORSE[c] || c).join(' ');
             }
+            toMorse('HELLO'); // '.... . .-.. .-.. ---'
+            toMorse('SOS');   // '... --- ...'
     seo:
       title: Morse Code Translator — Encode & Decode
       description: Translate English text to Morse Code, or decode Morse back to English. Generate dots and dashes for audio transmission or cryptographic puzzles.
@@ -8013,7 +8114,16 @@ tools:
       description: Convert any Curl command into clean, production-ready JavaScript code using the Fetch API or Axios. Save hours of manual API request scaffolding.
     content:
       title: Curl Converter — Convert API Requests to JavaScript
-      description: Convert any Curl command into clean, production-ready JavaScript code using the Fetch API or Axios. Save hours of manual API request scaffolding.
+      description: >-
+        Turn a curl command from your terminal — or copied from DevTools' "Copy as
+        cURL" — into clean JavaScript you can paste into your code: fetch or
+        Axios, with the method, headers and body carried over. The converter
+        tokenizes the curl string, reads flags such as -X, -H and -d, and rebuilds
+        the request as a JavaScript object structure. It handles the flags web
+        APIs use most: methods, custom headers, auth tokens and JSON or form
+        payloads. All parsing happens locally in your browser, so an API key in
+        the command never leaves your device — but it is copied verbatim into the
+        output, so replace it with an environment variable before you commit.
       keywords:
         - convert curl command to fetch
         - curl to axios online
@@ -8023,7 +8133,12 @@ tools:
         - curl to fetch request generator
       tldr: Instantly turn your terminal Curl commands into clean, production-ready JavaScript Fetch or Axios requests.
       entity_definition: Curl to Fetch/Axios Converter is a developer productivity utility that parses shell commands and generates equivalent high-level language code. It extracts headers, methods, and request bodies, mapping them to the modern syntax used in frontend and Node.js environments.
-      how_it_works: The tool Tokenizes the curl string, identifies flags (like -H, -X, -d), and reconstructs the logic into a JavaScript object structure.
+      how_it_works: >-
+        Paste the curl command. The tool tokenizes it, identifies the flags (-X
+        for the method, -H for headers, -d or --data for the body, -u for basic
+        auth), and reconstructs the request as JavaScript — a fetch() call or an
+        Axios call — with the URL, headers and body in place. Copy the result
+        into your code and replace any real token with an environment variable.
       use_cases:
         - Moving API tests from terminal to codebase
         - Rapid prototyping of frontend integrations
@@ -8038,21 +8153,40 @@ tools:
           answer: It supports the most common flags used for web APIs, including methods, headers, and data payloads.
         - question: Is my API key safe?
           answer: Yes. All parsing happens locally in your browser. Your keys are never transmitted to our servers.
-      practical_application: Browser DevTools allow engineers to export any failing network request 'as cURL'. Converting that raw cURL command into native language wrappers (like Python Requests or Node Fetch) is the fastest way to reproduce API bugs, scrape authenticated endpoints, or write end-to-end integration tests.
+        - question: My Bearer token ended up in the generated code — is that a problem?
+          answer: >-
+            The converter copies headers verbatim, so a real token lands in the
+            output. That is expected — replace it with an environment variable
+            (for example process.env.API_TOKEN) before you commit the code, and
+            never commit a real token.
+      practical_application: >-
+        Browser DevTools lets you export any failing network request as cURL, and
+        converting that command into code is the fastest way to reproduce an API
+        bug or write an integration test. Take a real POST:
+        curl -X POST https://httpbin.org/post -H 'Content-Type: application/json'
+        -H 'Authorization: Bearer test123' -d '{"status":"active"}'. The fetch
+        version is a POST to the same URL with the same two headers and
+        body JSON.stringify({status: 'active'}). Both were run against
+        httpbin.org: each returned HTTP 200, and the server echoed back the same
+        JSON {"status":"active"} and the same Authorization header — the
+        conversion preserves the request exactly. ("test123" is a throwaway test
+        token, not a real credential.)
       code_blueprints:
         - language: python
           title: Generated Python Requests
+          code: "import requests\n\nheaders = {\n    'Authorization': 'Bearer <redacted>',\n    'Content-Type': 'application/json',\n}\ndata = '{\"status\": \"active\"}'\n\nresponse = requests.post('https://api.wtkpro.site/update', headers=headers, data=data)\nprint(response.json())"
+        - language: javascript
+          title: The same request as fetch (verified against httpbin.org)
           code: |-
-            import requests
-
-            headers = {
-                'Authorization': 'Bearer YOUR_TOKEN',
+            const res = await fetch('https://httpbin.org/post', {
+              method: 'POST',
+              headers: {
                 'Content-Type': 'application/json',
-            }
-            data = '{"status": "active"}'
-
-            response = requests.post('https://api.wtkpro.site/update', headers=headers, data=data)
-            print(response.json())
+                'Authorization': 'Bearer test123',
+              },
+              body: JSON.stringify({ status: 'active' }),
+            });
+            // HTTP 200 — server echoed {"status":"active"} back, same as curl.
     seo:
       title: cURL Command Converter — cURL to Fetch/Axios
       description: Convert complex cURL commands into JavaScript Fetch, Axios, Python Requests, or Go HTTP code. Speed up API integration and frontend development.
@@ -12464,3 +12598,705 @@ tools:
         - html formatter online
         - beautify html
         - pretty print html
+
+  - name: TOML to YAML Converter
+    slug: toml-yaml-converter
+    category: Developer Tools
+    icon: ArrowRightLeft
+    tags:
+      - toml
+      - yaml
+      - converter
+      - config
+      - devops
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Convert TOML config files to YAML, and JSON to TOML
+    technical:
+      processing: client-side
+    meta:
+      title: TOML to YAML Converter Online — Free & Private
+      description: Convert TOML config to YAML, or JSON to TOML, instantly in your browser. Nothing is uploaded.
+    content:
+      title: TOML to YAML Converter
+      description: >-
+        Convert TOML configuration files to clean, consistently indented YAML — or
+        JSON to TOML — without uploading anything. The parser reads sections,
+        key-value pairs, strings, numbers, booleans and arrays, and re-emits the
+        same data in the target format. Values that need quoting in YAML, such as
+        URLs containing a colon, are quoted automatically. If a line cannot be
+        parsed, the error names the exact problem instead of failing silently.
+        TOML dates and inline tables are not supported yet, and comments are
+        dropped because the converter parses data, not text. Everything runs
+        locally in your browser.
+      how_it_works: >-
+        Paste TOML and choose TOML to YAML, or paste JSON and choose JSON to TOML.
+        The parser reads each section and key-value pair, converts the values to
+        their matching types, then re-emits the same data in the target format
+        with two-space YAML indentation. A line it cannot parse stops the
+        conversion with an error naming the problem, for example "Cannot parse
+        TOML value: 2026-01-15" for a date.
+      keywords:
+        - toml to yaml converter
+        - convert toml to yaml online
+        - json to toml converter
+      faq:
+        - question: Is my config file uploaded anywhere?
+          answer: No. The conversion runs entirely in your browser and your file never leaves your device.
+        - question: What TOML features are supported?
+          answer: >-
+            Sections, key-value pairs, strings, integers, floats, booleans and
+            arrays. Dates (for example 2026-01-15) and inline tables such as
+            {a = 1} are not supported yet — the converter stops with a "Cannot
+            parse TOML value" error instead of guessing.
+        - question: Do my comments survive the conversion?
+          answer: >-
+            No. The converter strips full-line comments and trailing comments
+            because it parses the data, not the text. Keep your original file if
+            the comments matter.
+      practical_application: >-
+        Moving a service's config from TOML to YAML for a deployment file is the
+        everyday case. Take the tool's own sample TOML — a [server] section with
+        host "localhost", port 8080 and debug true, plus a [database] section with
+        url "postgres://localhost/app" and pool 10 — and the converter returns the
+        same data as YAML, with the URL quoted because it contains a colon. The
+        other direction is just as direct: JSON {"name": "api", "port": 8080,
+        "debug": true, "limits": {"max_users": 100}} becomes TOML with a [limits]
+        table. Because the parser is strict, a mistyped date such as
+        released = 2026-01-15 fails with "Cannot parse TOML value: 2026-01-15"
+        instead of silently producing wrong YAML — quote it as a string
+        ("2026-01-15") if you mean it as text.
+      code_blueprints:
+        - language: yaml
+          title: TOML sample converted to YAML
+          code: |-
+            server:
+              host: localhost
+              port: 8080
+              debug: true
+            database:
+              url: "postgres://localhost/app"
+              pool: 10
+        - language: toml
+          title: JSON converted to TOML
+          code: |-
+            name = "api"
+            port = 8080
+            debug = true
+
+            [limits]
+            max_users = 100
+  - name: Gitignore Generator
+    slug: gitignore-generator
+    category: Developer Tools
+    icon: FileCode
+    tags:
+      - gitignore
+      - git
+      - generator
+      - scaffolding
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Generate a clean .gitignore for your stack
+    technical:
+      processing: client-side
+    meta:
+      title: Gitignore Generator — Free .gitignore Builder
+      description: Pick your stack and get a clean, deduplicated .gitignore in seconds. Free, no sign-up, nothing uploaded.
+    content:
+      title: Gitignore Generator
+      description: >-
+        Start a new repo with a .gitignore that actually covers your stack. Pick
+        Node, Python, Go, Rust, Java, .NET, macOS, Windows, Linux, VS Code or
+        JetBrains, add your own lines, and get one clean file with duplicates
+        removed — Node and Python both list dist/ and build/, but each appears
+        only once. The VS Code preset even keeps shared settings with negations
+        (!.vscode/settings.json). Put .env and secrets in the custom lines so
+        credentials never reach the repo. Everything is generated locally in your
+        browser.
+      how_it_works: >-
+        Tick the presets for your project, type any extra lines (one per line),
+        and click Generate .gitignore. The tool groups the entries under a comment
+        per preset, merges your custom lines under "# Custom", and removes
+        duplicate entries while keeping comments and blank lines in place. Copy
+        the result into a file named .gitignore at your repo root.
+      keywords:
+        - gitignore generator
+        - create gitignore online
+        - node gitignore template
+      faq:
+        - question: Do I need an account?
+          answer: No. The tool is free, with no sign-up and nothing uploaded.
+        - question: I added a file to .gitignore but Git still tracks it — why?
+          answer: >-
+            .gitignore only stops untracked files from being added. A file Git
+            already tracks stays tracked; stop tracking it with
+            git rm --cached <file> and commit that change. The file itself is
+            left untouched on disk.
+        - question: Can I keep one file inside an ignored folder?
+          answer: >-
+            Yes — that is what the ! negation is for. The VS Code preset ignores
+            .vscode/* but adds !.vscode/settings.json and !.vscode/tasks.json, so
+            shared editor settings are still committed.
+      practical_application: >-
+        The first file a new repo needs is a .gitignore, and the mistake is
+        writing it from memory and forgetting .env. Select Node, Python and
+        macOS, add secrets.txt as a custom line, and the generator returns one
+        file: node_modules/, dist/, build/, .env, *.log, coverage/, .next/ and
+        out/ under Node; __pycache__/, *.py[cod], .venv/, venv/, *.egg-info/ and
+        .pytest_cache/ under Python; .DS_Store, .AppleDouble and .LSOverride
+        under macOS; then secrets.txt under Custom. dist/ and build/ are listed
+        by both the Node and Python presets but appear only once in the output,
+        because the generator deduplicates entries. Copy it to the repo root as
+        .gitignore before the first commit.
+      code_blueprints:
+        - language: text
+          title: Node + Python + macOS .gitignore (duplicates removed)
+          code: |-
+            # Node
+            node_modules/
+            dist/
+            build/
+            .env
+            *.log
+            coverage/
+            .next/
+            out/
+
+            # Python
+            __pycache__/
+            *.py[cod]
+            .venv/
+            venv/
+            *.egg-info/
+            .pytest_cache/
+
+            # macOS
+            .DS_Store
+            .AppleDouble
+            .LSOverride
+
+            # Custom
+            secrets.txt
+        - language: bash
+          title: Stop tracking a file that is already committed
+          code: |-
+            # .gitignore alone cannot untrack a file Git already tracks.
+            # Remove it from the index (the file stays on disk), then commit.
+            git rm --cached .env
+            git commit -m "Stop tracking .env"
+  - name: Dockerfile Generator
+    slug: dockerfile-generator
+    category: Developer Tools
+    icon: Container
+    tags:
+      - docker
+      - dockerfile
+      - generator
+      - devops
+      - container
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Generate a production-ready Dockerfile
+    technical:
+      processing: client-side
+    meta:
+      title: Dockerfile Generator — Free Multi-Stage Dockerfile Builder
+      description: Generate a production-ready Dockerfile for Node, Python, Go, Rust or Nginx, with optional multi-stage builds. Free, no sign-up.
+    content:
+      title: Dockerfile Generator
+      description: >-
+        Generate a Dockerfile for a Node, Python, Go, Rust or Nginx project
+        without writing one from scratch. Pick the stack, set the base image tag,
+        port, workdir and build/run commands, and choose a single-stage or
+        multi-stage build — multi-stage keeps the final image small by leaving
+        build tools behind. The tool emits the file locally in your browser; copy
+        it to your project root as Dockerfile.
+      how_it_works: >-
+        Pick a stack and the build and run commands fill in with that stack's
+        defaults — Node: npm ci && npm run build, then npm start; Python:
+        pip install -r requirements.txt, then python app.py; Go: go build -o app
+        ., then ./app; Rust: cargo build --release, then ./target/release/app.
+        Set the base image tag, port, workdir and commands, tick multi-stage if
+        you want a separate build stage, and copy the generated Dockerfile into
+        your project root.
+      keywords:
+        - dockerfile generator
+        - create dockerfile online
+        - multi-stage dockerfile builder
+      faq:
+        - question: What is a multi-stage build?
+          answer: >-
+            The image is built in one stage and only the finished app is copied
+            into a slim final image, so the image you ship is much smaller.
+        - question: Why does my multi-stage build fail?
+          answer: >-
+            Usually one of three things. The build command itself fails — run it
+            locally first. The manifest the build stage copies is missing, for
+            example no package.json in the project root. Or the base image tag
+            does not exist on Docker Hub — the generator only copies the manifest
+            for the stack you picked and never invents a runtime tag, so check
+            the tag you typed against the image on Docker Hub.
+        - question: Does EXPOSE publish the port?
+          answer: >-
+            No. EXPOSE only documents the port the app listens on (3000 by
+            default). Publish it when you run the container, for example
+            docker run -p 3000:3000 my-app.
+      practical_application: >-
+        The first file a containerised Node app needs is a Dockerfile, and the
+        single-stage output for the default settings is ready to use. With stack
+        Node, version 20-alpine, port 3000 and workdir /app, the generator emits
+        FROM node:20-alpine, WORKDIR /app, COPY . ., RUN npm ci && npm run build,
+        EXPOSE 3000 and CMD ["npm", "start"]. Build it with
+        docker build -t my-app . and run it with
+        docker run -p 3000:3000 my-app. Use the single-stage output until the
+        multi-stage COPY globs and the -slim runtime tag are fixed (see the FAQ):
+        the multi-stage form is smaller in theory, but its current output does
+        not build as-is.
+      code_blueprints:
+        - language: dockerfile
+          title: Node app, single-stage (default settings)
+          code: |-
+            FROM node:20-alpine
+            WORKDIR /app
+            COPY . .
+            RUN npm ci && npm run build
+            EXPOSE 3000
+            CMD ["npm", "start"]
+        - language: bash
+          title: Build and run it
+          code: |-
+            docker build -t my-app .
+            docker run -p 3000:3000 my-app
+  - name: Semver Checker
+    slug: semver-checker
+    category: Developer Tools
+    icon: GitBranch
+    tags:
+      - semver
+      - version
+      - compare
+      - npm
+      - release
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Parse, compare and sort semantic versions, check ranges
+    technical:
+      processing: client-side
+    meta:
+      title: Semver Checker — Compare Versions & Test Ranges Online
+      description: Parse, compare and sort semantic versions, and check ranges like ^1.2.0. Free, no sign-up, nothing uploaded.
+    content:
+      title: Semver Checker
+      description: >-
+        Parse, compare and sort semantic versions, and test whether a version
+        satisfies a range — the checks you run before every npm publish or
+        dependency bump. Versions compare numerically, so 1.10.0 is newer than
+        1.2.3, and prereleases sort below their release, exactly as the spec
+        requires (1.2.3-beta.1 is older than 1.2.3). Ranges support ^, ~, exact
+        versions and comparators (>=, <=, >, <, =). A leading v is accepted, and
+        anything that is not x.y.z is rejected instead of guessed. Nothing you paste leaves your machine.
+      how_it_works: >-
+        Type two versions to compare them, or paste a list (one per line) and sort
+        it oldest to newest. Enter a range such as ^1.2.0 to test whether a
+        version satisfies it. The parser splits each version into major, minor,
+        patch, prerelease and build parts, compares the numbers numerically, and
+        applies the range rule — ^ allows changes that do not modify the leftmost
+        non-zero number, ~ allows patch-level changes only.
+      keywords:
+        - semver checker
+        - compare semantic versions
+        - check npm version range
+      faq:
+        - question: Does it handle prereleases?
+          answer: >-
+            Yes. A prerelease such as 1.2.3-beta.1 sorts below 1.2.3, exactly as
+            the semantic versioning spec requires.
+        - question: What is the difference between ^1.2.0 and ~2.1.0?
+          answer: >-
+            ^1.2.0 accepts 1.2.0 up to (but not including) 2.0.0 — so 1.9.9
+            passes and 2.0.0 does not. ~2.1.0 accepts 2.1.0 up to (but not
+            including) 2.2.0 — so 2.1.9 passes and 2.2.0 does not.
+        - question: Is 1.10.0 newer than 1.2.3?
+          answer: >-
+            Yes. Versions compare numerically, part by part, not as text — 10 is
+            greater than 2, so 1.10.0 is newer. The tool's default comparison is
+            exactly this pair: 1.2.3 is older than 1.10.0.
+      practical_application: >-
+        Before a release, the two mistakes are sorting versions as text and
+        misreading a range. Take the tool's own defaults: version A 1.2.3 against
+        version B 1.10.0 with range ^1.2.0. A is older than B — a text sort would
+        wrongly put 1.10.0 first — and A satisfies ^1.2.0. Sorting the list 1.2.3,
+        2.0.0, 1.10.0, 1.2.3-beta.1 oldest to newest gives 1.2.3-beta.1, 1.2.3,
+        1.10.0, 2.0.0: the prerelease first, then the numbers in numeric order.
+        Use that sorted list to pick the latest release, and the range check to
+        confirm a dependency such as ^1.2.0 will not pull in a breaking 2.0.0.
+      code_blueprints:
+        - language: json
+          title: What ^ and ~ mean in package.json
+          code: |-
+            {
+              "dependencies": {
+                "example-lib": "^1.2.0",
+                "other-lib": "~2.1.0"
+              }
+            }
+        - language: text
+          title: Sorted versions, oldest to newest (verified)
+          code: |-
+            1.2.3-beta.1
+            1.2.3
+            1.10.0
+            2.0.0
+  - name: YAML Formatter & Validator
+    slug: yaml-formatter
+    category: Developer Tools
+    icon: FileCode
+    tags:
+      - yaml
+      - formatter
+      - validator
+      - lint
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Format messy YAML and report errors by line
+    technical:
+      processing: client-side
+    meta:
+      title: YAML Formatter & Validator — Fix Indentation Online
+      description: Format messy YAML into clean, consistently indented YAML, with clear errors naming the broken line. Free, no sign-up.
+    content:
+      title: YAML Formatter & Validator
+      description: >-
+        Paste messy YAML and get clean, consistently indented YAML back — or a
+        clear error naming the line that is wrong. The parser accepts maps, lists,
+        strings, numbers, booleans and null, and normalises everything to two
+        spaces per level, so a file mixed with two- and four-space indents comes
+        out uniform. Flow-style lists such as [web, api] are expanded to block
+        lists. Comments are stripped during formatting, so keep your original if
+        they matter. Everything runs in your browser.
+      how_it_works: >-
+        Paste YAML and click Format & validate. The parser reads maps, lists and
+        scalars line by line, checks that each nesting level keeps one consistent
+        indent, then re-emits the same data with two spaces per level. A line
+        that breaks the pattern stops the run with an error naming the line, for
+        example "Line 3: unexpected indentation — check your spaces (use 2 spaces
+        per level)."
+      keywords:
+        - yaml formatter online
+        - validate yaml online
+        - fix yaml indentation
+      faq:
+        - question: What YAML is supported?
+          answer: >-
+            Maps, lists, strings, numbers, booleans and null, plus flow-style
+            lists such as [web, api]. Anchors, tags and multi-line block scalars
+            are not supported yet, and comments are stripped when the file is
+            formatted — keep a copy of the original if they matter.
+        - question: Why do I get "unexpected indentation" on line 3?
+          answer: >-
+            A key is indented differently from its siblings — for example host at
+            four spaces and port at six. Make every key on the same level use the
+            same indent (two spaces per level in the output) and format again.
+        - question: Does formatting change my data?
+          answer: >-
+            No. Formatting only changes whitespace and layout: the same keys,
+            values and list items come out, with two-space indents and block-style
+            lists. The one exception is comments, which are removed.
+      practical_application: >-
+        A config file that grew by copy-paste usually has mixed indents and a
+        flow-style list somewhere. Take the tool's own sample — server indented
+        four spaces with host localhost, port 8080 and tags [web, api], plus
+        debug: true at the top level — and formatting returns the same data with
+        two-space indents and the tags expanded to a block list. The validator
+        earns its keep on the broken case: indent port to six spaces under the
+        four-space host and the run stops with "Line 3: unexpected indentation —
+        check your spaces (use 2 spaces per level)." instead of silently
+        reformatting the wrong structure. Fix the indent and format again.
+      code_blueprints:
+        - language: yaml
+          title: Before — four-space indents, flow-style list
+          code: |-
+            server:
+                host: localhost
+                port: 8080
+                tags: [web, api]
+            debug: true
+        - language: yaml
+          title: After — two-space indents, block list
+          code: |-
+            server:
+              host: localhost
+              port: 8080
+              tags:
+                - web
+                - api
+            debug: true
+  - name: JSON Schema Validator
+    slug: json-schema-validator
+    category: Developer Tools
+    icon: ShieldCheck
+    tags:
+      - json
+      - schema
+      - validator
+      - api
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Validate JSON against a JSON Schema, with exact error paths
+    technical:
+      processing: client-side
+    meta:
+      title: JSON Schema Validator — Check JSON Against a Schema Online
+      description: Validate JSON against a JSON Schema and see every problem with its exact path. Free, no sign-up, nothing uploaded.
+    content:
+      title: JSON Schema Validator
+      description: >-
+        Paste JSON and a JSON Schema, and get every problem listed with its exact
+        path — wrong type, missing required field, a string too short, a number
+        out of range, a value that does not match its pattern, or a value outside
+        the allowed enum. The validator checks type, enum, minLength and
+        maxLength, pattern, minimum and maximum, required, properties and array
+        items, and reports each failure separately so you can fix them one by
+        one. It does not check format, allOf/anyOf or additionalProperties yet.
+        Your JSON and schema stay on your own device.
+      how_it_works: >-
+        Paste the JSON on the left and the schema on the right, then click
+        Validate. The validator walks the JSON against the schema from the root
+        ($), checking each value's type, each object's required fields and
+        properties, and each array's items, and lists every failure with its path
+        — $.age, $.email — and a plain-language message. Fix the data, validate
+        again, and an empty list means the JSON matches the schema.
+      keywords:
+        - json schema validator online
+        - validate json against schema
+        - json validation errors
+      faq:
+        - question: Is my JSON uploaded?
+          answer: No. Validation runs entirely in your browser.
+        - question: What does "Missing required field" mean?
+          answer: >-
+            The schema lists a field under required, but the JSON object does not
+            have that key at all. Add the key — an empty or null value is a
+            different error (a type error), not a missing field.
+        - question: Which schema keywords are supported?
+          answer: >-
+            type, enum, minLength, maxLength, pattern, minimum, maximum,
+            required, properties and items. format, allOf, anyOf, oneOf and
+            additionalProperties are not checked yet, so a schema using them will
+            not be fully enforced.
+      practical_application: >-
+        An API that rejects a request with a bare "invalid payload" tells you
+        nothing; this validator tells you the exact field. Take the tool's own
+        sample: {"name": "Ayesha", "age": 17, "email": "ayesha@example.com"}
+        against a schema requiring name (string, at least 2 characters) and age
+        (integer, minimum 18), with an email pattern. The result is exactly one
+        finding — $.age: "Too small: minimum 18." Change age to 18 and the
+        validator returns no findings: the JSON matches the schema. Drop age
+        entirely and break the email and you get two findings at once — $.age:
+        'Missing required field "age".' and $.email: "Does not match pattern
+        ^[^@]+@[^@]+\.[^@]+$." — each with its own path, so both can be fixed in
+        one pass.
+      code_blueprints:
+        - language: json
+          title: Schema — user record, age 18 and over
+          code: |-
+            {
+              "type": "object",
+              "required": ["name", "age"],
+              "properties": {
+                "name": { "type": "string", "minLength": 2 },
+                "age": { "type": "integer", "minimum": 18 },
+                "email": { "type": "string", "pattern": "^[^@]+@[^@]+\\.[^@]+$" }
+              }
+            }
+        - language: text
+          title: Validator output for the sample data (age 17)
+          code: |-
+            $.age — Too small: minimum 18.
+  - name: HTTP Status Codes
+    slug: http-status-codes
+    category: Developer Tools
+    icon: Globe
+    tags:
+      - http
+      - status
+      - api
+      - rest
+      - reference
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Look up any HTTP status code — what it means and when to use it
+    technical:
+      processing: client-side
+    meta:
+      title: HTTP Status Codes — What 404, 429 and 500 Mean
+      description: "Look up any HTTP status code: what it means and when your API should return it. Free reference, no sign-up."
+    content:
+      title: HTTP Status Codes
+      description: >-
+        Look up the HTTP status codes developers actually hit — 18 of them, from
+        200 OK to 504 Gateway Timeout — with what each one means and when your API
+        should return it. Search by number ("404") or by word ("rate limit",
+        "forbidden") and copy the code with one click. The reference covers the
+        pairs teams most often confuse: 400 vs 422, 401 vs 403, 301 vs 302, 429
+        rate limits and the 502/503/504 server errors. It is a lookup for the
+        common codes, not the full IANA registry — rarer codes such as 418 or 451
+        are not listed.
+      how_it_works: >-
+        Type a code or a word in the search box — "rate limit", "404",
+        "forbidden" — and the list narrows to matching codes. Each entry shows
+        the code, its name, its group (2xx, 3xx, 4xx, 5xx), a one-line meaning and
+        when to use it. Click "Copy code" to copy just the number into your code
+        or docs.
+      keywords:
+        - http status codes list
+        - what does 429 mean
+        - 404 vs 403 difference
+      faq:
+        - question: When should I return 422 instead of 400?
+          answer: >-
+            Use 400 when the request itself is malformed — broken JSON, a missing
+            header — and the server cannot parse it. Use 422 when the request
+            parses fine but the data fails validation, such as an invalid email or
+            an expired coupon. RFC 9110 calls 422 "Unprocessable Content"; the
+            tool lists it under its older name, "Unprocessable Entity".
+        - question: What should I return when a client hits a rate limit?
+          answer: >-
+            429 Too Many Requests, with a Retry-After header telling the client
+            how many seconds to wait before retrying. The client should back off,
+            not retry immediately.
+        - question: Why isn't my status code listed?
+          answer: >-
+            The reference covers the 18 codes developers hit most often: 200,
+            201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 409, 422, 429, 500,
+            502, 503 and 504. Rarer codes from the full IANA registry, such as
+            418 or 451, are not included.
+      practical_application: >-
+        A checkout endpoint makes all three decisions in one request. The body is
+        not valid JSON: return 400 Bad Request — the server cannot parse it. The
+        JSON parses but the coupon code is expired: return 422 — the request was
+        understood, the data is invalid, and the response should name the field.
+        The same client then retries a hundred times a second: return 429 Too Many
+        Requests with a Retry-After header of 60 seconds. The same logic separates
+        the other confused pairs in this reference: a missing or expired token is
+        401 Unauthorized ("ask the user to log in"), while a logged-in user
+        without permission is 403 Forbidden; a permanent move is 301, a
+        short-term redirect is 302.
+      code_blueprints:
+        - language: javascript
+          title: 400 vs 422 vs 429 in an Express handler
+          code: |-
+            app.post('/checkout', (req, res) => {
+              let body;
+              try { body = JSON.parse(req.rawBody); }
+              catch { return res.status(400).json({ error: 'Invalid JSON in request body.' }); }
+              if (body.coupon && isExpired(body.coupon)) {
+                return res.status(422).json({ error: 'Coupon code has expired.', field: 'coupon' });
+              }
+              if (rateLimited(req.ip)) {
+                res.set('Retry-After', '60');
+                return res.status(429).json({ error: 'Too many requests. Retry after 60 seconds.' });
+              }
+              // ... process the order
+              return res.status(201).json({ orderId: 'ord_123' });
+            });
+  - name: Env File Validator
+    slug: env-file-validator
+    category: Developer Tools
+    icon: ShieldCheck
+    tags:
+      - env
+      - dotenv
+      - validator
+      - security
+      - config
+    priority: 10
+    releaseDate: '2026-12-09'
+    function:
+      primary: Find mistakes in a .env file before they break your app
+    technical:
+      processing: client-side
+    meta:
+      title: Env File Validator — Check .env for Duplicates & Bad Keys
+      description: "Validate a .env file: duplicate keys, bad key names, empty values, unquoted spaces, and secrets that should not be committed. Free, private."
+    content:
+      title: Env File Validator
+      description: >-
+        Paste a .env file and find the mistakes before they break your app:
+        duplicate keys, keys that start with a digit or contain spaces and dashes,
+        lines with no "=", empty values, and values with unquoted spaces — plus a
+        warning when a value looks like a real secret (sk-, ghp_, AKIA or a PEM
+        key). Every finding names its line number, and you get a fixed file back.
+        The fix only quotes unquoted values; duplicate keys and bad key names
+        still need to be fixed by hand. Everything is checked locally in your
+        browser — which is the point, since .env files hold secrets.
+      how_it_works: >-
+        Paste the file and click Validate .env. The validator reads it line by
+        line — blank lines and # comments are skipped, and keys may start with
+        export — then reports each problem as an error or a warning with its line
+        number, and returns a corrected file with unquoted values wrapped in
+        quotes. A clean file reports its key count with "Valid — no problems
+        found."
+      keywords:
+        - env file validator
+        - check dotenv file
+        - validate .env online
+      faq:
+        - question: Is my .env file uploaded?
+          answer: >-
+            No. It is checked entirely in your browser — which is the point,
+            since .env files hold secrets.
+        - question: Should I commit my .env file?
+          answer: >-
+            No. Add .env to your .gitignore and never commit it — that is exactly
+            what the secret warning is for. Commit a .env.example instead, with
+            the same key names and placeholder values, so teammates know what to
+            set.
+        - question: What counts as a secret here?
+          answer: >-
+            A value starting with sk-, ghp_, AKIA, or -----BEGIN (a private key).
+            Those get a warning, not an error, because the value may be a
+            placeholder — but if it is real, it must not be committed.
+      practical_application: >-
+        The tool ships with a sample that shows all five checks at once. Seven
+        lines, six keys: line 3 warns that API_KEY looks like a real secret; line
+        4 errors that PORT is a duplicate key, first defined on line 1; line 5
+        errors that "BAD KEY" is a bad key name — only letters, numbers and
+        underscores, no spaces or dashes; line 6 warns that EMPTY_VALUE has an
+        empty value; line 7 warns that GREETING has spaces but no quotes. That is
+        2 errors and 3 warnings. The fixed file changes exactly one thing: it
+        quotes the greeting as GREETING="hello world". The duplicate PORT and the
+        bad key are still in the file — the validator finds them, it does not fix
+        them, so delete the duplicate line and rename the bad key yourself.
+      code_blueprints:
+        - language: text
+          title: Sample .env and its findings (verified)
+          code: |-
+            PORT=3000
+            DATABASE_URL=postgres://localhost/app
+            API_KEY=sk-test-123
+            PORT=8080
+            BAD KEY=oops
+            EMPTY_VALUE=
+            GREETING=hello world
+
+            Line 3 (warning) — "API_KEY" looks like a real secret.
+            Line 4 (error) — Duplicate key "PORT", first defined on line 1.
+            Line 5 (error) — Bad key "BAD KEY".
+            Line 6 (warning) — Empty value for "EMPTY_VALUE".
+            Line 7 (warning) — Value for "GREETING" has spaces but no quotes.
+        - language: bash
+          title: Keep .env out of git
+          code: |-
+            echo ".env" >> .gitignore
+            # Only if .env was already committed: remove it from the
+            # index (the file stays on disk), then commit that change.
+            git rm --cached .env

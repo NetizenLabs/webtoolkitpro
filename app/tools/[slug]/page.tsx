@@ -20,6 +20,7 @@ import DynamicIcon from '@/components/ui/DynamicIcon'
 import { getRelatedPostsForTool } from '@/lib/blog'
 import FurtherReading from '@/components/sections/FurtherReading'
 import ToolPersonalizationClient from '@/components/tools/ToolPersonalizationClient'
+import ShareToolButton from '@/components/tools/ShareToolButton'
 
 interface ToolPageProps {
   params: {
@@ -28,7 +29,11 @@ interface ToolPageProps {
 }
 
 export async function generateStaticParams() {
-  const tools = getTools()
+  // Exclude coming-soon tools: without a registry entry ToolRenderer renders
+  // a "Failed to Load Component" box, so a static page for one is an
+  // indexable broken page (live 2026-12-10: critical-css-gen,
+  // local-business-schema, review-schema all 200 + index,follow + failure box).
+  const tools = getTools().filter((tool) => !tool.isComingSoon)
   return tools.map((tool) => ({
     slug: tool.slug,
   }))
@@ -58,7 +63,11 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   // Truncate description gracefully if necessary
   if (description.length > 155) {
     const truncated = description.substring(0, 155)
-    description = truncated.slice(0, truncated.lastIndexOf(' ')).trim() + '.'
+    let cut = truncated.slice(0, truncated.lastIndexOf(' ')).trim()
+    // Don't end on a dangling dash/comma/semicolon/colon: the old code turned
+    // "...copied out of a log —" into "...log —." on /tools/json-formatter/
+    cut = cut.replace(/[\s,;:—–-]+$/, '')
+    description = cut.endsWith('.') ? cut : `${cut}.`
   }
   
   // Use dedicated keywords if available, fallback to tags
@@ -83,7 +92,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
       type: 'website',
       images: [
         {
-          url: 'https://wtkpro.site/og-image.jpg',
+          url: 'https://wtkpro.site/og-image.jpg?v=5',
           width: 1200,
           height: 630,
           alt: tool.name,
@@ -94,7 +103,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://wtkpro.site/og-image.jpg'],
+      images: ['https://wtkpro.site/og-image.jpg?v=5'],
     },
 
   }
@@ -144,6 +153,7 @@ export default function ToolPage({ params }: ToolPageProps) {
   return (
     <>
       <BreadcrumbSchema name={tool.name} slug={`tools/${tool.slug}`} />
+      <ShareToolButton slug={tool.slug} name={tool.name} />
       {renderLayout()}
       {faqSchema && (
         <script
