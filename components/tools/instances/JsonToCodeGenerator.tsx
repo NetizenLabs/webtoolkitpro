@@ -1,9 +1,15 @@
 'use client'
 
 import React, { useState, useCallback } from 'react';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
 import { Copy, FileJson, Check, AlertCircle, Code, AlignLeft, RefreshCw } from 'lucide-react';
 import { generateTypescript, generateGo, generatePydantic } from '../../../lib/json-generators';
+
+// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
+});
 
 export default function JsonToCodeGenerator({ slug }: { slug?: string }) {
   const isCodeGenerator = slug === 'json-to-code-generator';

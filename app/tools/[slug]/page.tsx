@@ -92,7 +92,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
       type: 'website',
       images: [
         {
-          url: 'https://wtkpro.site/og-image.jpg?v=5',
+          url: 'https://wtkpro.site/og-image.jpg?v=6',
           width: 1200,
           height: 630,
           alt: tool.name,
@@ -103,7 +103,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://wtkpro.site/og-image.jpg?v=5'],
+      images: ['https://wtkpro.site/og-image.jpg?v=6'],
     },
 
   }

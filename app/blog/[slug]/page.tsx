@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const ogImage = post.image 
     ? (post.image.startsWith('http') ? post.image : `https://wtkpro.site${post.image}`)
-    : 'https://wtkpro.site/og-image.jpg?v=1'
+    : 'https://wtkpro.site/og-image.jpg?v=6'
 
   const baseTitle = post.seoTitle || post.title
   const brandSuffix = ' | WTK Pro'

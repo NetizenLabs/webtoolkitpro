@@ -1,9 +1,15 @@
 'use client'
 
 import React, { useState, useCallback } from 'react';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
 import { Copy, FileJson, Check, AlertCircle, RefreshCw, FileText } from 'lucide-react';
 import yaml from 'js-yaml';
+
+// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
+});
 
 export default function JsonYamlJsonlConverter() {
   const [input, setInput] = useState<string>('[\n  {\n    "id": 1,\n    "name": "WebToolkit"\n  },\n  {\n    "id": 2,\n    "name": "Pro"\n  }\n]');

@@ -1,13 +1,18 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { encodingForModel, TiktokenModel } from 'js-tiktoken';
-import Editor from '@monaco-editor/react';
+import dynamic from 'next/dynamic';
 import { Brain, DollarSign, Calculator, Info } from 'lucide-react';
 import PrivacyBanner from '../PrivacyBanner';
 
+// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
+const Editor = dynamic(() => import('@monaco-editor/react'), {
+  ssr: false,
+  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
+});
+
 // Which tokenizer to use based on the model
-const tiktokenModelMap: Record<string, TiktokenModel> = {
+const tiktokenModelMap: Record<string, string> = {
   'gpt-4': 'gpt-4',
   'gpt-4o': 'gpt-4o',
   'gpt-3.5-turbo': 'gpt-3.5-turbo',
@@ -34,15 +39,23 @@ export default function TokenCalculator() {
     }
   }, [model]);
 
+  // js-tiktoken's 5.3 MB BPE table loads on demand only.
+  const [encoder, setEncoder] = useState<any>(null);
   useEffect(() => {
-    try {
-      const enc = encodingForModel(tiktokenModelMap[model] || 'gpt-4o');
-      const tokens = enc.encode(input);
-      setTokenCount(tokens.length);
-    } catch (e) {
-      setTokenCount(0);
-    }
-  }, [input, model]);
+    let cancelled = false;
+    import('js-tiktoken').then((m) => {
+      if (cancelled) return;
+      try {
+        setEncoder(m.encodingForModel((tiktokenModelMap[model] || 'gpt-4o') as any));
+      } catch { setEncoder(null); }
+    });
+    return () => { cancelled = true; };
+  }, [model]);
+
+  useEffect(() => {
+    if (!encoder) { setTokenCount(0); return; }
+    try { setTokenCount(encoder.encode(input).length); } catch { setTokenCount(0); }
+  }, [input, encoder]);
 
   const cost = ((tokenCount / 1000000) * pricing).toFixed(4);
 

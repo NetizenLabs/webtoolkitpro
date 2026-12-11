@@ -20,7 +20,16 @@ tools:
       description: A bidirectional CSS unit converter for modern web typography. Instantly translate Pixels to REMs based on your root font size.
     content:
       title: PX to REM Converter
-      description: The PX to REM Converter is an essential responsive design utility for modern web developers committed to accessibility standards. Hardcoding layout dimensions and typography in static pixels (px) prevents web browsers from scaling text properly for visually impaired users. Converting your design system to Relative EM (REM) units ensures that your entire interface scales dynamically based on the user's root browser font size preference. This zero-latency calculator allows you to define your project's root HTML font size and instantly perform bidirectional conversions between Pixels and REMs. Whether you are translating Figma mockups into Tailwind CSS config files or building responsive typography scales, this offline tool guarantees mathematical precision.
+      description: |-
+        16px = 1rem. Divide any pixel value by your root font size — 16px by default in every
+        modern browser — to get its rem value: 24px ÷ 16 = 1.5rem, and 1.5rem × 16 = 24px back.
+        That is the whole conversion, and this tool does it both ways instantly. It matters
+        because rem units scale with the user's root font-size preference while px does not:
+        WCAG 2.1 Success Criterion 1.4.4 (Level AA) requires text to be resizable up to 200%
+        without loss of content or functionality (W3C), and a layout locked in px breaks that
+        resize for users who enlarge their browser's default font size. Set your project's root
+        font size here, convert Figma values or Tailwind spacing to rem, and copy the exact
+        values — all offline, in your browser.
       how_it_works: Divides your target pixel value by the declared root HTML font size (typically 16px) to determine the exact REM equivalent.
       keywords:
         - px to rem converter
@@ -33,6 +42,8 @@ tools:
           answer: By default, almost all modern web browsers set the root HTML font size to 16px. Therefore, 1rem is usually equal to 16px unless you explicitly override it in your CSS.
         - question: Is there a difference between EM and REM?
           answer: Yes. EM units scale relative to their immediate parent container's font size, which can cause unpredictable compounding issues. REM units only scale relative to the 'Root' HTML element, providing consistency across the entire page.
+        - question: What is the formula to convert px to rem?
+          answer: 'Divide the pixel value by the root font size. With the browser default of 16px: rem = px ÷ 16. So 32px ÷ 16 = 2rem, and 18px ÷ 16 = 1.125rem. To go back, multiply: rem × 16 = px. If your project sets html { font-size: 10px }, the divisor becomes 10 instead — this tool lets you set the root size first so the math stays exact.'
       practical_application: In modern frontend engineering, hardcoding pixel values across a sprawling React or Vue codebase creates massive technical debt, especially when auditing for WCAG (Web Content Accessibility Guidelines) compliance. If a visually impaired user increases their browser's default font size to 24px, any container or font locked at '16px' will fail to scale, breaking the layout and violating accessibility standards. By using this tool to standardize your design system into REM units, your entire CSS architecture becomes fluid—scaling proportionately with the user's root font preference without requiring complex media queries.
       code_blueprints:
         - language: javascript
@@ -100,7 +111,16 @@ tools:
       description: Instantly convert between Hexadecimal and RGBA color strings. Use the visual sliders to fine-tune opacity and RGB values.
     content:
       title: Color Converter & Picker
-      description: The HEX to RGBA Color Converter & Picker is an indispensable offline utility for web designers and front-end developers bridging the gap between graphic design tools and CSS architecture. While design software heavily favors Hexadecimal (HEX) color codes, modern web development frequently requires RGBA formats to manipulate alpha-channel opacity for glassmorphism effects, overlays, and modern UI components. This tool provides instantaneous, bidirectional mathematical conversion between base-16 HEX strings and base-10 RGB/RGBA values. Featuring a visual color picking workbench and interactive sliders, you can fine-tune alpha transparency in real-time and immediately copy the exact CSS syntax required for your stylesheets without relying on external API calls.
+      description: |-
+        #00D4B4 is rgba(0, 212, 180, 1). A HEX colour is three base-16 pairs — red, green,
+        blue — each 00–FF, i.e. 0–255 in decimal; RGBA is the same three numbers in decimal
+        plus an alpha channel from 0 (transparent) to 1 (opaque). Convert by splitting the hex
+        pairs and reading each as a base-16 number: #1E2D47 becomes rgb(30, 45, 71). Modern CSS
+        also accepts 8-digit hex (#RRGGBBAA) for opacity, but RGBA stays the readable choice.
+        This tool converts both ways instantly and lets you tune opacity with sliders. It
+        matters for accessibility too: WCAG 2.1 requires normal text to contrast at least
+        4.5:1 against its background (Level AA, W3C) — check your converted colours against
+        that ratio before shipping.
       how_it_works: Performs mathematical conversion between base-16 and base-10 values in real-time.
       keywords:
         - hex to rgb
@@ -113,6 +133,8 @@ tools:
           answer: 'Yes, modern CSS supports 8-character HEX codes (e.g., #FFFFFF80), where the final two characters represent the alpha opacity. However, RGBA is still more widely used for readability.'
         - question: Is this color conversion mathematically exact?
           answer: Yes. The tool runs local JavaScript algorithms to precisely multiply and divide the base-16 integer pairs into their exact 0-255 decimal equivalents.
+        - question: How do I convert a HEX colour with opacity to RGBA?
+          answer: Take an 8-digit hex like #1E2D4780. The first six digits are the colour (#1E2D47 = rgb(30, 45, 71)) and the last pair is the alpha — 80 in hex is 128 in decimal, and 128 ÷ 255 = 0.5, so the result is rgba(30, 45, 71, 0.5). Paste any 6- or 8-digit hex here and the tool does the division for you.
       practical_application: Design teams heavily rely on Hexadecimal (HEX) color codes in Figma or Sketch because they are concise and easy to copy. However, when front-end engineers implement complex, modern UI patterns like 'Glassmorphism' or layered modal backdrops, standard HEX codes fall short because they lack an alpha channel for transparency. Converting these HEX values to RGBA is a strict requirement for creating dynamic hover states, subtle box-shadows, and overlay masks. This utility bridges the gap between static design files and dynamic CSS architectures, allowing engineers to quickly extract the exact decimal equivalents needed to inject opacity without relying on heavy CSS preprocessors.
       code_blueprints:
         - language: css
@@ -157,7 +179,18 @@ tools:
       description: Easily generate a standard robots.txt file, validate your existing file for syntax errors, or browse pre-made templates.
     content:
       title: Robots.txt Generator & Validator Toolkit
-      description: The Robots.txt Generator & Validator Toolkit is the ultimate command center for managing search engine crawler access. The robots.txt file is the first protocol that Googlebot, Bingbot, and AI scrapers check before crawling your website. A single syntax error in this file can accidentally de-index your entire domain from Google Search. This offline utility empowers SEO specialists to safely generate standard crawler directives, construct explicit Allow/Disallow path rules, and define XML Sitemap locations. The real-time validator engine locally parses your existing robots.txt files to identify critical syntax errors, missing wildcards, or conflicting directives. Protect your crawl budget and securely block unauthorized AI data scrapers using our library of pre-configured templates.
+      description: |-
+        A robots.txt file is a plain-text file at your site's root that tells crawlers which
+        paths they may fetch — User-agent groups followed by Allow and Disallow rules, plus an
+        optional Sitemap line. It is a request, not a lock: the protocol was standardised as
+        RFC 9309 (IETF, September 2022), which states its rules "are not a form of access
+        authorization". Get it wrong and the cost is real — a stray "Disallow: /" blocks all
+        crawling, and a malformed file can make crawlers ignore your rules entirely — but
+        robots.txt alone does not remove already-indexed pages from Google; that needs a
+        noindex tag or a removal request. This toolkit generates standard directives,
+        validates your file against the RFC 9309 grammar with a real parser (62 checks), and
+        ships templates including AI-crawler blocking for GPTBot, ClaudeBot and CCBot.
+        Everything runs locally in your browser.
       how_it_works: Validates syntax by splitting string entries and evaluating regex conditions locally against standard directives.
       keywords:
         - robots txt generator
@@ -170,6 +203,8 @@ tools:
           answer: You can use the generator's AI-blocking template, which automatically outputs disallow directives for known AI crawlers like GPTBot, CCBot, and ClaudeBot, preventing them from using your content for LLM training.
         - question: Where do I upload the generated robots.txt file?
           answer: The file must be named 'robots.txt' and uploaded to the absolute root directory of your website domain (e.g., https://yourwebsite.com/robots.txt).
+        - question: Is robots.txt a formal standard?
+          answer: Yes, since September 2022. RFC 9309 (IETF) standardised the Robots Exclusion Protocol, first written by Martijn Koster in 1994. It defines groups, rules, wildcards, error handling and caching. Before 2022 it was only a convention, which is why parsers disagreed on edge cases — this validator checks against the RFC 9309 grammar.
       practical_application: Misconfiguring a robots.txt file is one of the most catastrophic errors a DevOps or SEO engineer can make, potentially de-indexing an entire enterprise domain overnight. Furthermore, with the rapid rise of aggressive AI scraping bots (like GPTBot or ClaudeBot) consuming vast amounts of server bandwidth and proprietary data, granular crawler management is now a critical security operation. This offline generator provides engineers with a secure sandbox to construct, validate, and test complex regex-like path directives before deploying them to production, ensuring that sensitive admin directories remain hidden while public content is crawled efficiently.
       code_blueprints:
         - language: txt
@@ -340,7 +375,7 @@ tools:
     content:
       title: Offline JWT Decoder & Generator
       description: |-
-        A JSON Web Token carries a small JSON document — the claims —, usually to prove who a user is. It has three
+        JSON Web Tokens are defined by RFC 7519 (IETF, May 2015). A JSON Web Token carries a small JSON document — the claims —, usually to prove who a user is. It has three
         parts separated by dots: a header naming the signing algorithm, a payload holding claims such as sub (who the
         token is about), iss (who issued it), aud and exp (when it stops being accepted), and a signature. The header
         and payload are only Base64URL-encoded, never encrypted, so anyone holding the token can read them without it
@@ -549,7 +584,8 @@ tools:
       description: Encode and decode Base64 text safely. Upload an image to generate a Base64 Data URI string, or paste a string to preview the image.
     content:
       title: Base64 Encoder & Decoder Toolkit
-      description: Base64 turns binary data into plain ASCII text so it can travel through systems built for words — email, JSON, URLs and HTML. This toolkit runs in both directions. Type or paste text and it encodes to Base64, converting through UTF-8 first so accented and non-Latin characters survive; paste a Base64 string and it decodes back to readable text. Hand it an image instead and it returns a complete data URI — the data:image string you paste into an img tag or a CSS background — generated in your browser with the FileReader API, never uploaded. Decoding earns its keep too — inspecting a token, an authorization header or a MIME attachment starts with seeing the plain text underneath. Every conversion happens on your own machine.
+      description: |-
+        Base64 is defined by RFC 4648 (IETF, 2006): it encodes any bytes as plain ASCII text, at the cost of making the output about 33% larger than the input — every 3 bytes become 4 characters. Base64 turns binary data into plain ASCII text so it can travel through systems built for words — email, JSON, URLs and HTML. This toolkit runs in both directions. Type or paste text and it encodes to Base64, converting through UTF-8 first so accented and non-Latin characters survive; paste a Base64 string and it decodes back to readable text. Hand it an image instead and it returns a complete data URI — the data:image string you paste into an img tag or a CSS background — generated in your browser with the FileReader API, never uploaded. Decoding earns its keep too — inspecting a token, an authorization header or a MIME attachment starts with seeing the plain text underneath. Every conversion happens on your own machine.
       how_it_works: Base64 works on bytes in threes. Take 3 bytes of input — 24 bits — and split them into four groups of 6 bits. Each group, a number from 0 to 63, selects one character from the 64-character alphabet — A to Z, a to z, 0 to 9, then + and /. Watch it happen with the word Cat. The bytes are 67, 97 and 116, in binary 01000011 01100001 01110100. Regrouped in sixes — 010000, 110110, 000101, 110100 — they are the numbers 16, 54, 5 and 52, which select Q, 2, F and 0. Cat encodes to Q2F0. When the input is not a multiple of three, the remainder explains the = signs on so many strings. One leftover byte, such as A, fills two characters and takes two padding signs — QQ==. Two leftover bytes, such as Hi, fill three characters and take one — SGk=. Padding holds no data — it tells the decoder how many real bytes the final group contains.
       keywords:
         - base64 encode
@@ -694,7 +730,8 @@ tools:
       description: A secure, offline-first client-side JSON Formatter and Validator. Instantly format, indent, syntax-highlight, and validate large JSON objects without sending data to any backend server.
     content:
       title: JSON Formatter & Validator
-      description: This JSON Formatter and Validator takes a raw payload — a one-line API response, a config file you no longer trust, a webhook body copied out of a log — and turns it into indented structure you can actually inspect. Paste your data in and it is parsed with the browser's native JSON engine, checked against the JSON specification (RFC 8259), and reprinted with a two-space indent, one key per line, arrays and nested objects opened up so types sit in plain sight. Numbers, strings, booleans and nulls stop hiding inside each other. If the payload is broken, validation names the first syntax error and the line and column where parsing failed. Formatted JSON can be minified back to a single line. Everything runs locally in your browser — the payload never leaves your machine.
+      description: |-
+        JSON is defined by RFC 8259 (IETF, 2017) and ECMA-404: a text format with exactly six value types — objects, arrays, strings, numbers, booleans and null — and no comments, no trailing commas, no single quotes. This JSON Formatter and Validator takes a raw payload — a one-line API response, a config file you no longer trust, a webhook body copied out of a log — and turns it into indented structure you can actually inspect. Paste your data in and it is parsed with the browser's native JSON engine, checked against the JSON specification (RFC 8259), and reprinted with a two-space indent, one key per line, arrays and nested objects opened up so types sit in plain sight. Numbers, strings, booleans and nulls stop hiding inside each other. If the payload is broken, validation names the first syntax error and the line and column where parsing failed. Formatted JSON can be minified back to a single line. Everything runs locally in your browser — the payload never leaves your machine.
       how_it_works: The tool hands your input to the same JSON.parse engine your own JavaScript code runs on. If parsing succeeds, the value is reprinted with a two-space indent, which normalises bracket placement and spacing while leaving every key and value untouched, with syntax highlighting. If parsing fails, the engine stops at the first character it rejects, and the tool shows you that error with its line and column, so you can jump to the fault. All of it happens on your machine; no request leaves the browser.
       faq:
         - question: Can it fix malformed JSON?
@@ -1510,7 +1547,16 @@ tools:
       description: Generate secure cryptographic hashes instantly using SHA-256, MD5, and SHA-512 algorithms. Verify file integrity and create secure checksums 100% locally.
     content:
       title: Secure Hash Generator — SHA-256, MD5 & SHA-512 Online
-      description: Generate secure cryptographic hashes instantly using SHA-256, MD5, and SHA-512 algorithms. Verify file integrity and create secure checksums 100% locally.
+      description: |-
+        SHA-256 turns any input into a fixed 64-character hex string; the same input always
+        gives the same hash, and changing one character changes the whole output (the avalanche
+        effect). Use it to verify a downloaded file — compare your hash with the publisher's
+        checksum — or to fingerprint data. SHA-256 and SHA-512 are the current standards
+        (FIPS 180-4, NIST); MD5 (128-bit) and SHA-1 are broken for security — practical MD5
+        collisions were demonstrated in 2008 and a SHA-1 collision (SHAttered) in 2017 — so use
+        them only to check old file checksums, never for passwords or signatures. Hashing is
+        one-way: there is no key and no decryption. This tool computes MD5, SHA-1, SHA-256,
+        SHA-384 and SHA-512 in your browser with the Web Crypto API; nothing is uploaded.
       keywords:
         - sha-256 generator
         - md5 hash online
@@ -1538,6 +1584,8 @@ tools:
           answer: No, never. All hashing happens locally on your own computer using your browser's JavaScript engine. It is completely safe to hash sensitive passwords or proprietary files here.
         - question: Can a hash be decrypted?
           answer: No. Hashing is a one-way mathematical function. It is impossible to reverse-engineer a secure hash like SHA-256 back into the original text.
+        - question: How long is a SHA-256 hash?
+          answer: Always 64 hexadecimal characters (256 bits), no matter how long the input is — one word or a whole file. MD5 is always 32 hex characters (128 bits) and SHA-512 is 128 hex characters (512 bits). If a hash is any other length, it was truncated or is not that algorithm's output.
       technical_specs:
         - label: API Used
           value: Web Crypto API
@@ -7960,7 +8008,7 @@ tools:
     content:
       title: Regex Tester — Visual Regular Expression Debugging
       description: |-
-        A regex tester lets you build a pattern against real text and watch what it matches before the pattern ships.
+        Regular expressions in this tester follow the ECMAScript specification — the same RegExp engine your browser runs. A regex tester lets you build a pattern against real text and watch what it matches before the pattern ships.
         This one runs on your browser's own JavaScript engine — the same V8 RegExp your front-end code uses — and shows
         live match highlighting, a match count, and each match's capture groups. Flags (g, i, m, s, u) are toggled from
         the panel instead of being retyped, log excerpts can be pasted in, and a bulk mode filters text down to matching

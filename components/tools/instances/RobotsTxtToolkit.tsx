@@ -71,7 +71,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
       {activeTab === 'generate' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[500px]">
           <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm overflow-y-auto space-y-4">
-            <h3 className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Configuration</h3>
+            <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Configuration</p>
             <div>
               <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">User-agent</label>
               <input type="text" value={userAgent} onChange={(e) => setUserAgent(e.target.value)} className="w-full p-3 bg-gray-50 dark:bg-[#0B1120] border border-transparent rounded-xl text-sm outline-none dark:text-white mt-1" />
@@ -90,7 +90,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
             </div>
           </div>
           <div className="bg-gray-900 rounded-3xl p-6 shadow-sm relative flex flex-col">
-            <h3 className="text-sm font-black uppercase tracking-widest text-gray-400 mb-4">Output</h3>
+            <p className="text-sm font-black uppercase tracking-widest text-gray-400 mb-4">Output</p>
             <button onClick={() => copyToClipboard(generatedRobots)} className="absolute top-6 right-6 text-gray-400 hover:text-white">
               <Copy className="w-4 h-4" />
             </button>
@@ -102,7 +102,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
       {activeTab === 'validate' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[500px]">
           <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col">
-            <h3 className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Paste robots.txt</h3>
+            <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Paste robots.txt</p>
             <textarea
               value={validateInput}
               onChange={(e) => setValidateInput(e.target.value)}
@@ -114,7 +114,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
             </button>
           </div>
           <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col overflow-y-auto">
-            <h3 className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Validation Report</h3>
+            <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Validation Report</p>
             {!validationResult ? (
               <div className="flex-grow flex items-center justify-center text-gray-400 text-sm">Waiting for input...</div>
             ) : (
@@ -150,7 +150,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
           {templates.map((tpl, i) => (
             <div key={i} className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white">{tpl.name}</h3>
+                <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white">{tpl.name}</p>
                 <button onClick={() => copyToClipboard(tpl.code)} className="text-gray-400 hover:text-blue-500 transition-colors">
                   <Copy className="w-4 h-4" />
                 </button>

@@ -46,7 +46,7 @@ export default function PxRemConverter() {
           <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-[#00D4B4]">
             <Ruler className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white">CSS Unit Converter (PX ↔ REM)</h3>
+          <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white">CSS Unit Converter (PX ↔ REM)</p>
         </div>
 
         <div className="mb-8 p-4 bg-gray-50 dark:bg-[#0B1120] rounded-2xl border border-transparent focus-within:border-blue-500/30 transition-colors">
@@ -111,7 +111,7 @@ export default function PxRemConverter() {
       </div>
       
       <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl p-6">
-        <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-300 mb-2">Why use REM over PX?</h4>
+        <p className="text-sm font-bold text-emerald-900 dark:text-emerald-300 mb-2">Why use REM over PX?</p>
         <p className="text-sm text-emerald-700 dark:text-emerald-400/80 leading-relaxed">
           Using REM units for typography and spacing ensures your layout scales perfectly when users adjust their browser&apos;s default font size. This is a critical requirement for WCAG accessibility compliance.
         </p>

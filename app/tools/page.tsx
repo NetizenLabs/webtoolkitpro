@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     siteName: 'WebToolkit Pro',
     images: [
       {
-        url: 'https://wtkpro.site/og-image.jpg?v=4',
+        url: 'https://wtkpro.site/og-image.jpg?v=6',
         width: 1200,
         height: 630,
         alt: `WebToolkit Pro - ${TOOL_COUNT} Professional Developer Tools`,
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Developer Tools Directory | WebToolkit Pro',
     description: `Browse our complete directory of ${TOOL_COUNT} professional developer tools. Secure, client-side utilities for JSON, SEO, Security, and Performance.`,
-    images: ['https://wtkpro.site/og-image.jpg?v=4'],
+    images: ['https://wtkpro.site/og-image.jpg?v=6'],
     site: '@WebToolkitPro',
   },
   robots: {
