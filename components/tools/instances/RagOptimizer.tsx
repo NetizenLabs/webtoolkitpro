@@ -1,15 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import dynamic from 'next/dynamic';
+import Editor from '@monaco-editor/react';
 import { Cpu, ArrowRight, Copy, Check, Scissors } from 'lucide-react';
 import PrivacyBanner from '../PrivacyBanner';
-
-// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
-const Editor = dynamic(() => import('@monaco-editor/react'), {
-  ssr: false,
-  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
-});
 
 export default function RagOptimizer() {
   const [input, setInput] = useState('<!-- Example RAG context -->\n<div>\n  <p>This is a document retrieved from the vector database.</p>\n  \n  <p>It contains unnecessary whitespace,    newlines,\nand HTML tags that waste LLM context window tokens.</p>\n</div>');

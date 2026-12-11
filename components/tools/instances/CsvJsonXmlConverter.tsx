@@ -1,15 +1,9 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react';
-import dynamic from 'next/dynamic';
+import Editor from '@monaco-editor/react';
 import { Copy, Check, Repeat, FileJson, FileText, Code } from 'lucide-react';
 import BulkModeToggle from '@/components/ui/BulkModeToggle';
-
-// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
-const Editor = dynamic(() => import('@monaco-editor/react'), {
-  ssr: false,
-  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
-});
 
 // Basic CSV and XML parsers to avoid adding new npm dependencies just for UI
 function csvToJson(csv: string): any[] {

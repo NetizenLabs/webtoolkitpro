@@ -1,15 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import dynamic from 'next/dynamic';
+import Editor from '@monaco-editor/react';
 import { Brain, DollarSign, Calculator, Info } from 'lucide-react';
 import PrivacyBanner from '../PrivacyBanner';
-
-// Monaco loads on demand only — it was part of the 720 KB shared chunk on every tool page.
-const Editor = dynamic(() => import('@monaco-editor/react'), {
-  ssr: false,
-  loading: () => <div className="p-4 text-sm text-gray-500">Loading editor…</div>,
-});
 
 // Which tokenizer to use based on the model
 const tiktokenModelMap: Record<string, string> = {
