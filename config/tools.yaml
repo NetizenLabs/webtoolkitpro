@@ -411,6 +411,16 @@ tools:
             RS256, issuers publish their public keys as a JWKS (JSON Web Key Set), normally at https://your-issuer/.well-
             known/jwks.json, discoverable via /.well-known/openid-configuration. Your auth library fetches that set and
             picks the key whose kid matches.
+        - question: Is it safe to paste a JWT into an online decoder?
+          answer: |-
+            Only if decoding happens locally in your browser, as it does here — nothing is uploaded. A JWT payload is
+            readable by anyone, but the token itself is a bearer credential: whoever holds it can impersonate the
+            session until it expires. Never paste a live production token into a server-side decoder that could log it.
+        - question: How do I check if a JWT is expired?
+          answer: |-
+            Decode the payload and compare its exp claim (Unix seconds) with the current time: if exp is in the past,
+            the token is expired and a correct backend will reject it. Also check nbf (not valid before) if a fresh
+            token is rejected — that usually means clock skew between issuer and server.
         - question: Can this tool read an encrypted token (JWE)?
           answer: |-
             No. An encrypted JWE has five dot-separated segments instead of three, and its payload segment is ciphertext:
@@ -601,6 +611,15 @@ tools:
           answer: No. The image is processed locally with the browser's native FileReader API and never uploaded to a server, so it uses zero bandwidth.
         - question: Why is the output about 33% larger than the input?
           answer: Every 3 bytes of input become 4 characters of output, so the encoded form is a third larger — 3 KB in, roughly 4 KB out — before any line wrapping. The overhead is the price of squeezing arbitrary bytes into an alphabet every system can carry; Base64 is a transport format, not a compression format.
+        - question: What is the difference between Base64 and Base64URL?
+          answer: |-
+            Base64URL is the URL-safe variant: it replaces + with - and / with _ and usually drops the = padding, so
+            the result can sit inside a URL or filename unchanged. JWT segments use Base64URL. The two alphabets are
+            not interchangeable — decode with the variant that produced the string.
+        - question: How do I decode Base64 in a terminal?
+          answer: |-
+            On macOS or Linux: echo 'aGVsbG8=' | base64 -d prints hello (use base64 -D on older macOS). To encode:
+            printf 'hello' | base64. For Base64URL input, translate -_ back to +/ and restore = padding first.
         - question: Can I decode a string that contains line breaks?
           answer: Yes. Email and older tools wrap long strings at 76 characters. Paste it as it stands and use the line-by-line mode — each wrapped line is decoded in turn and the results joined, so you never stitch lines together by hand.
       practical_application: |-

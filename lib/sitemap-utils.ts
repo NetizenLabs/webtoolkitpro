@@ -38,6 +38,15 @@ export function buildSitemapIndexXml(sitemaps: string[]): string {
 }
 
 export function buildUrlsetXml(urls: SitemapUrl[]): string {
+  // Dedupe by normalized URL: duplicate <loc> entries waste crawl budget
+  // and signal sloppy canonicalization. First occurrence wins.
+  const seen = new Set<string>()
+  urls = urls.filter((item) => {
+    const key = normalizeUrl(item.url)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   for (const item of urls) {
