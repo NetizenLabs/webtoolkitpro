@@ -1,15 +1,15 @@
 ---
-title: "Favicon Sizes in 2026: The Complete Asset Manual"
+title: "Favicon Size Guide 2026: 16x16, 32x32, 48x48, 180x180 & 512x512"
 slug: "favicon-sizes-complete-guide-2026"
 meta-description: "Every favicon size you need in 2026, what each is used for, and how to generate them. Covers ICO, PNG, SVG, Apple touch icons, and PWA manifest icons."
 meta-keywords: "favicon sizes 2026, favicon cheat sheet, apple touch icon size, pwa favicon sizes, favicon ico png svg, Google SERP favicon size, Android PWA maskable icon, secure offline favicon sizes in 2026, client-side favicon generation"
 canonical: "https://wtkpro.site/blog/favicon-sizes-complete-guide-2026/"
 article:published_time: "2026-05-12"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-21"
 article:author: "Abu Sufyan"
 article:section: "Design Tools"
 article:tag: "Favicon, Design, PWA, Web Development"
-og:title: "Favicon Sizes in 2026: The Complete Asset Manual"
+og:title: "Favicon Size Guide 2026: 16x16, 32x32, 48x48, 180x180 & 512x512"
 og:description: "Every favicon size you need in 2026, what each is used for, and how to generate them. Covers ICO, PNG, SVG, Apple touch icons, and PWA manifest icons."
 og:image: "https://wtkpro.site/blog/favicon-sizes.jpg"
 og:type: "article"
@@ -29,7 +29,7 @@ robots: "index, follow"
 <!-- ═══════════════════════════════════════════════════════
 [E-E-A-T] AUTHORSHIP + FRESHNESS
 ═══════════════════════════════════════════════════════ -->
-*Published May 12, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Web Performance Architect*
+*Published May 12, 2026 · Last updated December 21, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Web Performance Architect*
 
 ---
 
