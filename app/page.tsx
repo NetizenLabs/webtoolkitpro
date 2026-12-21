@@ -12,8 +12,8 @@ import { TOOL_COUNT } from '@/lib/constants'
 export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
-  title: `${TOOL_COUNT} Free Privacy-First Developer Tools | WebToolkit Pro`,
-  description: `Access ${TOOL_COUNT} secure, free client-side developer tools. Offline-first utilities for JSON, Base64, UUIDs, hashing, regex and SEO — private by design.`,
+  title: `WebToolkit Pro — ${TOOL_COUNT} Free Web Toolkit & Developer Tools`,
+  description: `WebToolkit Pro (wtkpro.site) is a free web toolkit of ${TOOL_COUNT} client-side developer tools: robots.txt validator, .htaccess tester, favicon generator, JSON, Base64, cron and SEO utilities — private by design, nothing uploaded.`,
   keywords: ['wtkpro', 'WebToolkit', 'WebToolkit Pro', 'web toolkit', 'web toolkits', 'developer tools', 'json formatter', 'client-side tools'],
   alternates: {
     canonical: 'https://wtkpro.site/',
@@ -49,6 +49,10 @@ const featuredTools = [
   { name: 'UUID Generator', icon: Shuffle, href: '/tools/bulk-uuid-v4-v7-generator/', color: 'from-lime-600 to-lime-700' },
   { name: 'Word Counter', icon: Hash, href: '/tools/word-counter/', color: 'from-teal-500 to-teal-600' },
   { name: 'Social Preview Tester', icon: Share2, href: '/tools/social-preview-tester/', color: 'from-blue-600 to-blue-800' },
+  { name: 'Robots.txt Validator', icon: FileCode, href: '/tools/robots-txt-toolkit/', color: 'from-emerald-500 to-emerald-600' },
+  { name: '.htaccess Tester', icon: Terminal, href: '/tools/htaccess-generator/', color: 'from-orange-500 to-orange-600' },
+  { name: 'Favicon Generator', icon: Sparkles, href: '/tools/favicon-generator/', color: 'from-pink-500 to-rose-600' },
+  { name: 'PX to REM Converter', icon: Ruler, href: '/tools/px-rem-converter/', color: 'from-cyan-500 to-cyan-600' },
 ]
 
 export default function Home() {
