@@ -119,6 +119,38 @@ function privacyLine(slug: string): { text: string; local: boolean } {
       local: false,
     }
   }
+  // Batch E (2026-12-22) exceptions, same inspection standard: server-proxied
+  // checks, direct third-party fetches, Monaco CDN, iframe/avatar loads, and
+  // demo tools whose URL only reaches the audit logger. The other Batch E
+  // tools make no network calls.
+  const batchE: Record<string, string> = {
+  'what-is-my-ip': 'Our server sees your IP address to report it back with approximate location',
+  'cdn-readiness-tester': 'Checks run via our server — the URL you enter is sent to wtkpro.site to fetch its headers',
+  'social-preview-tester': 'Checks run via our server — the URL is sent to wtkpro.site; preview images load from their host',
+  'question-explorer': 'The keyword you enter is sent to wtkpro.site to generate question ideas',
+  'resource-priority': 'Tags are generated in your browser; fetching an existing page sends that URL to wtkpro.site',
+  'mobile-meta-gen': 'Tags are generated in your browser; fetching an existing page sends that URL to wtkpro.site',
+  'dns-propagation': 'Queries go from your browser directly to Google DNS and Cloudflare DNS-over-HTTPS',
+  'ping-test': 'Your browser requests the entered host directly, so that server sees your IP address',
+  'js-execution-audit': 'Demo only — the URL is not fetched or measured; it is passed to this site’s audit logger',
+  'compression-test': 'Demo only — the URL is not fetched or measured; it is passed to this site’s audit logger',
+  'site-audit-pro': 'Demo only — the URL is not fetched or audited; it is passed to this site’s audit logger',
+  'whois-lookup': 'Checks run via our server — the domain you enter is sent to wtkpro.site for the WHOIS lookup',
+  'domain-age-checker': 'Checks run via our server — the domain you enter is sent to wtkpro.site for the WHOIS lookup',
+  'ip-geolocation': 'Runs via our server — wtkpro.site sees your IP address to report it and its approximate location',
+  'redirect-chain-finder': 'Checks run via our server — the URL you enter is sent to wtkpro.site to follow redirects',
+  'canonical-checker': 'Checks run via our server — the URL you enter is sent to wtkpro.site to fetch its canonical tag',
+  'port-scanner': 'Scans run via our server — the target you enter is sent to wtkpro.site, which attempts TCP connections to it',
+  'text-to-speech-pro': 'Text stays in your browser, but some browser voices synthesize on the provider’s servers',
+  'js-evaluator': 'Code runs unsandboxed in this page — only run snippets you trust',
+  'random-user-gen': 'Profiles are generated in your browser; avatar images load from i.pravatar.cc',
+  'responsive-checker-pro': 'The entered URL loads directly in your browser, so that site sees your IP address',
+  'rag-optimizer': 'Your text is processed in your browser; the editor library may load from a CDN',
+  'prompt-token-calculator': 'Your prompt is counted in your browser; the editor library may load from a CDN',
+  'compliance-audit-logger': 'Entries are shown from this site’s in-app audit log; export before clearing',
+  'api-endpoint-verifier': 'Requests run via our server proxy — URL, headers and body pass through wtkpro.site',
+  }
+  if (batchE[slug]) return { text: batchE[slug], local: false }
   return { text: 'Local processing · 0 requests · 0 bytes uploaded', local: true }
 }
 
