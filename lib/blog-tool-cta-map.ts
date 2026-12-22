@@ -77,13 +77,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── SECURITY & PASSWORDS ───────────────────────────────────────────────────
-  'how-secure-is-my-password': {
-    slug: 'password-entropy-tester',
-    name: 'Password Entropy Tester',
-    description: 'Score your password on real entropy — bits, crack time, and improvement tips.',
-    emoji: '🛡️',
-    badge: 'Private',
-  },
   'calculate-password-entropy-bits': {
     slug: 'password-entropy-tester',
     name: 'Password Entropy Tester',
@@ -276,19 +269,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
     description: 'Validate Kubernetes manifests for syntax errors and common misconfigurations.',
     emoji: '☸️',
     badge: 'Free',
-  },
-  'cron-expression-guide-examples': {
-    slug: 'cron-generator',
-    name: 'Cron Expression Generator',
-    description: 'Build cron schedules visually and get a plain-English description instantly.',
-    emoji: '⏰',
-    badge: 'Instant',
-  },
-  'cron-syntax-complete-reference': {
-    slug: 'cron-descriptor',
-    name: 'Cron Descriptor',
-    description: 'Paste any cron expression and get a human-readable explanation in seconds.',
-    emoji: '⏰',
   },
 
   // ── PERFORMANCE & WEB ──────────────────────────────────────────────────────
