@@ -225,7 +225,7 @@ Understanding how to manipulate Base64 strings safely inside the browser allows 
 
 ---
 
-Test your tokens securely without uploading payloads to external servers. Use our offline-first [JWT Decoder Tool](/tools/jwt-decoder/) →
+Test your tokens securely without uploading payloads to external servers. Use our offline-first [JWT Decoder Tool](/tools/jwt-decoder-generator/) →
 
 ---
 
