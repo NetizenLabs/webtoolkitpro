@@ -401,11 +401,12 @@ async function probeTlsVersion(hostname: string, ip: string, version: tls.Secure
   }
 }
 
-function nameToRecord(name: { [key: string]: string | string[] | undefined } | undefined): Record<string, string> {
+function nameToRecord(name: tls.Certificate | undefined): Record<string, string> {
   const out: Record<string, string> = {}
   if (!name) return out
-  for (const [key, value] of Object.entries(name)) {
-    if (value !== undefined) out[key] = Array.isArray(value) ? value.join(', ') : value
+  for (const [key, value] of Object.entries(name as Record<string, unknown>)) {
+    if (typeof value === 'string') out[key] = value
+    else if (Array.isArray(value)) out[key] = value.filter((v) => typeof v === 'string').join(', ')
   }
   return out
 }
