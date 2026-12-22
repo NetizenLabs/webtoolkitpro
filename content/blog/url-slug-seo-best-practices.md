@@ -193,3 +193,8 @@ Yes. If you have a Spanish version of a page, the URL slug should be written in 
   ]
 }
 ```
+
+
+## Slug generator vs writing slugs by hand
+
+Hand-written slugs are fine for a handful of editorial pages, but they drift: mixed case, underscores, percent-encoded Unicode, and duplicates that collide in the database. A generator enforces one rule set every time — lowercase, hyphens, ASCII-folded, stop-words trimmed — which is what you want for titles coming from a CMS, imports, or user input. Use the [Slug Generator](/tools/slug-generator/) for consistency, then hand-tune the few high-value URLs where a shorter slug reads better. Never change a published slug without a 301 redirect from the old URL.

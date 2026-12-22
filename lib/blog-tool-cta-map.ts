@@ -186,13 +186,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── SEO ────────────────────────────────────────────────────────────────────
-  'seo-meta-tags-complete-guide': {
-    slug: 'meta-tag-generator',
-    name: 'Meta Tag Generator',
-    description: 'Generate perfect title, description and OG tags — with live preview.',
-    emoji: '🏷️',
-    badge: 'Free',
-  },
   'canonical-url-seo-duplicate-content': {
     slug: 'canonical-checker',
     name: 'Canonical Checker',
@@ -206,24 +199,12 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
     emoji: '🤖',
     badge: 'AI-ready',
   },
-  'xml-sitemap-best-practices-2026': {
-    slug: 'sitemap-generator',
-    name: 'Sitemap Generator',
-    description: 'Generate a valid XML sitemap from any URL list — ready to submit to Google.',
-    emoji: '🗺️',
-  },
   'faq-schema-markup-google-rich-results': {
     slug: 'schema-markup-generator',
     name: 'Schema Markup Generator',
     description: 'Generate FAQ, Article, Product and HowTo JSON-LD schema — copy-paste ready.',
     emoji: '📊',
     badge: 'Rich results',
-  },
-  'add-schema-markup-without-plugin': {
-    slug: 'schema-markup-generator',
-    name: 'Schema Markup Generator',
-    description: 'Add structured data to any page without a plugin — JSON-LD generated instantly.',
-    emoji: '📊',
   },
   'seo-audit-checklist-2026': {
     slug: 'site-audit-pro',

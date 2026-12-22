@@ -331,3 +331,16 @@ Engineered on absolute security isolation principles:
 ### About The Author
 
 **Abu Sufyan** is an enterprise systems engineer, web performance architect, and developer tooling designer based in Lahore, Punjab. He specializes in V8 execution benchmarking, React hook design, and semantic SEO architectures. You can review his open-source work on [Github](https://github.com/abusufyan-netizen) or check his personal portfolio website at [abusufyan.xyz](https://abusufyan.xyz).
+
+
+## Adding schema markup without a plugin
+
+You do not need a WordPress plugin or a tag manager to add structured data. Paste a JSON-LD block directly into the page head (or anywhere in the body — Google reads both):
+
+```html
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Your headline","author":{"@type":"Person","name":"Your Name"}}
+</script>
+```
+
+Generate the block with the [Schema Markup Generator](/tools/schema-markup-generator/), validate it in Google's Rich Results Test, and make sure every marked-up fact is visible on the page. Plugins only become worth it when you need schema injected across hundreds of templated pages automatically.

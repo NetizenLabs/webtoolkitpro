@@ -189,7 +189,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     description: 'A deep dive into pattern matching. Learn the syntax, lookaheads, lookbehinds, and how to test Regex safely in JavaScript without catastrophic backtracking.',
     metaTitle: 'Complete Guide to Regular Expressions (Regex) for Web Developers',
     metaDescription: 'Master Regular Expressions (Regex). Learn syntax, assertions, lookaheads, and how to safely test and debug patterns without catastrophic backtracking.',
-    lastUpdated: '2026-06-10',
+    lastUpdated: '2026-12-22',
     icon: 'TerminalSquare',
     whatYouWillLearn: [
       'The fundamental syntax: anchors, character classes, and quantifiers',
@@ -200,11 +200,29 @@ export const GUIDES_DATA: GuideCluster[] = [
     ],
     articleSlugs: [
       'regex-cheat-sheet-javascript',
-      'regex-lookahead-lookbehind-guide'
+      'how-to-debug-regex',
+      'regex-javascript-vs-python-vs-php'
     ],
     toolSlugs: [
       'regex-tester',
       'regex-explainer'
+    ],
+    leadAnswer: 'A regular expression is a pattern that describes a set of strings: literals match themselves, character classes like [0-9] match one character from a set, quantifiers like + and {2,4} repeat the previous token, and anchors ^ and $ pin the match to a position. Flags after the closing slash change the rules — g finds every match, i ignores case, m makes ^ and $ match at line boundaries, and s lets . match newlines.',
+    author: 'Abu Sufyan',
+    sources: ['ECMA-262 (RegExp)', 'MDN Regular Expressions guide'],
+    sections: [
+      { heading: 'Syntax in one pass: classes, quantifiers, anchors', body: [
+        'Read a pattern left to right. \\d is a digit, \\w a word character, \\s whitespace, and . any character except a line break. Square brackets build custom classes ([a-f0-9] for hex), parentheses capture groups, and | alternates. Quantifiers apply to the token before them: * zero or more, + one or more, ? optional, {n,m} between n and m times. Adding ? after a quantifier makes it lazy, matching as little as possible.',
+        'Anchors match positions, not characters: ^ start, $ end, \\b a word boundary. Most "my regex matches too much" bugs are a missing anchor or a greedy .* swallowing the rest of the line.',
+      ]},
+      { heading: 'Flags: g, i, m, s, u, y', body: [
+        'The m (multiline) flag only changes ^ and $ so they match at the start and end of each line instead of only the whole string. It does not make . cross line breaks — that is the s (dotAll) flag. To match across lines use [\\s\\S] or enable s; to anchor per line enable m. Windows line endings (\\r\\n) leave a \\r before the \\n, so a $ anchor in multiline mode can appear to fail unless you allow \\r? before it.',
+        'The g and y flags make a RegExp stateful: lastIndex advances after each match, so reusing the same regex object with .test() in a loop alternates true/false. Reset lastIndex = 0 or create a fresh regex per test. The u flag enables Unicode code-point handling and is required for \\p{...} property escapes.',
+      ]},
+      { heading: 'Lookahead, lookbehind, and backtracking safety', body: [
+        'Lookaheads (?=...) and (?!...) assert what follows without consuming it; lookbehinds (?<=...) and (?<!...) assert what precedes. They are how you express "a number not followed by px" without capturing the unit. JavaScript supports lookbehind in all modern engines, but older Safari (before 16.4) does not, so check your browser matrix before shipping it.',
+        'Catastrophic backtracking happens when nested quantifiers like (a+)+ can partition a failing string exponentially many ways. Keep quantifiers unambiguous, anchor patterns, and test with a long non-matching input before deploying a regex to user-supplied text.',
+      ]},
     ],
     quickReference: {
       title: 'Regex Anchors & Quantifiers',
@@ -225,6 +243,14 @@ export const GUIDES_DATA: GuideCluster[] = [
       {
         q: 'What is catastrophic backtracking?',
         a: 'It occurs when a Regex has heavily nested quantifiers or overlapping alternation, causing the engine to try millions of combinations on a failing string, locking up the CPU.'
+      },
+      {
+        q: 'How do I match across multiple lines in JavaScript?',
+        a: 'Use the s (dotAll) flag so . matches line breaks, or use [\\s\\S] instead of .. The m flag does something different: it makes ^ and $ match at line boundaries. You often need both.'
+      },
+      {
+        q: 'Why does my regex alternate between matching and not matching?',
+        a: 'With the g or y flag, a RegExp object remembers lastIndex between .test() or .exec() calls. Reusing the same object starts the next search where the last match ended. Reset lastIndex to 0 or create a new regex each time.'
       }
     ]
   },
@@ -234,7 +260,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     description: 'Optimize your site for modern search engines and AI crawlers. Covering schema markup, robots.txt, canonicalization, Core Web Vitals, and metadata.',
     metaTitle: 'Complete Technical SEO Guide 2026 | WebToolkit Pro',
     metaDescription: 'Master Technical SEO. Learn how to implement JSON-LD schema, configure robots.txt for AI bots, set canonical URLs, and optimize Core Web Vitals.',
-    lastUpdated: '2026-06-10',
+    lastUpdated: '2026-12-22',
     icon: 'LineChart',
     whatYouWillLearn: [
       'How to write perfect Title, Description, and Open Graph tags',
@@ -244,20 +270,45 @@ export const GUIDES_DATA: GuideCluster[] = [
       'Optimizing URL slugs and XML Sitemaps for rapid indexing'
     ],
     articleSlugs: [
-      'seo-meta-tags-complete-guide',
+      'seo-audit-checklist',
       'canonical-url-seo-duplicate-content',
       'robots-txt-guide-block-ai-crawlers-2026',
-      'xml-sitemap-best-practices-2026',
       'faq-schema-markup-google-rich-results',
-      'add-schema-markup-without-plugin',
-      'seo-audit-checklist-2026',
-      'url-slug-seo-best-practices'
+      'json-ld-schema-tutorial',
+      'url-slug-seo-best-practices',
+      'fix-bad-slugs-without-losing-rankings',
+      'what-is-llms-txt',
+      'geo-nextjs-2026-guide',
+      '301-vs-302-vs-307-redirects'
     ],
     toolSlugs: [
       'site-audit-pro',
       'schema-markup-generator',
       'meta-tag-generator',
-      'robots-txt-toolkit'
+      'robots-txt-toolkit',
+      'sitemap-generator',
+      'sitemap-validator',
+      'canonical-checker',
+      'redirect-checker',
+      'slug-generator',
+      'llms-txt-generator'
+    ],
+    leadAnswer: 'Technical SEO is making sure search engines can crawl, index and understand your pages: one canonical URL per page, a robots.txt that does not block what you want ranked, an XML sitemap listing only canonical indexable URLs, unique title and meta description per page, and structured data that matches the visible content. Everything else — speed, internal links, redirects — supports those five.',
+    author: 'Abu Sufyan',
+    sources: ['Google Search Central documentation', 'Schema.org', 'llmstxt.org proposal'],
+    sections: [
+      { heading: 'Meta tags that matter (and the ones that do not)', body: [
+        'The title tag is your strongest on-page signal and your headline in results; keep it unique per page and front-load the query the page answers. The meta description does not rank you, but it is your ad copy — write it to earn the click. Open Graph tags (og:title, og:description, og:image at 1200x630) control social previews, and twitter:card does the same for X. The meta keywords tag is ignored by Google and Bing; do not spend time on it.',
+        'A canonical link element tells search engines which URL is the master copy when duplicates exist (parameters, trailing-slash variants, syndication). It is a strong hint, not a directive: if the canonical target is blocked, redirected or clearly different content, Google may ignore it. Pair it with consistent internal links pointing at the canonical version.',
+      ]},
+      { heading: 'Robots.txt, sitemaps, and indexing control', body: [
+        'Robots.txt controls crawling, not indexing: a blocked URL can still appear in results if other pages link to it, and blocking a page also prevents Google from seeing a noindex tag on it. To keep a page out of the index, allow crawling and add a robots noindex meta tag or X-Robots-Tag header. AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others) each honor their own user-agent token in robots.txt, so allow/block decisions are per-bot.',
+        'An XML sitemap should list only canonical, indexable, 200-status URLs — no redirects, no noindex pages, no duplicates. Keep lastmod honest (real change dates only), split files at 50,000 URLs, and reference the sitemap from robots.txt. A sitemap full of dead URLs teaches crawlers to distrust it.',
+      ]},
+      { heading: 'Structured data, llms.txt, and GEO', body: [
+        'JSON-LD structured data (Article, FAQPage, Product, BreadcrumbList) helps search engines understand entities and can earn rich results, but only when it matches visible page content — marking up content users cannot see is a spam-policy violation. You do not need a plugin: a script type="application/ld+json" block in the head or body is enough, generated by hand or with a schema generator.',
+        'llms.txt is a proposed plain-text file at your site root that gives AI systems a curated map of your most important pages and docs. It is not a Google ranking factor and no major crawler guarantees using it, but it is cheap to publish and complements robots.txt: robots.txt says what may be crawled, llms.txt says what is worth reading. Generative Engine Optimization (GEO) is the broader practice of making content citable by AI answers — clear lead answers, structured data, and crawlable server-rendered HTML.',
+      ]},
     ],
     quickReference: {
       title: 'Essential Meta Tags',
@@ -277,6 +328,14 @@ export const GUIDES_DATA: GuideCluster[] = [
       {
         q: 'How do I test my Schema Markup?',
         a: 'You can use the official Google Rich Results Test tool, or use our Schema Markup Generator which outputs pre-validated JSON-LD.'
+      },
+      {
+        q: 'What should an XML sitemap contain?',
+        a: 'Only canonical, indexable URLs that return 200. Exclude redirects, noindex pages, duplicates and parameterized variants, and keep lastmod dates honest — update them only when the page really changes.'
+      },
+      {
+        q: 'Does llms.txt help SEO?',
+        a: 'Not directly: it is a proposal for AI systems, not a Google ranking signal. It can still help AI crawlers find your key pages, and it costs almost nothing to publish alongside robots.txt.'
       }
     ]
   },
