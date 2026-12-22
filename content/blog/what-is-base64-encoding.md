@@ -252,3 +252,12 @@ STRUCTURED DATA
   ]
 }
 ```
+
+## Privacy: Base64 is encoding, not encryption — and where you encode matters
+
+Base64 is reversible by anyone; it protects nothing. Worse, many online
+encoders send your input to a server, so API keys or credentials pasted for
+"quick encoding" leave your machine in a network request. Check the network
+tab: a safe encoder makes zero requests with your data. Our
+[Base64 encoder/decoder](/tools/base64-encoder-decoder/) runs entirely in
+your browser, so secrets you encode never leave the tab.

@@ -345,7 +345,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     description: 'Secure your applications against modern threats. Learn about AES encryption, secure password hashing, RSA key generation, and preventing XSS.',
     metaTitle: 'Complete Web Security & Cryptography Guide 2026',
     metaDescription: 'A technical guide to web security. Learn how to hash passwords safely, implement AES encryption, configure Content Security Policies, and prevent XSS.',
-    lastUpdated: '2026-06-10',
+    lastUpdated: '2026-12-22',
     icon: 'Shield',
     whatYouWillLearn: [
       'Why you should use Argon2 or Bcrypt instead of SHA for passwords',
@@ -355,13 +355,13 @@ export const GUIDES_DATA: GuideCluster[] = [
       'Identifying and preventing Cross-Site Scripting (XSS) vulnerabilities'
     ],
     articleSlugs: [
-      'how-secure-is-my-password',
       'calculate-password-entropy-bits',
       'bcrypt-vs-argon2-password-hashing',
       'aes-encryption-javascript-browser',
-      'enterprise-web-security-checklist',
-      'xss-prevention-guide',
-      'what-is-sha256'
+      'content-security-policy-generator-guide',
+      'sql-injection-testing-beginners-guide',
+      'ssl-certificate-expired-check-fix',
+      'securing-json-apis'
     ],
     toolSlugs: [
       'password-entropy-tester',
@@ -369,7 +369,27 @@ export const GUIDES_DATA: GuideCluster[] = [
       'aes-encryption',
       'csp-builder',
       'xss-scanner',
-      'rsa-key-gen'
+      'rsa-key-gen',
+      'argon2-hasher',
+      'ssl-checker',
+      'hash-generator'
+    ],
+    leadAnswer: 'Web security is layers, not one product: hash passwords with Argon2id or bcrypt (never encrypt or fast-hash them), encrypt data with authenticated encryption such as AES-256-GCM, ship security headers (CSP, HSTS, nosniff), parameterize every database query, and keep TLS certificates valid. Most breaches exploit a missing layer, not broken cryptography.',
+    author: 'Abu Sufyan',
+    sources: ['OWASP Top 10', 'OWASP Password Storage Cheat Sheet', 'MDN Web Security'],
+    sections: [
+      { heading: 'Passwords: entropy, hashing, and storage', body: [
+        'Password strength is entropy: length times the size of the character set, measured in bits. Around 60 bits resists offline guessing for a casual account; 80+ bits is the target for anything valuable. A long passphrase usually beats a short complex string because each extra character multiplies the search space.',
+        'Store passwords with a slow, salted, memory-hard hash: Argon2id first choice, bcrypt where Argon2 is unavailable. Never SHA-256 or MD5 — GPUs try billions of fast hashes per second. Generate passwords and tokens with a cryptographic RNG (crypto.getRandomValues), never Math.random.',
+      ]},
+      { heading: 'Encryption and headers in the browser', body: [
+        'AES-256-GCM via the Web Crypto API gives confidentiality plus tamper detection; a fresh random IV per message is mandatory, and keys should be derived with PBKDF2 or HKDF, not used raw from a password string.',
+        'A strict Content Security Policy (ideally nonce-based) blunts XSS, HSTS forces HTTPS, X-Content-Type-Options: nosniff stops MIME sniffing, and frame-ancestors controls embedding. Deploy CSP in report-only mode first so violations surface before enforcement breaks production.',
+      ]},
+      { heading: 'Application layer: injection, APIs, TLS', body: [
+        'SQL injection is prevented by parameterized queries everywhere — escaping and blocklists fail. For APIs, validate request bodies against a strict schema, check object-level authorization on every record (BOLA), and never trust client-supplied IDs.',
+        'An expired TLS certificate breaks trust and traffic at once; automate renewal (ACME/Let\'s Encrypt) and monitor expiry at 30/14/7 days. Zero-trust in practice means authenticate and authorize every request, assume the network is hostile, and log enough to detect abuse.',
+      ]},
     ],
     quickReference: {
       title: 'Security Header Checklist',
@@ -389,6 +409,89 @@ export const GUIDES_DATA: GuideCluster[] = [
       {
         q: 'What is the difference between Hashing and Encryption?',
         a: 'Encryption is meant to be decrypted later (requires a key). Hashing is one-way (cannot be reversed). Encryption is for storing secret data; hashing is for verifying data integrity (like passwords or file checksums).'
+      },
+      {
+        q: 'Argon2id or bcrypt for password hashing?',
+        a: 'Argon2id if your stack supports it — it is memory-hard, which raises GPU/ASIC attack cost. Bcrypt remains acceptable with a cost factor tuned to roughly 250ms per hash; note its 72-byte password limit.'
+      },
+      {
+        q: 'How many bits of password entropy do I need?',
+        a: 'About 60 bits for low-value accounts, 80+ bits for email, banking, or anything that can reset other accounts. Length is the cheapest way to add bits.'
+      }
+    ]
+  },
+  {
+    slug: 'cron',
+    title: 'Complete Guide to Cron Expressions',
+    description: 'Read, write, and debug cron schedules: the five fields, special characters, common examples, dialect differences (Unix, Quartz, AWS, Kubernetes), and timezone traps.',
+    metaTitle: 'Cron Expression Guide — Syntax, Examples & Dialects',
+    metaDescription: 'Master cron syntax: five fields, *, /, -, and , explained, ready-to-use examples, and how Unix, Quartz, AWS EventBridge, and Kubernetes cron differ.',
+    lastUpdated: '2026-12-22',
+    icon: 'Clock',
+    whatYouWillLearn: [
+      'The five cron fields and what each position means',
+      'Special characters: * , - / and the day-of-month/day-of-week OR rule',
+      'Common schedules: hourly, daily, weekly, monthly, weekdays only',
+      'Dialect differences: Unix vs Quartz vs AWS vs Kubernetes',
+      'Timezone, DST, and environment pitfalls that break jobs silently'
+    ],
+    articleSlugs: [
+      'cron-expression-generator-2026',
+      'cron-builders-compared',
+      'wordpress-cron-vs-linux-cron'
+    ],
+    toolSlugs: [
+      'cron-generator',
+      'cron-descriptor',
+      'cron-to-k8s'
+    ],
+    leadAnswer: 'A cron expression is five fields — minute, hour, day of month, month, day of week — where * means every value, commas list values, hyphens give ranges, and slashes give steps: 0 9 * * 1-5 runs at 09:00 Monday to Friday. When both day fields are restricted, classic cron runs if either matches (OR, not AND).',
+    author: 'Abu Sufyan',
+    sources: ['crontab(5) man page (Vixie cron)', 'Kubernetes CronJob documentation', 'AWS EventBridge Scheduler documentation'],
+    sections: [
+      { heading: 'The five fields, left to right', body: [
+        'Fields are minute (0-59), hour (0-23), day of month (1-31), month (1-12), and day of week (0-7, where both 0 and 7 are Sunday). * matches every value; */15 in the minute field means every 15 minutes; 1,15 lists two values; 9-17 is a range; steps combine with ranges, so 0-30/10 fires at minutes 0, 10, 20, 30.',
+        'Names work in most implementations for month and weekday (JAN, MON), and macros like @daily, @hourly, and @reboot exist in Vixie cron — but not in Kubernetes or AWS, so portable schedules use explicit fields.',
+      ]},
+      { heading: 'Examples worth memorizing', body: [
+        '0 * * * * hourly on the hour. 0 0 * * * daily at midnight. 30 2 * * 0 Sundays at 02:30. 0 9 1 * * 09:00 on the first of the month. */5 * * * * every five minutes. 0 9-17 * * 1-5 on the hour during weekday work hours.',
+        'The trap: 0 0 1 * 1 does not mean the first Monday — restricted day-of-month and day-of-week are ORed, so it runs on the 1st and every Monday. For first-Monday logic, schedule weekly and check the date inside the job.',
+      ]},
+      { heading: 'Dialects: Unix, Quartz, AWS, Kubernetes', body: [
+        'Quartz and AWS EventBridge add a seconds field (six fields) and a year field, plus ? for no specific value, L for last, and # for nth weekday — none of which Unix cron understands. Pasting a Quartz expression into crontab fails or, worse, shifts every field. AWS also requires exactly one of day-of-month/day-of-week to be ?.',
+        'Kubernetes CronJobs use standard five-field syntax but interpret it in the controller timezone (UTC by default, timeZone field in newer versions), and missed schedules during downtime follow startingDeadlineSeconds. Jenkins adds H for hashed spread to avoid thundering herds.',
+      ]},
+      { heading: 'Why cron jobs silently fail', body: [
+        'Cron runs with a minimal environment: PATH is short, the working directory is the home directory, and shell features depend on SHELL. Use absolute paths, set PATH explicitly, and redirect output to a log — otherwise failures are mailed to a local mailbox nobody reads.',
+        'Timezones and DST: servers usually run UTC while humans think local, and a 02:30 job on spring-forward day may never exist. Schedule in UTC, convert deliberately, and test the next few run dates with a parser before deploying.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Cron Fields',
+      rows: [
+        { key: 'Minute', value: '0-59' },
+        { key: 'Hour', value: '0-23' },
+        { key: 'Day of month', value: '1-31' },
+        { key: 'Month', value: '1-12 or JAN-DEC' },
+        { key: 'Day of week', value: '0-7 (0 and 7 = Sunday) or SUN-SAT' }
+      ]
+    },
+    faqs: [
+      {
+        q: 'What does 0 9 * * 1-5 mean?',
+        a: 'Run at 09:00 Monday through Friday: minute 0, hour 9, any day of month, any month, weekdays 1-5.'
+      },
+      {
+        q: 'Why did my job run on both the 1st and every Monday?',
+        a: 'When day-of-month and day-of-week are both restricted, classic cron ORs them. 0 0 1 * 1 fires on the 1st of the month and on every Monday.'
+      },
+      {
+        q: 'Why does my Quartz/AWS cron expression fail in Linux crontab?',
+        a: 'Quartz and AWS use six or seven fields (seconds and year) plus ? L # characters that Unix cron does not support. Convert to five fields and drop the extra characters.'
+      },
+      {
+        q: 'What timezone does cron use?',
+        a: 'The system timezone of the machine (often UTC on servers). Kubernetes CronJobs default to the controller timezone unless timeZone is set. Always confirm before scheduling around business hours.'
       }
     ]
   }

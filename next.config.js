@@ -151,7 +151,7 @@ const nextConfig = {
       { source: '/tools/json-to-xml', destination: '/tools/csv-json-xml-converter/', permanent: true },
       {
         source: '/blog/iran-conflict-2026-cybersecurity/',
-        destination: '/blog/enterprise-web-security-guide/',
+        destination: '/guides/web-security/',
         permanent: true,
       },
       {
@@ -217,8 +217,8 @@ const nextConfig = {
       { source: '/blog/regex-patterns-every-developer-should-know/', destination: '/blog/regex-cheat-sheet-javascript/', permanent: true },
       { source: '/blog/20-must-know-regex-patterns', destination: '/blog/regex-cheat-sheet-javascript/', permanent: true },
       { source: '/blog/20-must-know-regex-patterns/', destination: '/blog/regex-cheat-sheet-javascript/', permanent: true },
-      { source: '/blog/password-security-guide', destination: '/blog/password-security-enterprise-2026/', permanent: true },
-      { source: '/blog/password-security-guide/', destination: '/blog/password-security-enterprise-2026/', permanent: true },
+      { source: '/blog/password-security-guide', destination: '/guides/web-security/', permanent: true },
+      { source: '/blog/password-security-guide/', destination: '/guides/web-security/', permanent: true },
       { source: '/blog/geo-optimization-guide', destination: '/guides/seo/', permanent: true },
       { source: '/blog/geo-optimization-guide/', destination: '/guides/seo/', permanent: true },
       { source: '/blog/ai-seo-optimization-2026', destination: '/guides/seo/', permanent: true },
@@ -376,6 +376,23 @@ const nextConfig = {
       { source: '/blog/slug-generator-vs-manual-entry/', destination: '/blog/url-slug-seo-best-practices/', permanent: true },
       { source: '/compare/301-vs-302-vs-307', destination: '/blog/301-vs-302-vs-307-redirects/', permanent: true },
       { source: '/compare/301-vs-302-vs-307/', destination: '/blog/301-vs-302-vs-307-redirects/', permanent: true },
+
+
+      // Blog consolidation batch 3: Cron/Web Security (2026-12-22)
+      { source: '/blog/cron-expression-guide-examples', destination: '/guides/cron/', permanent: true },
+      { source: '/blog/cron-expression-guide-examples/', destination: '/guides/cron/', permanent: true },
+      { source: '/blog/cron-syntax-complete-reference', destination: '/guides/cron/', permanent: true },
+      { source: '/blog/cron-syntax-complete-reference/', destination: '/guides/cron/', permanent: true },
+      { source: '/blog/enterprise-web-security-guide', destination: '/guides/web-security/', permanent: true },
+      { source: '/blog/enterprise-web-security-guide/', destination: '/guides/web-security/', permanent: true },
+      { source: '/blog/password-security-enterprise-2026', destination: '/guides/web-security/', permanent: true },
+      { source: '/blog/password-security-enterprise-2026/', destination: '/guides/web-security/', permanent: true },
+      { source: '/blog/how-secure-is-my-password', destination: '/blog/calculate-password-entropy-bits/', permanent: true },
+      { source: '/blog/how-secure-is-my-password/', destination: '/blog/calculate-password-entropy-bits/', permanent: true },
+      { source: '/blog/base64-network-trace-guide', destination: '/blog/what-is-base64-encoding/', permanent: true },
+      { source: '/blog/base64-network-trace-guide/', destination: '/blog/what-is-base64-encoding/', permanent: true },
+      { source: '/compare/bcrypt-vs-argon2', destination: '/blog/bcrypt-vs-argon2-password-hashing/', permanent: true },
+      { source: '/compare/bcrypt-vs-argon2/', destination: '/blog/bcrypt-vs-argon2-password-hashing/', permanent: true },
 
       {
         source: '/:path*',
