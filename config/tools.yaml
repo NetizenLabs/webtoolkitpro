@@ -117,7 +117,7 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: HEX to RGBA Color Converter & Picker
+      title: "Color Converter — HEX to RGB & RGBA, with Picker"
       description: Instantly convert between Hexadecimal and RGBA color strings. Use the visual sliders to fine-tune opacity and RGB values.
     content:
       title: Color Converter & Picker
@@ -396,10 +396,10 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: Offline JWT Decoder & Generator | Verify Tokens Locally
+      title: "JWT Decoder — Decode Header & Payload Online"
       description: Decode, verify, and generate JSON Web Tokens (JWT) 100% offline. Protect your secret keys by ensuring they never leave your browser.
     content:
-      title: Offline JWT Decoder & Generator
+      title: "JWT Decoder — Header, Payload & Signature"
       description: |-
         JSON Web Tokens are defined by RFC 7519 (IETF, May 2015). A JSON Web Token carries a small JSON document — the claims —, usually to prove who a user is. It has three
         parts separated by dots: a header naming the signing algorithm, a payload holding claims such as sub (who the
@@ -1644,9 +1644,9 @@ tools:
         - Fast, one-click copy buttons for easy integration into your workflow.
       faq:
         - question: Which hashing algorithm should I choose?
-          answer: For modern security and passwords, always use SHA-256 or SHA-512. They are the current industry standards. Use MD5 or SHA-1 only if you need to verify an older file checksum, as they are no longer considered cryptographically secure against collision attacks.
+          answer: "For checksums and integrity, use SHA-256 or SHA-512. MD5 and SHA-1 are broken for collision resistance and belong only to legacy checksum comparison. For storing passwords use none of these fast hashes: use a slow, salted password hash such as bcrypt, scrypt or Argon2."
         - question: Is my text or file uploaded to your server?
-          answer: No, never. All hashing happens locally on your own computer using your browser's JavaScript engine. It is completely safe to hash sensitive passwords or proprietary files here.
+          answer: "No. Hashing runs locally in your browser, and this tool hashes the text you type, not files. Note the digest covers exactly those characters, including any trailing space or line break, which is why a pasted line often hashes differently from the file it came from."
         - question: Can a hash be decrypted?
           answer: No. Hashing is a one-way mathematical function. It is impossible to reverse-engineer a secure hash like SHA-256 back into the original text.
         - question: How long is a SHA-256 hash?
@@ -6684,6 +6684,10 @@ tools:
           answer: A sitemap acts as a roadmap for search engines, helping them find all your pages, even those without many internal links.
         - question: How often should I update it?
           answer: Whenever you add new content or change your site structure significantly.
+        - question: "How many URLs can one sitemap file contain?"
+          answer: "At most 50,000 URLs and 50 MB uncompressed per file, per the sitemaps.org protocol. Larger sites publish several sitemap files and list them in a sitemap index file, which is what gets submitted to search engines."
+        - question: "Does submitting a sitemap guarantee indexing?"
+          answer: "No. A sitemap is a discovery aid: it tells crawlers which canonical URLs exist, but each page still has to be crawlable, indexable and worth indexing on its own merits. Keep redirected, noindexed and error URLs out of the file."
       practical_application: Large Next.js or React SPA architectures lack traditional folder structures for crawlers to navigate. Generating a dynamic XML Sitemap ensures that deep-nested programmatic pages (like `/tools/category/[slug]`) are discovered instantly by Bing and Google Webmaster Tools upon deployment.
       code_blueprints:
         - language: javascript
@@ -8987,10 +8991,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: WebToolkit XML Formatter — Clean & Beautify XML Markup
+      title: "XML Formatter & Beautifier — Format XML Online"
       description: Format and beautify XML code instantly with our secure XML formatter online. Get structural validation and customizable indentation, 100% client-side.
     content:
-      title: WebToolkit XML Formatter — Clean & Beautify XML Markup
+      title: "XML Formatter & Beautifier"
       description: Extensible Markup Language (XML) remains the backbone of enterprise data exchange, SOAP APIs, and configuration files. However, machine-generated XML is typically delivered as a single, dense block of text to save bandwidth, making it completely unreadable for human engineers. By running a local XML formatter, developers can rapidly debug nested SOAP envelopes or complex SVG paths locally without risking the exposure of proprietary data payloads to online server-based formatters.
       keywords:
         - webtoolkit xml formatter
@@ -9014,9 +9018,13 @@ tools:
         - Real-time structural validation
       faq:
         - question: Will the formatter fix syntax errors in corrupted XML payloads?
-          answer: The parser attempts to auto-correct minor structural issues like unclosed trailing tags or missing quotes. However, heavily corrupted XML trees will fail the DOMParser validation, and the tool will highlight the exact line and column where the parsing failure occurred.
+          answer: "No. The formatter re-indents the text you paste; it does not parse, validate or repair the document, and mismatched or unclosed tags come back as they went in, just indented. To prove XML is well-formed, run it through a real XML parser or validator."
         - question: Can I use this to beautify complex SVG vector images?
           answer: Absolutely. SVG is fundamentally an XML-based markup language. Dropping minified SVG code into this utility will neatly format the `<path>`, `<rect>`, and `<circle>` elements for easy manual editing.
+        - question: "Does formatting XML change the data it carries?"
+          answer: "Indentation between elements is normally insignificant, but whitespace inside mixed content, such as a paragraph with inline elements, can be part of the text. Keep the original file and diff the formatted version if the document mixes text and markup."
+        - question: "Can I minify XML here as well as beautify it?"
+          answer: "Yes, the same tool collapses whitespace to produce a compact single-line document for transport or storage. Minifying removes the indentation beautifying added, and the same mixed-content caution applies in reverse."
       practical_application: XML remains the backbone of financial protocols (FIXML), RSS feeds, and enterprise SOAP APIs. Because XML relies heavily on nested tags and namespaces, unformatted XML payloads are nearly impossible to debug. A formatter normalizes indentation, exposing structural errors like unclosed nodes or orphaned attributes.
       code_blueprints:
         - language: javascript
@@ -10191,7 +10199,7 @@ tools:
         - jpg
       processing: client-side
     content:
-      title: Image Compressor Pro — High-Performance Web Optimization
+      title: "Image Compressor — PNG & JPG"
       description: Compress images up to 80% without losing visual fidelity. Support for WebP conversion and bulk processing for modern web vitals.
       entity_definition: |
         The Image Compressor Pro is an essential media optimization utility for web designers, content creators, and SEO professionals. Unoptimized images are the primary cause of slow website loading times, which severely damages user experience and hurts Google search rankings (specifically Largest Contentful Paint metrics). This tool performs "lossy compression," algorithmically stripping unnoticeable graphical data from large JPG and PNG photos. This drastically reduces the file's storage size (often by 80% or more) while maintaining sharp, high-quality visuals for the end user.
@@ -10211,7 +10219,7 @@ tools:
         - question: What is 'Lossy' vs 'Lossless' compression?
           answer: Lossless compression reduces file size by reorganizing data without losing any pixels (best for logos and text). Lossy compression permanently deletes minor visual details (like subtle color shifts in a photograph) that the human eye can't easily detect. Lossy compression yields massive file size reductions and is the standard for web imagery.
         - question: What compression quality should I use?
-          answer: For most websites and blogs, a quality setting of 80% is the 'sweet spot'. It provides a massive reduction in file size (often 70% or more) while remaining visually indistinguishable from the original to the naked eye.
+          answer: "Start around 80% for photographs and compare the preview and file size: lower settings shrink further but add visible artifacts, especially around edges and text. There is no universal saving percentage; an already-compressed JPEG barely shrinks, while a PNG photo usually shrinks a lot when re-encoded as JPEG."
         - question: Are my photos uploaded to your server?
           answer: No. Unlike other online image compressors, this tool processes everything directly inside your browser. Your images never leave your local device, making it 100% secure for compressing sensitive or proprietary photos.
       practical_application: E-commerce sites are notoriously heavy due to unoptimized product photos. Utilizing WebAssembly (Wasm) ports of MozJPEG or libimagequant allows the browser to perform lossless and lossy compression entirely client-side. This eliminates massive server bandwidth costs and protects user privacy.
@@ -10236,7 +10244,7 @@ tools:
               });
             }
     meta:
-      title: Image Compressor Pro — High-Performance Web Optimization
+      title: "Image Compressor — Compress PNG & JPG Online"
       description: Compress images up to 80% without losing visual fidelity. Support for WebP conversion and bulk processing for modern web vitals.
     seo:
       title: Image Compressor Pro — Reduce File Size Instantly
@@ -12350,9 +12358,9 @@ tools:
         - 100% offline processing
       faq:
         - question: Which SQL dialects are supported?
-          answer: The formatter engine supports all major relational database dialects including PostgreSQL, MySQL, Microsoft SQL Server (T-SQL), SQLite, and Oracle.
+          answer: "The formatter is keyword-based and dialect-agnostic: it breaks common clauses such as SELECT, FROM, WHERE, AND and LIMIT onto their own lines for any SQL flavour, but it does not parse PostgreSQL, MySQL, T-SQL or Oracle grammar, and constructs such as ORDER BY can be split incorrectly, so review the output before running it."
         - question: Can this tool fix SQL syntax errors?
-          answer: While it primarily formats and beautifies valid SQL, it can highlight structural anomalies and missing clauses, making it significantly easier for you to manually spot and fix syntax errors.
+          answer: "No. Formatting makes structure easier to see, which helps you spot a missing clause yourself, but nothing here parses or validates the query, and the injection scan only matches known suspicious patterns. Run the query against a test database, with parameterized inputs, to prove it is correct and safe."
         - question: Is it safe to format proprietary queries here?
           answer: Absolutely. The parsing and formatting are executed locally via JavaScript within your browser session. Your database queries are never transmitted over the internet.
       practical_application: Executing raw SQL against a production database is risky. An offline SQL toolkit allows Data Analysts to test complex `JOIN` logic, `COALESCE` handling, and CTE (Common Table Expression) formatting before deploying the queries to massive data warehouses like Snowflake or Amazon Redshift.
@@ -12408,11 +12416,11 @@ tools:
         - Zero-latency conversion
       faq:
         - question: Does this support GitHub Flavored Markdown (GFM)?
-          answer: Yes. The converter fully supports GitHub Flavored Markdown extensions, including task lists, strikethrough text, and complex table structures.
+          answer: "Partly, and only the basics. This is a lightweight subset converter: headings, bold, italic, inline code, blockquotes and dash lists convert, while GitHub extensions such as tables, task lists and strikethrough, plus links, images and fenced code blocks, are not converted and appear as literal text."
         - question: Will converting HTML to Markdown lose my CSS styles?
-          answer: Yes. Markdown is purely a structural and semantic format. When converting from HTML to Markdown, inline CSS styles and class attributes are intentionally stripped to produce clean text.
+          answer: "This tool converts one way only, Markdown to HTML, so it cannot turn HTML back into Markdown. Pasting HTML in passes it through largely untouched, including any inline styles, which is why only Markdown you trust should be converted and published without sanitizing."
         - question: Can I convert an entire web page?
-          answer: You can paste the entire <body> HTML of a webpage, and the engine will convert the headings, paragraphs, and lists into markdown while ignoring non-content elements like scripts.
+          answer: "No. Paste Markdown source, not a web page. For a full document with tables, links and code fences, use a complete CommonMark parser; this converter is for short, simple Markdown such as release notes, headings and lists."
       practical_application: Markdown is the standard for technical documentation (GitHub Readmes, Obsidian notes) because it removes UI friction. However, web browsers strictly render HTML. Converting Markdown to semantic HTML on the server (using libraries like `remark`) ensures rich text is parsed securely while remaining compatible with headless CMS workflows.
       code_blueprints:
         - language: javascript

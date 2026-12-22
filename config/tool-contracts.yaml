@@ -283,3 +283,548 @@ contracts:
     lastReviewed: "2026-12-22"
     index: true
     status: live
+
+# Batch A (2026-12-22): next 20 tools by demand, contract-complete and
+# rendered with the pilot template. intentQueries are the exact head
+# queries matching each tool's title/H1; replace with observed GSC
+# clusters in the weekly cycle rather than treating them as measured.
+
+  - slug: json-formatter
+    contractComplete: true
+    type: formatter
+    intentQueries: [json formatter, json validator, format json online]
+    leadAnswer: "Paste JSON to pretty-print it with two-space indentation, minify it to one line, or find the syntax error stopping it parsing. JSON allows objects, arrays, strings, numbers, booleans and null only: comments, trailing commas and single-quoted strings are all invalid, however common they look in JavaScript."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [csv-json-xml-converter, yaml-formatter, diff-checker, base64-encoder-decoder]
+    related: [csv-json-xml-converter, yaml-formatter, json-schema-validator, diff-checker]
+    examples:
+      - title: "Pretty-print a compact object"
+        input: "{\"name\":\"Ada\",\"roles\":[\"admin\",\"dev\"]}"
+        output: "{\n  \"name\": \"Ada\",\n  \"roles\": [\n    \"admin\",\n    \"dev\"\n  ]\n}"
+      - title: "Trailing comma is a syntax error"
+        input: "{\"a\": 1,}"
+        output: "Parse error: a trailing comma before } is not allowed in JSON (RFC 8259), even though JavaScript objects accept it."
+    edgeCases:
+      - "Duplicate keys in one object are not rejected by most parsers; the last value silently wins, so formatting cannot recover the overwritten one."
+      - "Numbers are IEEE 754 doubles in JavaScript parsers: integers above 2^53 lose precision when parsed and re-printed."
+      - "Formatting re-serializes the parsed value, so original key spacing and number spellings such as 1.0 or 1e3 are not preserved."
+    sources: ["RFC 8259 The JSON Data Interchange Format", "ECMA-404 The JSON Data Interchange Syntax"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: jwt-decoder-generator
+    contractComplete: true
+    type: editor
+    intentQueries: [jwt decoder, decode jwt token, jwt debugger]
+    leadAnswer: "Decode a JSON Web Token into its header, payload and signature segments and read the claims inside, including exp, iat and sub. Decoding is only Base64URL decoding, not verification: anyone can read a JWT payload, so never put secrets in one, and a token is trustworthy only after its signature checks out against the issuer key."
+    io:
+      accepts: [text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, base64-encoder-decoder, timestamp-converter]
+    related: [base64-encoder-decoder, json-formatter, hash-generator]
+    examples:
+      - title: "Read the claims in a token"
+        input: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiZXhwIjoxNzAwMDAwMDAwfQ.<signature>"
+        output: "Header {\"alg\":\"HS256\",\"typ\":\"JWT\"}; payload {\"sub\":\"123\",\"name\":\"Ada\",\"exp\":1700000000} (2023-11-14T22:13:20Z, so this token is expired)."
+      - title: "Spot the algorithm before trusting it"
+        input: "Header segment decoding to {\"alg\":\"none\"}"
+        output: "Reject it: alg none means the token is unsigned, and accepting it is a classic authentication bypass."
+    edgeCases:
+      - "This tool decodes and displays the signature segment; it does not verify HS256 or RS256 signatures, so a well-formed token here is not proof of authenticity."
+      - "exp, iat and nbf are NumericDates in seconds since the epoch, not milliseconds; multiplying or dividing by 1000 wrongly is the usual expiry bug."
+      - "An encrypted JWE has five dot-separated segments instead of three and cannot be read without the decryption key."
+    sources: ["RFC 7519 JSON Web Token (JWT)", "RFC 7515 JSON Web Signature (JWS)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: bulk-uuid-v4-v7-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [uuid generator, bulk uuid generator, uuid v7 generator]
+    leadAnswer: "Generate UUIDs in bulk, up to 1,000 at a time or 100,000 in bulk mode, in version 4 or version 7. Version 4 is 122 random bits with no embedded information; version 7 puts a millisecond timestamp first, so values sort by creation time and insert at the end of a database index instead of scattering across it."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, text-case-formatter]
+    related: [nanoid-gen, hash-generator, password-entropy-tester]
+    examples:
+      - title: "Recognise a version 4 UUID"
+        input: "Generate 1 UUID v4"
+        output: "xxxxxxxx-xxxx-4xxx-[89ab]xxx-xxxxxxxxxxxx: the 4 opening the third group marks version 4, and 8, 9, a or b opening the fourth marks the RFC variant."
+      - title: "Recognise a version 7 UUID"
+        input: "Generate 1 UUID v7"
+        output: "The third group opens with 7 and the leading 48 bits are the Unix time in milliseconds, so sorting v7 values as text also sorts them by creation time."
+    edgeCases:
+      - "UUIDs are identifiers, not secrets: a v7 value reveals when it was created and neither version is designed to be unguessable like an API key."
+      - "Generating 100,000 values in one tab is memory-bound; download or copy in batches rather than leaving them in the page."
+      - "Store UUIDs as a native uuid or 16-byte binary column where the database supports it; the 36-character text form wastes index space."
+    sources: ["RFC 9562 Universally Unique IDentifiers (UUIDs)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: password-entropy-tester
+    contractComplete: true
+    type: generator
+    intentQueries: [password generator, password strength tester, password entropy calculator]
+    leadAnswer: "Generate a random password of 8 to 64 characters from the character classes you choose, or audit one you already have. Strength here is entropy in bits, length multiplied by log2 of the character pool, which is exact for randomly generated passwords and optimistic for human-invented ones that follow patterns."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [hash-generator, bcrypt-hasher]
+    related: [hash-generator, bcrypt-hasher, bulk-uuid-v4-v7-generator]
+    examples:
+      - title: "Sixteen random characters from the full pool"
+        input: "Length 16, lowercase + uppercase + digits + symbols (pool of about 94)"
+        output: "About 105 bits of entropy (16 x log2 94), far beyond offline guessing at any realistic rate."
+      - title: "Why length beats cleverness"
+        input: "12 lowercase letters vs 8 characters from the full pool"
+        output: "12 lowercase letters give about 56 bits; 8 full-pool characters give about 52 bits. Adding characters multiplies the search space faster than adding symbol classes."
+    edgeCases:
+      - "The auditor measures pool size, not patterns: a dictionary phrase, keyboard walk or reused password scores better here than it deserves."
+      - "Generated passwords use the browser crypto.getRandomValues source; a password generated anywhere else should still be unique per site and stored in a password manager."
+      - "Entropy does not protect a password that is phished, reused after a breach, or typed into a compromised device; two-factor authentication covers different failures."
+    sources: ["NIST SP 800-63B Digital Identity Guidelines: Authentication", "OWASP Authentication Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: hash-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [hash generator, sha256 hash generator, md5 hash generator]
+    leadAnswer: "Hash text with MD5, SHA-1, SHA-256, SHA-384 or SHA-512 and compare the hex digest with a published checksum. A hash is one-way and fixed-length: SHA-256 always produces 64 hex characters, and changing one input character changes the whole output. MD5 and SHA-1 are broken for collision resistance and survive only for legacy checksums."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, base64-encoder-decoder]
+    related: [file-checksum, bcrypt-hasher, hmac-generator, password-entropy-tester]
+    examples:
+      - title: "SHA-256 of a known word"
+        input: "hello"
+        output: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+      - title: "MD5 of the same word, for legacy comparison"
+        input: "hello"
+        output: "5d41402abc4b2a76b9719d911017c592 (32 hex characters, 128 bits; do not use MD5 where collisions matter)."
+    edgeCases:
+      - "A fast hash is the wrong tool for storing passwords: use a slow, salted password hash such as bcrypt, scrypt or Argon2 instead of SHA-256."
+      - "Hashing text here hashes exactly the characters typed, including trailing spaces and line breaks; a file checksum also covers its final newline, so the two often differ."
+      - "Equal digests prove the inputs match only as far as the algorithm resists collisions, which is why MD5 checksums cannot prove a download was not tampered with."
+    sources: ["FIPS 180-4 Secure Hash Standard", "RFC 1321 The MD5 Message-Digest Algorithm"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: url-encoder
+    contractComplete: true
+    type: converter
+    intentQueries: [url encoder, url decoder, url encode online]
+    leadAnswer: "Percent-encode text for safe use inside a URL query value, or decode percent-encoded text back, using encodeURIComponent and decodeURIComponent rules. Reserved characters such as &, = and ? become %26, %3D and %3F so they are treated as data instead of URL structure, and a space becomes %20 rather than the + used by form encoding."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [url-parser, slug-generator, base64-encoder-decoder]
+    related: [url-parser, html-encoder, slug-generator, base64-encoder-decoder]
+    examples:
+      - title: "Encode a query value containing separators"
+        input: "a b&c=d"
+        output: "a%20b%26c%3Dd"
+      - title: "Decode a redirect target"
+        input: "%2Fdashboard%3Ftab%3Dreports"
+        output: "/dashboard?tab=reports"
+    edgeCases:
+      - "encodeURIComponent leaves A-Z a-z 0-9 and - _ . ! ~ * ' ( ) unescaped, which is correct for a component but not a substitute for encoding a whole URL."
+      - "Encoding an already-encoded string double-encodes it: %20 becomes %2520 and the receiving server decodes once, back to %20, not to a space."
+      - "A lone % not followed by two hex digits is invalid percent-encoding and decoding it throws an error instead of guessing."
+    sources: ["RFC 3986 Uniform Resource Identifier (URI): Generic Syntax", "MDN Web Docs: encodeURIComponent"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: regex-tester
+    contractComplete: true
+    type: editor
+    intentQueries: [regex tester, regular expression tester, regex debugger]
+    leadAnswer: "Test a JavaScript regular expression against sample text and see every match, capture group and flag effect as you type. The engine is the browser ECMAScript RegExp, so patterns behave exactly as they will in JavaScript, including the g, i, m, s and u flags, and not exactly as they would in Python or PCRE."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, text-case-formatter]
+    related: [regex-explainer, diff-checker, slug-generator]
+    examples:
+      - title: "Match an email-shaped string"
+        input: "Pattern ([a-z0-9._%+-]+)@([a-z0-9.-]+\\.[a-z]{2,}) with flag i, text: write to ada@example.com today"
+        output: "One match, ada@example.com, with group 1 = ada and group 2 = example.com."
+      - title: "Greedy versus lazy matching"
+        input: "Pattern <.+> on <b>bold</b>, then <.+?>"
+        output: "Greedy .+ matches the whole <b>bold</b>; lazy .+? stops at the first > and matches <b>."
+    edgeCases:
+      - "Nested quantifiers such as (a+)+ on a long non-matching string can backtrack catastrophically and freeze the tab; test adversarial input before shipping a pattern."
+      - "Without the g flag only the first match is returned, and ^ and $ match line boundaries only with the m flag."
+      - "Lookbehind, named groups and unicode property escapes are JavaScript features with uneven support in other engines, so a pattern proven here may not port unchanged."
+    sources: ["ECMA-262 ECMAScript Language Specification: RegExp", "MDN Web Docs: Regular expressions"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: timestamp-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [unix timestamp converter, epoch converter, timestamp to date]
+    leadAnswer: "Convert a Unix timestamp to a readable date in local time, UTC and ISO 8601, and check the current epoch value. A timestamp is seconds since 1970-01-01T00:00:00Z, the same instant in every timezone; JavaScript Date uses milliseconds instead, which is why its values have 13 digits where Unix timestamps have 10."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [jwt-decoder-generator, diff-checker]
+    related: [jwt-decoder-generator, cron-generator]
+    examples:
+      - title: "Convert a known epoch second"
+        input: "1700000000"
+        output: "2023-11-14T22:13:20Z in UTC; the local rendering depends on the viewer's timezone, the instant does not."
+      - title: "The epoch itself"
+        input: "0"
+        output: "1970-01-01T00:00:00Z. Negative values are dates before 1970."
+    edgeCases:
+      - "A 13-digit value is milliseconds and a 10-digit value is seconds; feeding one where the other is expected lands in 1970 or the year 55000."
+      - "Signed 32-bit timestamps overflow on 2038-01-19, the Year 2038 problem, in systems that still store epoch seconds in an int32."
+      - "Timestamps carry no timezone, so converting one to a wall-clock time without naming the zone is where off-by-hours bugs come from."
+    sources: ["POSIX.1 Seconds Since the Epoch", "MDN Web Docs: Date"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: color-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [color converter, hex to rgb, rgb to hex]
+    leadAnswer: "Convert colours between HEX and RGB or RGBA, with a picker and bulk conversion in both directions. A HEX colour is three base-16 channel pairs, so #00D4B4 is red 0, green 212, blue 180, and an optional fourth pair carries opacity: #00000080 is black at about 50% alpha, rgba(0, 0, 0, 0.5)."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [css-generators, color-contrast, px-rem-converter]
+    related: [color-contrast, css-generators, favicon-generator, px-rem-converter]
+    examples:
+      - title: "HEX to RGBA"
+        input: "#00D4B4"
+        output: "rgba(0, 212, 180, 1)"
+      - title: "Eight-digit HEX with opacity"
+        input: "#00000080"
+        output: "rgba(0, 0, 0, 0.5), because alpha 0x80 is 128 of 255."
+    edgeCases:
+      - "Three-digit shorthand such as #0DB expands by doubling each digit to #00DDBB, not by padding with zeros."
+      - "Alpha is 0-255 in eight-digit HEX but 0-1 in rgba(), so converting rounds: 0.5 becomes 80 in hex, which is really 128/255."
+      - "HEX and RGB describe the same sRGB colour; neither tells you whether text on it passes contrast ratios, which needs a separate check."
+    sources: ["CSS Color Module Level 4", "MDN Web Docs: hex-color"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: qr-code-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [qr code generator, free qr code generator, create qr code]
+    leadAnswer: "Turn a URL or any text into a static QR code and download it as a 1000-pixel PNG. Static means the destination is encoded in the pattern itself: the code never expires and needs no account, but it also cannot be edited or tracked after printing, so point it at a page you control if the destination may move."
+    io:
+      accepts: [text/plain]
+      produces: [image/png, text/plain]
+      sendTo: [url-encoder, meta-tag-generator]
+    related: [barcode-gen, favicon-generator, url-encoder]
+    examples:
+      - title: "Encode a link"
+        input: "https://example.com/menu"
+        output: "A scannable code whose pattern contains that exact URL; scanning opens the page directly, with no redirect service in between."
+      - title: "Encode plain text instead of a link"
+        input: "Table 12 - ask staff for the wifi password"
+        output: "Scanners show the text itself rather than opening a browser, because the payload is not a URL."
+    edgeCases:
+      - "Longer payloads make denser codes with smaller modules, which scan badly at small print sizes; shorten the URL before shrinking the code."
+      - "Keep the quiet zone, the blank margin around the pattern, and print dark on light: inverted or low-contrast codes fail on many scanners."
+      - "A printed static code cannot be recalled, so test-scan the final size and check the destination resolves before a print run."
+    sources: ["ISO/IEC 18004 QR Code bar code symbology specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: markdown-html-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [markdown to html converter, markdown editor online, convert markdown to html]
+    leadAnswer: "Convert Markdown headings, bold, italic, inline code, blockquotes and dash lists to HTML with the styling classes included, ready to paste into a page. This is a lightweight subset converter, not a full CommonMark or GitHub Flavored Markdown parser: tables, links, images, fenced code blocks and nested lists are outside what it handles."
+    io:
+      accepts: [text/markdown, text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [html-beautifier, diff-checker]
+    related: [html-to-markdown, html-beautifier, word-counter]
+    examples:
+      - title: "Heading, emphasis and a list"
+        input: "## Release notes\\n\\nThis is **ready** to ship.\\n\\n- Fixed login\\n- Faster search"
+        output: "An h2 with styling classes, a strong element around ready, and li elements for the two dash items."
+      - title: "Inline code stays literal"
+        input: "Run `npm test` before merging."
+        output: "Run <code ...>npm test</code> before merging, with the backticks removed and the command wrapped in a code element."
+    edgeCases:
+      - "Raw HTML in the source passes through unescaped, so only convert Markdown you trust or sanitize the output before publishing it."
+      - "A single # heading is emitted as a styled h2, not an h1, so the page keeps one top-level heading of its own."
+      - "Numbered lists, link syntax [text](url) and image syntax are not converted and will appear as literal text in the output."
+    sources: ["CommonMark Specification", "GitHub Flavored Markdown Specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: sql-toolkit
+    contractComplete: true
+    type: formatter
+    intentQueries: [sql formatter, format sql online, sql minifier]
+    leadAnswer: "Format a SQL query so SELECT, FROM, WHERE, AND and LIMIT clauses start on their own lines, minify it back to one line, or scan a suspicious input string for common injection patterns. Formatting is keyword-based and dialect-agnostic, and the injection scan is a pattern check for education and triage, not a substitute for parameterized queries."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, regex-tester]
+    related: [sql-minifier, diff-checker, json-formatter]
+    examples:
+      - title: "Break a one-line query into clauses"
+        input: "SELECT id, name FROM users WHERE status = 1 AND role = 2 LIMIT 10"
+        output: "SELECT, FROM, WHERE, AND and LIMIT each start a new line with their clause indented beneath, so the query structure is visible at a glance."
+      - title: "Flag a classic injection payload"
+        input: "' OR '1'='1"
+        output: "Tautology pattern detected. The real fix is a bound parameter, WHERE name = ?, never string concatenation."
+    edgeCases:
+      - "Keyword-based formatting also splits on words like FROM or AND inside string literals, and ORDER BY is currently split after OR, so review formatted output before running it."
+      - "Minifying collapses whitespace everywhere, including inside quoted strings, which can change what a query compares against."
+      - "Escaping quotes is not sanitization: only parameterized queries or prepared statements reliably prevent SQL injection."
+    sources: ["OWASP SQL Injection Prevention Cheat Sheet", "ISO/IEC 9075 SQL standard"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: xml-formatter
+    contractComplete: true
+    type: formatter
+    intentQueries: [xml formatter, xml beautifier, format xml online]
+    leadAnswer: "Beautify minified XML into indented, readable markup, or minify it back, with a selectable indent size. It works on the text of the document, which makes it handy for SOAP payloads, sitemaps, feeds and SVG files, but it does not validate that the XML is well-formed or that it matches a schema."
+    io:
+      accepts: [application/xml, text/plain]
+      produces: [application/xml, text/plain]
+      sendTo: [csv-json-xml-converter, sitemap-validator, diff-checker]
+    related: [csv-json-xml-converter, xml-to-yaml, sitemap-generator, html-beautifier]
+    examples:
+      - title: "Indent a one-line document"
+        input: "<note><to>Tove</to><from>Jani</from></note>"
+        output: "<note>\\n  <to>Tove</to>\\n  <from>Jani</from>\\n</note>"
+      - title: "Read a minified SVG"
+        input: "<svg viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>"
+        output: "The rect element moves onto its own indented line inside svg, so attributes can be edited without hunting through one line."
+    edgeCases:
+      - "Mismatched or unclosed tags are not repaired or reported with a line and column; a real XML parser is needed to prove well-formedness."
+      - "Whitespace inside mixed content, such as a paragraph with inline elements, can be significant, and reformatting may change how it renders."
+      - "XML names are case-sensitive and namespaces matter: <Item> and <item> are different elements, and a formatter will not reconcile them."
+    sources: ["W3C Extensible Markup Language (XML) 1.0"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: yaml-formatter
+    contractComplete: true
+    type: formatter
+    intentQueries: [yaml formatter, yaml validator, format yaml online]
+    leadAnswer: "Paste YAML and get it back with consistent two-space indentation, or an error naming the line that does not parse. The parser covers maps, lists, flow sequences and plain scalars, the shape of most config files, and normalizes quoting and spacing so diffs show data changes instead of formatting noise."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [json-formatter, csv-json-xml-converter, diff-checker]
+    related: [yaml-to-json, json-yaml-jsonl-converter, k8s-yaml-validator, toml-yaml-converter]
+    examples:
+      - title: "Normalize indentation"
+        input: "server:\\n    host: example.com\\n    ports:\\n        - 80\\n        - 443"
+        output: "server:\\n  host: example.com\\n  ports:\\n    - 80\\n    - 443"
+      - title: "Catch a tab character"
+        input: "key:\\n\\t- item"
+        output: "Parse error: YAML forbids tab characters for indentation; replace the tab with spaces."
+    edgeCases:
+      - "Anchors, aliases, merge keys, block scalars and multi-document files are outside this subset parser, so a valid advanced file can still error here."
+      - "Unquoted yes, no, on and off are booleans in YAML 1.1 but plain strings in YAML 1.2, a classic config surprise when tools disagree."
+      - "Formatting re-emits parsed data, so comments in the original file are not preserved."
+    sources: ["YAML 1.2 Specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: image-compressor-pro
+    contractComplete: true
+    type: converter
+    intentQueries: [image compressor, compress image online, compress png jpg]
+    leadAnswer: "Compress a PNG or JPG photo in the browser by re-encoding it as JPEG at a quality you choose, and compare original and compressed sizes before downloading. Lower quality means a smaller file and more visible artifacts, so the useful setting depends on the image: photographs tolerate far more compression than screenshots or text."
+    io:
+      accepts: [image/png, image/jpeg]
+      produces: [image/jpeg]
+      sendTo: [favicon-generator, image-resizer]
+    related: [image-resizer, favicon-generator, exif-metadata-viewer]
+    examples:
+      - title: "Shrink a camera photo for a web page"
+        input: "A multi-megabyte JPG at quality 80"
+        output: "A same-dimensions JPEG, usually a fraction of the original size, with detail loss that is hard to see at page display size."
+      - title: "Convert a PNG screenshot"
+        input: "A PNG with sharp text edges at quality 80"
+        output: "JPEG artifacts appear around the text. For screenshots and logos, resizing or keeping PNG often beats lossy compression."
+    edgeCases:
+      - "Output is always JPEG, so transparency in a PNG is flattened, typically onto black, and animated images lose their animation."
+      - "Dimensions do not change: a 6000-pixel-wide photo stays 6000 pixels wide, so resize as well when the display size is small."
+      - "Re-encoding an already-compressed JPEG loses quality again each time; always compress from the original file."
+    sources: ["MDN Web Docs: HTMLCanvasElement toDataURL", "JPEG (ISO/IEC 10918) image coding standard"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: meta-tag-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [meta tag generator, open graph tag generator, seo meta tags]
+    leadAnswer: "Build the title, meta description, Open Graph and Twitter Card tags for a page and copy them into its head, or fetch an existing page's tags first and edit from there. The title and description are what search results usually show, while og:title, og:description and og:image decide how the link looks when shared."
+    io:
+      accepts: [text/plain, text/html]
+      produces: [text/html, text/plain]
+      sendTo: [schema-markup-generator, robots-txt-toolkit, snippet-preview]
+    related: [schema-markup-generator, meta-length-checker, og-debugger, twitter-card-gen]
+    examples:
+      - title: "Tags for a product page"
+        input: "Title: Trail Shoes - Example Store; description: Waterproof trail shoes with free returns."
+        output: "A title element plus meta description, og:title, og:description and twitter:card tags carrying the same text, ready to paste into the head."
+      - title: "Start from a live page"
+        input: "Fetch https://example.com/"
+        output: "The page's current title, description, keywords, author and URL are loaded into the fields for editing; that fetch goes through this site's server."
+    edgeCases:
+      - "Meta keywords has been ignored by Google since 2009; filling it in does no harm and no good, and stuffing it looks dated."
+      - "og:image needs an absolute URL to a publicly reachable image, ideally 1200x630, or shares fall back to a blank or scraped image."
+      - "Search engines may rewrite titles and descriptions that do not match the page, so tags are a strong hint, not a guarantee of the snippet shown."
+    sources: ["Google Search Central: Title links and snippets", "Open Graph protocol (ogp.me)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: sitemap-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [sitemap generator, xml sitemap generator, create sitemap xml]
+    leadAnswer: "Build a sitemap.xml from a list of page URLs, with the urlset namespace search engines expect, ready to upload to your site root and submit in Search Console. A sitemap helps crawlers discover pages, especially new or weakly linked ones, but listing a URL does not guarantee it will be indexed."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [application/xml, text/plain]
+      sendTo: [sitemap-validator, robots-txt-toolkit, xml-formatter]
+    related: [sitemap-validator, robots-txt-toolkit, canonical-checker]
+    examples:
+      - title: "Two-page sitemap"
+        input: "https://example.com/ and https://example.com/about/"
+        output: "An XML urlset with one url entry and loc element per page, using absolute URLs."
+      - title: "Declare it to crawlers"
+        input: "Upload sitemap.xml to the domain root"
+        output: "Add Sitemap: https://example.com/sitemap.xml to robots.txt and submit the same URL in Search Console."
+    edgeCases:
+      - "One sitemap file may hold at most 50,000 URLs and 50 MB uncompressed; larger sites split into multiple files behind a sitemap index."
+      - "Only canonical, indexable URLs belong in a sitemap: redirected, noindexed or error pages listed there send contradictory signals."
+      - "lastmod dates must reflect real changes; stamping every URL with today's date teaches crawlers to ignore the field."
+    sources: ["sitemaps.org protocol", "Google Search Central: Build and submit a sitemap"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: slug-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [slug generator, url slug generator, permalink generator]
+    leadAnswer: "Turn a page title into a clean URL slug: lowercased, accents stripped, punctuation removed and words joined with hyphens, with options for separator, maximum length and stop-word removal. Short descriptive slugs with hyphens are the readable, shareable form search engines recommend, and they should stay stable once a page is indexed."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [url-encoder, text-case-formatter]
+    related: [slug-optimizer, url-encoder, meta-tag-generator]
+    examples:
+      - title: "Title to slug"
+        input: "How to Build a REST API in 2026"
+        output: "how-to-build-a-rest-api-in-2026, or how-build-rest-api-2026 with stop-word removal on."
+      - title: "Accents and punctuation"
+        input: "Café: 10 Tips for Crème Brûlée!"
+        output: "cafe-10-tips-for-creme-brulee, with accents normalized away and punctuation dropped."
+    edgeCases:
+      - "Changing a slug after indexing breaks the old URL unless a 301 redirect maps it to the new one."
+      - "Stop-word removal can change meaning: a title about being or not being loses the words the argument turns on."
+      - "Scripts without Latin transliteration, such as Chinese or Arabic titles, strip to little or nothing here and need a hand-written slug."
+    sources: ["Google Search Central: URL structure best practices"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: lorem-ipsum
+    contractComplete: true
+    type: generator
+    intentQueries: [lorem ipsum generator, placeholder text generator, dummy text]
+    leadAnswer: "Generate placeholder paragraphs in the classic Lorem ipsum style to test layout, typography and spacing before real copy exists. The scrambled Latin is deliberate: readers judge the design instead of reading the words, and the word lengths mimic natural text closely enough to expose overflow and rhythm problems."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, text-case-formatter]
+    related: [word-counter, character-counter, readability-checker]
+    examples:
+      - title: "Three paragraphs for a mockup"
+        input: "Paragraphs: 3"
+        output: "Three paragraphs of four to seven sentences each, starting from the familiar Lorem ipsum vocabulary."
+      - title: "Check a card layout"
+        input: "Generate one short paragraph and paste it into the card"
+        output: "If the card clips or stretches awkwardly with placeholder text, real copy of similar length will break it too."
+    edgeCases:
+      - "Placeholder text left on a published page can be indexed and reads as an unfinished site, so search the codebase for lorem before launch."
+      - "Latin word lengths differ from your real language, so line breaks and hyphenation in the mockup are indicative, not exact."
+      - "Screen readers will read placeholder Latin aloud, which is another reason it must never reach production content."
+    sources: ["Cicero, De finibus bonorum et malorum (source text)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: text-case-formatter
+    contractComplete: true
+    type: formatter
+    intentQueries: [case converter, text case converter, uppercase to lowercase converter]
+    leadAnswer: "Restyle text between UPPERCASE, lowercase, Title Case and inverse case, reverse it, strip spaces, or remove duplicate lines, in one paste. Case conversion is mechanical, so it cannot know that iPhone, NASA or McDonald keep their capitals, and title-casing a heading with acronyms needs a quick human pass afterwards."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [slug-generator, word-counter, diff-checker]
+    related: [slug-generator, word-counter, character-counter, diff-checker]
+    examples:
+      - title: "Shouted heading to title case"
+        input: "THE QUICK BROWN FOX"
+        output: "The Quick Brown Fox"
+      - title: "Deduplicate a list"
+        input: "apple\\nbanana\\napple"
+        output: "apple\\nbanana, with the second apple line removed."
+    edgeCases:
+      - "Title Case here capitalizes every word, including short words like of and the that style guides usually keep lowercase."
+      - "Case mapping is language-sensitive: Turkish dotless i and German sharp s do not round-trip through simple uppercase and lowercase."
+      - "Removing spaces joins words irreversibly, and duplicate-line removal is exact-match, so lines differing only in trailing spaces both survive."
+    sources: ["Unicode Standard: Case Mapping", "MDN Web Docs: String toUpperCase"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
