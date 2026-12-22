@@ -318,19 +318,45 @@ const nextConfig = {
       { source: '/tools/json-to-markdown/', destination: '/tools/json-to-code-generator/', permanent: true },
       
       // Content Audit Thin Article Merges (June 2026)
-      { source: '/blog/json-to-pydantic-model-generator', destination: '/blog/what-is-json-complete-guide/', permanent: true },
-      { source: '/blog/json-to-pydantic-model-generator/', destination: '/blog/what-is-json-complete-guide/', permanent: true },
-      { source: '/blog/json-to-typescript-interface-converter', destination: '/blog/what-is-json-complete-guide/', permanent: true },
-      { source: '/blog/json-to-typescript-interface-converter/', destination: '/blog/what-is-json-complete-guide/', permanent: true },
+      { source: '/blog/json-to-pydantic-model-generator', destination: '/guides/json/', permanent: true },
+      { source: '/blog/json-to-pydantic-model-generator/', destination: '/guides/json/', permanent: true },
+      { source: '/blog/json-to-typescript-interface-converter', destination: '/guides/json/', permanent: true },
+      { source: '/blog/json-to-typescript-interface-converter/', destination: '/guides/json/', permanent: true },
       { source: '/blog/css-box-shadow-generator-examples', destination: '/blog/25-free-developer-tools-bookmark/', permanent: true },
       { source: '/blog/css-box-shadow-generator-examples/', destination: '/blog/25-free-developer-tools-bookmark/', permanent: true },
       { source: '/blog/css-gradient-generator-linear-radial', destination: '/blog/25-free-developer-tools-bookmark/', permanent: true },
       { source: '/blog/css-gradient-generator-linear-radial/', destination: '/blog/25-free-developer-tools-bookmark/', permanent: true },
-      { source: '/blog/generate-jwt-token-online-free', destination: '/blog/what-is-jwt-complete-guide/', permanent: true },
-      { source: '/blog/generate-jwt-token-online-free/', destination: '/blog/what-is-jwt-complete-guide/', permanent: true },
+      { source: '/blog/generate-jwt-token-online-free', destination: '/guides/jwt/', permanent: true },
+      { source: '/blog/generate-jwt-token-online-free/', destination: '/guides/jwt/', permanent: true },
       // SEO Audit 2026: Merged Thin Content Redirects
       { source: '/tools/uk-dashboard', destination: '/tools/hub/', permanent: true },
       { source: '/tools/uk-dashboard/', destination: '/tools/hub/', permanent: true },
+
+      // Blog consolidation batch 1: JSON/JWT (2026-12-22)
+      { source: '/blog/what-is-json-complete-guide', destination: '/guides/json/', permanent: true },
+      { source: '/blog/what-is-json-complete-guide/', destination: '/guides/json/', permanent: true },
+      { source: '/blog/what-is-jwt-complete-guide', destination: '/guides/jwt/', permanent: true },
+      { source: '/blog/what-is-jwt-complete-guide/', destination: '/guides/jwt/', permanent: true },
+      { source: '/blog/validate-json-format-online', destination: '/tools/json-formatter/', permanent: true },
+      { source: '/blog/validate-json-format-online/', destination: '/tools/json-formatter/', permanent: true },
+      { source: '/blog/json-to-yaml-converter-offline', destination: '/tools/json-yaml-jsonl-converter/', permanent: true },
+      { source: '/blog/json-to-yaml-converter-offline/', destination: '/tools/json-yaml-jsonl-converter/', permanent: true },
+      { source: '/blog/csv-to-json-nested-objects-converter', destination: '/tools/csv-json-xml-converter/', permanent: true },
+      { source: '/blog/csv-to-json-nested-objects-converter/', destination: '/tools/csv-json-xml-converter/', permanent: true },
+      { source: '/blog/json-to-csv-converters-compared', destination: '/blog/flattening-nested-json-csv/', permanent: true },
+      { source: '/blog/json-to-csv-converters-compared/', destination: '/blog/flattening-nested-json-csv/', permanent: true },
+      { source: '/blog/excel-vs-google-sheets-json', destination: '/guides/json/', permanent: true },
+      { source: '/blog/excel-vs-google-sheets-json/', destination: '/guides/json/', permanent: true },
+      { source: '/compare/json-formatter-vs-jq', destination: '/blog/json-formatter-vs-jq/', permanent: true },
+      { source: '/compare/json-formatter-vs-jq/', destination: '/blog/json-formatter-vs-jq/', permanent: true },
+      { source: '/blog/decode-jwt-token-without-library', destination: '/blog/decode-jwt-without-library/', permanent: true },
+      { source: '/blog/decode-jwt-token-without-library/', destination: '/blog/decode-jwt-without-library/', permanent: true },
+      { source: '/blog/jwt-debugger-privacy-showdown', destination: '/blog/jwt-decoder-tools-compared/', permanent: true },
+      { source: '/blog/jwt-debugger-privacy-showdown/', destination: '/blog/jwt-decoder-tools-compared/', permanent: true },
+      { source: '/compare/jwt-vs-session-cookies', destination: '/blog/jwt-vs-session-cookies-2026/', permanent: true },
+      { source: '/compare/jwt-vs-session-cookies/', destination: '/blog/jwt-vs-session-cookies-2026/', permanent: true },
+      { source: '/blog/jwt-vs-paseto-vs-session-tokens', destination: '/blog/jwt-vs-session-cookies-2026/', permanent: true },
+      { source: '/blog/jwt-vs-paseto-vs-session-tokens/', destination: '/blog/jwt-vs-session-cookies-2026/', permanent: true },
 
       {
         source: '/:path*',
@@ -441,6 +467,7 @@ const nextConfig = {
           },
         ],
       },
+
     ]
   },
   webpack: (config, { isServer }) => {
