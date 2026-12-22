@@ -125,7 +125,7 @@ export function generateSoftwareSchema(tool: ToolConfig) {
     'image': `${SITE_URL}/og-image.jpg`,
     'featureList': tool.content?.features?.join(', ') || 'Secure, fast, private',
     'isAccessibleForFree': true,
-    'version': tool.releaseDate || '2026.01.01',
+    'version': '1.0.0', // releaseDate batch stamps are not a version/freshness signal (Phase 1)
     'author': {
       '@id': `${AUTHOR_URL}/#person`
     },

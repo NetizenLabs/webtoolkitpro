@@ -16,6 +16,7 @@ export interface ToolConfig {
   subcategory?: string;
   tags: string[];
   priority?: number;
+  /** @deprecated Batch stamp, NOT a freshness signal. Never use for sitemap lastmod, feed pubDate, or schema dates. Use contract lastReviewed. */
   releaseDate?: string;
   isComingSoon?: boolean;
   
@@ -60,4 +61,46 @@ export interface ToolConfig {
 
   locale?: string; // Placeholder for i18n
   variants?: string[]; // Slugs of variant tools
+}
+
+/**
+ * Phase 1 data contract (2026-12-22). Records live in
+ * config/tool-contracts.yaml as an overlay on config/tools.yaml and are
+ * enforced by scripts/validate-tools.mjs (`npm run validate:tools`).
+ * A tool is contract-complete only with a full record; see the
+ * architecture plan's unique-content bar.
+ */
+export type ToolType = 'formatter' | 'converter' | 'generator' | 'validator' | 'calculator' | 'editor'
+export type ToolStatus = 'live' | 'beta' | 'coming-soon'
+
+export interface ToolExample {
+  title: string
+  input: string
+  output: string
+}
+
+export interface ToolContract {
+  slug: string
+  contractComplete: boolean
+  type: ToolType
+  /** GSC-observed query cluster for this tool; never invented variants. */
+  intentQueries: string[]
+  /** Hand-written 1-2 sentence lead answer. */
+  leadAnswer: string
+  io: {
+    accepts: string[]
+    produces: string[]
+    /** Curated pipeline targets, max 6, io-compatible. */
+    sendTo: string[]
+  }
+  /** Curated related tools, max 6. */
+  related: string[]
+  examples: ToolExample[]
+  edgeCases: string[]
+  sources: string[]
+  author: string
+  /** Honest review date YYYY-MM-DD; only bumped on real review. */
+  lastReviewed: string
+  index: boolean
+  status: ToolStatus
 }

@@ -1,0 +1,285 @@
+# Phase 1 data contract overlay (2026-12-22).
+#
+# config/tools.yaml remains the lossless registry for all 160 tools. This file
+# adds the typed contract fields from the architecture plan without reformatting
+# or rewriting that 942 KB registry. A tool is "contract-complete" only when it
+# has a record here with contractComplete: true; the validator then enforces the
+# full unique-content bar. Tools without a record are reported as migration
+# warnings, never silently treated as complete. Do not fabricate examples,
+# FAQs, intent queries, or review dates to fill this file: add a record only
+# when the tool has actually been reviewed against the bar.
+#
+# lastReviewed is the date the record was authored/reviewed in this PR.
+# intentQueries are the GSC query clusters observed for these tools
+# (2026-12-21 exports), not invented keyword variants.
+
+contracts:
+  - slug: robots-txt-toolkit
+    contractComplete: true
+    type: validator
+    intentQueries: [robots.txt validator, robots txt tester, robots.txt generator]
+    leadAnswer: "Validate a robots.txt file against RFC 9309, test whether a specific URL is allowed for a named crawler, and generate correct Disallow, Allow and Sitemap lines. Disallow controls crawling, not indexing: a blocked URL can still appear in search results without a snippet."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [sitemap-validator, redirect-checker, meta-tag-generator]
+    related: [sitemap-validator, sitemap-generator, redirect-checker, meta-tag-generator]
+    examples:
+      - title: "Block a staging folder but allow one file"
+        input: "User-agent: *\nDisallow: /staging/\nAllow: /staging/public.html"
+        output: "/staging/ blocked for all crawlers; /staging/public.html allowed (longest match wins)."
+      - title: "Declare the sitemap"
+        input: "Sitemap: https://example.com/sitemap.xml"
+        output: "Valid absolute sitemap URL; relative sitemap paths are ignored by crawlers."
+    edgeCases:
+      - "An empty Disallow value means allow everything; Disallow: / blocks the whole site."
+      - "Google ignores Crawl-delay; use Search Console crawl-rate settings instead."
+      - "robots.txt must be served from the domain root over the same scheme and host it governs."
+    sources: ["RFC 9309 Robots Exclusion Protocol", "Google Search Central robots.txt specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: htaccess-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [htaccess tester, htaccess generator, htaccess 301 redirect]
+    leadAnswer: "Generate and test Apache .htaccess rules for 301 redirects, HTTPS forcing, IP blocking and rewrite rules before deploying them. A single bad rule returns a 500 error for the whole site, so test the exact rule set first and keep a backup of the working file."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [redirect-checker, robots-txt-toolkit]
+    related: [redirect-checker, robots-txt-toolkit, sitemap-generator]
+    examples:
+      - title: "Force HTTPS"
+        input: "Redirect http://example.com/page to https"
+        output: "RewriteEngine On\nRewriteCond %{HTTPS} off\nRewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]"
+      - title: "Redirect one old URL permanently"
+        input: "/old-page.html -> /new-page/"
+        output: "Redirect 301 /old-page.html /new-page/"
+    edgeCases:
+      - ".htaccess only works on Apache/LiteSpeed with AllowOverride enabled; Nginx ignores it completely."
+      - "Rule order matters: the first matching rule with [L] stops processing."
+      - "A redirect loop (http to https to http) usually means a proxy or CDN is also rewriting the scheme."
+    sources: ["Apache HTTP Server mod_rewrite documentation", "Apache HTTP Server .htaccess documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: favicon-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [favicon generator, favicon size, favicon sizes]
+    leadAnswer: "Generate a complete favicon set from one image: 16x16, 32x32 and 48x48 for browsers and ICO, 180x180 for Apple touch icon, and 192x192 plus 512x512 for PWA manifests. Start from a square source of at least 512x512 so the large sizes stay sharp."
+    io:
+      accepts: [image/png, image/jpeg, image/svg+xml]
+      produces: [image/png, image/x-icon, text/html]
+      sendTo: [meta-tag-generator, color-converter]
+    related: [meta-tag-generator, color-converter, image-compressor-pro]
+    examples:
+      - title: "Browser tab and bookmark sizes"
+        input: "512x512 logo.png"
+        output: "favicon-16x16.png, favicon-32x32.png, favicon.ico (16/32/48 combined)"
+      - title: "Apple and PWA sizes"
+        input: "512x512 logo.png"
+        output: "apple-touch-icon.png (180x180), android-chrome-192x192.png, android-chrome-512x512.png"
+    edgeCases:
+      - "Detailed logos turn to mush at 16x16; use a simplified mark or single letter for small sizes."
+      - "Browsers cache favicons aggressively; change the file name or add a version query after replacing one."
+      - "Maskable PWA icons need padding inside the safe zone or Android crops the edges."
+    sources: ["MDN Web Docs: Favicon", "web.dev: Add a web app manifest"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: csv-json-xml-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [json vs xml, csv to json converter, xml to json converter]
+    leadAnswer: "Convert between CSV, JSON and XML in the browser without uploading the file. JSON suits APIs and nested data, XML suits document-style data with attributes and namespaces, and CSV suits flat rows: converting nested JSON to CSV requires flattening or dropping nested fields."
+    io:
+      accepts: [text/csv, application/json, application/xml, text/plain]
+      produces: [text/csv, application/json, application/xml]
+      sendTo: [json-formatter, diff-checker, base64-encoder-decoder]
+    related: [json-formatter, yaml-formatter, diff-checker, xml-formatter]
+    examples:
+      - title: "CSV row to JSON object"
+        input: "name,role\nAda,engineer"
+        output: "[{\"name\": \"Ada\", \"role\": \"engineer\"}]"
+      - title: "JSON object to XML element"
+        input: "{\"user\": {\"name\": \"Ada\"}}"
+        output: "<user><name>Ada</name></user>"
+    edgeCases:
+      - "CSV has no types: numbers, booleans and nulls come back as strings unless inferred."
+      - "XML attributes and repeated elements do not map one-to-one onto JSON objects."
+      - "Quoted CSV fields containing commas or newlines must be parsed, not split on commas."
+    sources: ["RFC 4180 Common Format for CSV Files", "RFC 8259 The JSON Data Interchange Format"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: schema-markup-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [json-ld generator, schema markup generator, faq schema generator]
+    leadAnswer: "Generate valid JSON-LD structured data for FAQ, Breadcrumb, Organization, Article and Product markup, then paste it into the page head. Since August 2023 Google only shows FAQ rich results for well-known government and health sites, so FAQ markup is for machine readability, not a guaranteed rich result."
+    io:
+      accepts: [text/plain, application/json]
+      produces: [application/ld+json]
+      sendTo: [json-formatter, meta-tag-generator]
+    related: [meta-tag-generator, json-formatter, json-schema-validator]
+    examples:
+      - title: "FAQ page markup skeleton"
+        input: "Question: Is shipping free? Answer: Yes, over $50."
+        output: "{\"@context\": \"https://schema.org\", \"@type\": \"FAQPage\", \"mainEntity\": [{\"@type\": \"Question\", \"name\": \"Is shipping free?\"}]}"
+      - title: "Organization markup skeleton"
+        input: "Name: Example Ltd, URL: https://example.com"
+        output: "{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Example Ltd\", \"url\": \"https://example.com\"}"
+    edgeCases:
+      - "Markup must describe content visible on the page; marking up hidden text risks a manual action."
+      - "One JSON-LD block per type is cleaner than several conflicting blocks for the same entity."
+      - "Validate with Google's Rich Results Test after deploying; valid syntax is not eligibility."
+    sources: ["Schema.org vocabulary", "Google Search Central structured data documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: base64-encoder-decoder
+    contractComplete: true
+    type: converter
+    intentQueries: [base64 encode, base64 decode, base64 encoder decoder]
+    leadAnswer: "Encode text or files to Base64 and decode Base64 back, entirely in the browser. Base64 is an encoding, not encryption: anyone can decode it, it inflates data by about 33%, and the URL-safe variant replaces + and / with - and _ and usually drops the = padding."
+    io:
+      accepts: [text/plain, application/octet-stream]
+      produces: [text/plain, application/octet-stream]
+      sendTo: [json-formatter, jwt-decoder-generator, diff-checker]
+    related: [jwt-decoder-generator, json-formatter, url-encoder]
+    examples:
+      - title: "Encode plain text"
+        input: "hello"
+        output: "aGVsbG8="
+      - title: "Decode a JWT payload segment"
+        input: "eyJzdWIiOiIxMjMifQ"
+        output: "{\"sub\":\"123\"} (URL-safe alphabet, padding omitted)"
+    edgeCases:
+      - "Decoding fails on whitespace or line breaks unless they are stripped first."
+      - "Binary data decoded as text corrupts bytes; download the decoded file instead."
+      - "Missing = padding is normal in JWTs and URL-safe Base64; decoders must re-pad."
+    sources: ["RFC 4648 Base16, Base32 and Base64 Data Encodings"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: px-rem-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [px to rem converter, rem to px, 16px to rem]
+    leadAnswer: "Convert px to rem by dividing by the root font size: at the browser default of 16px, 16px = 1rem, 24px = 1.5rem and 14px = 0.875rem. Rem units scale with the user's font-size preference, which is why they beat px for accessible text sizing."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [css-unit-converter, color-converter]
+    related: [css-unit-converter, color-converter, color-contrast]
+    examples:
+      - title: "Default root size"
+        input: "24px at 16px root"
+        output: "1.5rem"
+      - title: "62.5% root trick"
+        input: "24px at 10px root (html { font-size: 62.5% })"
+        output: "2.4rem, but user font preferences are overridden, which hurts accessibility."
+    edgeCases:
+      - "Media-query rem values use the initial font size, not your html font-size declaration."
+      - "Rounding to 2 decimals shifts large spacing values; keep 3-4 decimals in design systems."
+      - "Border widths and hairlines are usually better left in px."
+    sources: ["MDN Web Docs: rem length unit", "WCAG 2.1 Success Criterion 1.4.4 Resize Text"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: diff-checker
+    contractComplete: true
+    type: editor
+    intentQueries: [diff checker, compare text online, unified diff]
+    leadAnswer: "Compare two texts or code blocks and see line-by-line additions, deletions and changes, including unified diff output where + marks added lines, - marks removed lines and @@ headers give the line ranges. Whitespace-only changes can be ignored when formatting noise hides the real edit."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [base64-encoder-decoder, json-formatter]
+    related: [json-formatter, base64-encoder-decoder, regex-tester]
+    examples:
+      - title: "One changed line"
+        input: "const port = 3000  vs  const port = 8080"
+        output: "- const port = 3000\n+ const port = 8080"
+      - title: "Unified diff hunk header"
+        input: "Two files differing at line 12"
+        output: "@@ -12,3 +12,3 @@ means 3 lines starting at line 12 in both versions."
+    edgeCases:
+      - "Moved blocks show as delete plus insert in line diffs; word-level diff reads better for prose."
+      - "Different line endings (CRLF vs LF) can mark every line changed until normalized."
+      - "Very large files need chunking; character-level diff on megabytes is quadratic and slow."
+    sources: ["GNU diffutils manual: Unified Format"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: cron-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [cron expression generator, crontab builder, cron schedule explainer]
+    leadAnswer: "Build and explain cron expressions field by field: minute, hour, day of month, month and day of week. For example 0 9 * * 1-5 runs at 09:00 Monday to Friday, and */15 * * * * runs every 15 minutes. Day-of-month and day-of-week combine with OR when both are restricted, which surprises most people."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker]
+    related: [regex-tester, diff-checker]
+    examples:
+      - title: "Weekday morning job"
+        input: "09:00 Monday to Friday"
+        output: "0 9 * * 1-5"
+      - title: "Every 15 minutes"
+        input: "Run four times an hour"
+        output: "*/15 * * * *"
+    edgeCases:
+      - "Cron uses the server timezone unless CRON_TZ is set; DST shifts jobs twice a year."
+      - "AWS EventBridge cron has six fields and ? placeholders; standard crontab syntax fails there."
+      - "0 0 1 * 1 runs on the 1st AND every Monday (OR semantics), not only Mondays that are the 1st."
+    sources: ["crontab(5) Linux manual page", "POSIX crontab specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: redirect-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [redirect checker, 301 vs 302, redirect chain checker]
+    leadAnswer: "Trace a URL's redirect chain hop by hop and see each status code: 301 and 308 are permanent, 302 and 307 are temporary, and 307/308 preserve the request method while 301/302 may rewrite POST to GET. Chains longer than two hops waste crawl budget and dilute signals."
+    io:
+      accepts: [text/uri-list]
+      produces: [application/json, text/plain]
+      sendTo: [htaccess-generator, robots-txt-toolkit]
+    related: [htaccess-generator, robots-txt-toolkit, sitemap-validator]
+    examples:
+      - title: "Healthy permanent move"
+        input: "http://example.com/old"
+        output: "301 -> https://example.com/new -> 200 (one hop, permanent)"
+      - title: "Wasteful chain"
+        input: "http://www.example.com/a"
+        output: "302 -> https://www.example.com/a -> 301 -> https://example.com/b -> 200 (collapse to one 301)"
+    edgeCases:
+      - "Meta-refresh and JavaScript redirects do not appear in HTTP chains but still affect users."
+      - "A 200 response after a POST redirect may mean the body was dropped by a 302 rewrite."
+      - "Redirect loops usually alternate scheme or host between CDN and origin rules."
+    sources: ["RFC 9110 HTTP Semantics, redirection status codes", "Google Search Central redirects documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live

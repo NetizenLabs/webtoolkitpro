@@ -33,7 +33,9 @@ export async function GET() {
         title: tool.meta?.title || tool.name,
         link: `${DOMAIN}/tools/${tool.slug}/`,
         description: tool.meta?.description || tool.content?.description || `Free online ${tool.name} — browser-based, private, and fast.`,
-        date: new Date(tool.releaseDate || '2026-05-01'),
+        // No pubDate from releaseDate batch stamps (Phase 1 honest freshness):
+        // tools enter the feed with a date only once lastReviewed exists.
+        date: (tool as { lastReviewed?: string }).lastReviewed ? new Date((tool as { lastReviewed?: string }).lastReviewed as string) : new Date(NaN),
         guid: `${DOMAIN}/tools/${tool.slug}/`,
         category: tool.category || 'Developer Tools',
         type: 'tool',
@@ -73,7 +75,7 @@ export async function GET() {
   </image>
   ${feedItems
     .map((item) => {
-      const pubDate = isNaN(item.date.getTime()) ? buildDate : item.date.toUTCString()
+      const pubDate = isNaN(item.date.getTime()) ? null : item.date.toUTCString()
       const escapedDesc = item.description
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -85,7 +87,7 @@ export async function GET() {
     <title><![CDATA[${item.title}]]></title>
     <link>${item.link}</link>
     <description><![CDATA[${item.description}]]></description>
-    <pubDate>${pubDate}</pubDate>
+    ${pubDate ? `<pubDate>${pubDate}</pubDate>` : ''}
     <guid isPermaLink="true">${item.guid}</guid>
     <category><![CDATA[${item.category}]]></category>
     <dc:creator><![CDATA[${FEED_AUTHOR}]]></dc:creator>
