@@ -49,12 +49,13 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   if (!tool) return {}
 
   const brandSuffix = ' | WTK Pro'
+  // Exact-query title from the registry is used verbatim (Phase 1 data
+  // contract). The old logic discarded it whenever title+suffix exceeded
+  // 60 chars and fell back to the generic tool name, which is why enriched
+  // titles from PR #11 never reached the <title> tag. Append the brand
+  // suffix only when it fits; never replace the exact title.
   let title = tool.meta?.title || `${tool.name} | Professional Online ${tool.category}`
-  
-  // If the title with suffix is too long, fall back to just the tool name
-  if ((title.length + brandSuffix.length) > 60) {
-    title = `${tool.name}${brandSuffix}`
-  } else {
+  if (!title.endsWith(brandSuffix) && (title.length + brandSuffix.length) <= 60) {
     title += brandSuffix
   }
 

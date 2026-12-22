@@ -86,7 +86,7 @@ export function generateSoftwareSchema(tool: ToolConfig) {
     'image': 'https://wtkpro.site/og-image.jpg', // Fallback to brand image
     'featureList': tool.content?.features?.join(', ') || 'Secure, fast, private',
     'isAccessibleForFree': true,
-    'version': tool.releaseDate || '2026.01.01',
+    'version': '1.0.0', // releaseDate batch stamps are not a version/freshness signal (Phase 1)
     'author': {
       '@type': 'Person',
       'name': 'Abu Sufyan',

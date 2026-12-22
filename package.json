@@ -14,7 +14,8 @@
     "dev:desktop": "npm run tauri dev",
     "build:export": "node scripts/tauri-build.mjs",
     "build:desktop": "npm run tauri build",
-    "typecheck": "echo \"No typecheck needed\""
+    "typecheck": "echo \"No typecheck needed\"",
+    "validate:tools": "node scripts/validate-tools.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
