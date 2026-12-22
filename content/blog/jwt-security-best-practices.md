@@ -442,7 +442,7 @@ export const TokenReplaySimulator: React.FC = () => {
 
 Debugging token algorithms manually during a security incident is highly error-prone. If your client applications are experiencing authorization issues, inspect the payloads immediately inside a secure sandbox.
 
-Use our offline **[JWT Decoder Tool](/tools/jwt-decoder/)**.
+Use our offline **[JWT Decoder Tool](/tools/jwt-decoder-generator/)**.
 
 Engineered on strict zero-trust principles:
 *   **Zero Network Leakage:** Your tokens are parsed entirely inside your browser's local sandbox RAM. They are never transmitted, mathematically guaranteeing credential safety.
