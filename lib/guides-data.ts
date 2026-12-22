@@ -142,7 +142,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     sections: [
       { heading: 'JSON syntax rules (RFC 8259)', body: [
         'A JSON value is an object, array, string, number, true, false or null. Object keys are strings in double quotes — single quotes, unquoted keys, trailing commas and comments are all invalid in strict JSON, and they are the most common reasons a parser rejects a file.',
-        'Numbers follow a strict grammar (no leading zeros, no bare decimal point, no NaN or Infinity). Strings support the escapes \", \\, \/, \b, \f, \n, \r, \t and \uXXXX. Duplicate keys are technically allowed by the grammar but parsers disagree on them; in practice the last value wins, so treat duplicates as a bug.',
+        'Numbers follow a strict grammar (no leading zeros, no bare decimal point, no NaN or Infinity). Strings support the escapes \\", \\\\, \\/, \\b, \\f, \\n, \\r, \\t and \\uXXXX. Duplicate keys are technically allowed by the grammar but parsers disagree on them; in practice the last value wins, so treat duplicates as a bug.',
       ]},
       { heading: 'Validating and formatting JSON', body: [
         'A formatter pretty-prints valid JSON with indentation; a validator reports whether JSON parses and where it fails. Most "formatter" tools do both: if the input is invalid you get a position error instead of formatted output. When you see an error, check the reported line for a trailing comma, single quotes, or an unescaped quote inside a string first.',
