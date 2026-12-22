@@ -55,7 +55,7 @@ export default function CodeDiff() {
               value={original}
               onChange={(e) => setOriginal(e.target.value)}
               placeholder="Paste original code here..."
-              className="w-full h-[500px] p-6 font-mono text-xs bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm focus:ring-2 focus:ring-red-500/20 outline-none resize-none dark:text-white transition-all"
+              className="w-full h-[320px] lg:h-[500px] p-6 font-mono text-xs bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm focus:ring-2 focus:ring-red-500/20 outline-none resize-none dark:text-white transition-all"
             />
           </div>
           <div className="space-y-4">
@@ -64,7 +64,7 @@ export default function CodeDiff() {
               value={modified}
               onChange={(e) => setModified(e.target.value)}
               placeholder="Paste modified code here..."
-              className="w-full h-[500px] p-6 font-mono text-xs bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm focus:ring-2 focus:ring-emerald-500/20 outline-none resize-none dark:text-white transition-all"
+              className="w-full h-[320px] lg:h-[500px] p-6 font-mono text-xs bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm focus:ring-2 focus:ring-emerald-500/20 outline-none resize-none dark:text-white transition-all"
             />
           </div>
         </div>

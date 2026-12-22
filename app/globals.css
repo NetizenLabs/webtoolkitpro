@@ -62,12 +62,16 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center h-9 px-3.5 rounded-md text-[13px] font-medium border disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center px-3.5 rounded-md text-[13px] font-medium border disabled:opacity-50 disabled:cursor-not-allowed;
+    /* 44px tap target on touch/mobile; dense 36px on desktop (lg+).
+       Utilities like min-h-10/min-h-11 on an element override this. */
+    min-height: 44px;
     border-color: var(--border-strong);
     color: var(--foreground);
     background: transparent;
     transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
   }
+  @media (min-width: 1024px) { .btn, .btn-primary { min-height: 36px; } }
   .btn:hover { border-color: var(--foreground); }
   .btn-primary { @apply btn; background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
   .btn-primary:hover { opacity: 0.88; border-color: var(--primary); }
@@ -102,6 +106,18 @@
 }
 
 @layer utilities { .text-balance { text-wrap: balance; } }
+
+/*
+ * Guide body overflow guard (Batch B responsive, 2026-12-22): long URLs,
+ * tokens and hashes in guide copy must wrap instead of forcing horizontal
+ * scroll on narrow screens; code blocks scroll internally instead.
+ */
+.guide-prose { overflow-wrap: break-word; }
+.guide-prose :where(p, li, a, td, th, h1, h2, h3, span) { overflow-wrap: anywhere; }
+.guide-prose pre { overflow-x: auto; max-width: 100%; }
+.guide-prose pre code { overflow-wrap: normal; }
+.guide-prose code { overflow-wrap: anywhere; }
+.guide-prose table { display: block; overflow-x: auto; max-width: 100%; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }

@@ -117,9 +117,9 @@ export default function CsvJsonXmlConverter() {
       <div className="flex justify-end px-2">
         <BulkModeToggle isBulkMode={isBulkMode} setIsBulkMode={setIsBulkMode} featureName="Bulk Data Converter" />
       </div>
-      <div className="flex flex-col lg:flex-row gap-6 w-full h-[800px]">
+      <div className="flex flex-col lg:flex-row gap-6 w-full h-auto lg:h-[800px]">
         {/* Left Pane - Input */}
-        <div className="flex-1 flex flex-col rounded-3xl overflow-hidden border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-gray-200/50 dark:shadow-none group focus-within:ring-2 focus-within:ring-indigo-500/50 transition-all duration-300">
+        <div className="flex-1 flex flex-col rounded-3xl overflow-hidden min-h-[360px] lg:min-h-0 border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-gray-200/50 dark:shadow-none group focus-within:ring-2 focus-within:ring-indigo-500/50 transition-all duration-300">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 gap-3 border-b border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-[#0B1120]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-black uppercase text-gray-500 tracking-widest mr-2 flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function CsvJsonXmlConverter() {
       </div>
 
         {/* Right Pane - Output */}
-        <div className="flex-1 flex flex-col rounded-3xl overflow-hidden border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-gray-200/50 dark:shadow-none group focus-within:ring-2 focus-within:ring-purple-500/50 transition-all duration-300">
+        <div className="flex-1 flex flex-col rounded-3xl overflow-hidden min-h-[360px] lg:min-h-0 border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-gray-200/50 dark:shadow-none group focus-within:ring-2 focus-within:ring-purple-500/50 transition-all duration-300">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 gap-3 border-b border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-[#0B1120]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-black uppercase text-gray-500 tracking-widest mr-2 flex items-center gap-2">

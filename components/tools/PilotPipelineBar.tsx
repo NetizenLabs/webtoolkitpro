@@ -128,7 +128,7 @@ export default function PilotPipelineBar({ targets }: { targets: PipelineTarget[
 
   const controls = (id: string, label: string) => (
     <>
-      <button type="button" className="btn" onClick={onCopy} aria-label="Copy tool output">
+      <button type="button" className="btn min-h-11" onClick={onCopy} aria-label="Copy tool output">
         Copy output
       </button>
       {targets.length > 0 && (
@@ -138,7 +138,7 @@ export default function PilotPipelineBar({ targets }: { targets: PipelineTarget[
           </label>
           <select
             id={id}
-            className="btn"
+            className="btn min-h-11"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             aria-label={label}
@@ -152,7 +152,7 @@ export default function PilotPipelineBar({ targets }: { targets: PipelineTarget[
           </select>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-11"
             onClick={onSend}
             disabled={!target}
             aria-label="Send output to the selected tool"

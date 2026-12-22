@@ -69,8 +69,8 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
       </div>
 
       {activeTab === 'generate' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[500px]">
-          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm overflow-y-auto space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-auto lg:h-[500px]">
+          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm overflow-y-auto space-y-4 min-h-0">
             <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Configuration</p>
             <div>
               <label className="text-xs font-semibold text-gray-600 dark:text-gray-400">User-agent</label>
@@ -89,7 +89,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
               <input type="text" value={sitemap} onChange={(e) => setSitemap(e.target.value)} className="w-full p-3 bg-gray-50 dark:bg-[#0B1120] border border-transparent rounded-xl text-sm outline-none dark:text-white mt-1" />
             </div>
           </div>
-          <div className="bg-gray-900 rounded-3xl p-6 shadow-sm relative flex flex-col">
+          <div className="bg-gray-900 rounded-3xl p-6 shadow-sm relative flex flex-col min-h-[320px] lg:min-h-0">
             <p className="text-sm font-black uppercase tracking-widest text-gray-400 mb-4">Output</p>
             <button onClick={() => copyToClipboard(generatedRobots)} className="absolute top-6 right-6 text-gray-400 hover:text-white">
               <Copy className="w-4 h-4" />
@@ -100,8 +100,8 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
       )}
 
       {activeTab === 'validate' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[500px]">
-          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-auto lg:h-[500px]">
+          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col min-h-[380px] lg:min-h-0">
             <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Paste robots.txt</p>
             <textarea
               value={validateInput}
@@ -113,7 +113,7 @@ ${sitemap ? `\\nSitemap: ${sitemap}` : ''}`
               <Play className="w-4 h-4" /> Run Validation
             </button>
           </div>
-          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col overflow-y-auto">
+          <div className="bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 shadow-sm flex flex-col overflow-y-auto min-h-[240px] lg:min-h-0">
             <p className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white mb-4">Validation Report</p>
             {!validationResult ? (
               <div className="flex-grow flex items-center justify-center text-gray-400 text-sm">Waiting for input...</div>

@@ -106,8 +106,8 @@ export default function Base64EncoderDecoder() {
       </div>
 
       {activeTab === 'text' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-[500px]">
-          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-blue-500/50 focus-within:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-500">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-auto md:h-[500px]">
+          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col min-h-[320px] md:min-h-0 shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-blue-500/50 focus-within:shadow-[0_0_30px_rgba(59,130,246,0.15)] transition-all duration-500">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white flex items-center gap-2 drop-shadow-sm">
                 Input {isBulkMode && <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 text-[10px] px-2 py-0.5 rounded-full shadow-sm">BULK</span>}
@@ -125,7 +125,7 @@ export default function Base64EncoderDecoder() {
               className="flex-grow w-full p-5 bg-gray-50/50 dark:bg-[#0D1526] border-2 border-transparent focus:border-blue-500/30 focus:bg-white dark:focus:bg-[#0B1120] rounded-2xl text-sm outline-none dark:text-gray-300 resize-none font-mono transition-all duration-300 custom-scrollbar"
             />
           </div>
-          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-emerald-500/50 focus-within:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-500">
+          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col min-h-[320px] md:min-h-0 shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-emerald-500/50 focus-within:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-500">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white drop-shadow-sm">Output ({isEncoding ? 'Base64' : 'Text'})</span>
               <button onClick={() => navigator.clipboard.writeText(textOutput)} className="text-gray-400 hover:text-emerald-500 transition-all duration-300 hover:scale-110 p-2 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl">
@@ -142,8 +142,8 @@ export default function Base64EncoderDecoder() {
       )}
 
       {activeTab === 'image' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-[400px]">
-          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col shadow-xl shadow-gray-200/40 dark:shadow-none group transition-all duration-500 hover:border-blue-500/30">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-auto md:h-[400px]">
+          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col min-h-[320px] md:min-h-0 shadow-xl shadow-gray-200/40 dark:shadow-none group transition-all duration-500 hover:border-blue-500/30">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white drop-shadow-sm">Image Preview</span>
               <label className="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-4 py-2 rounded-full hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-all duration-300 cursor-pointer active:scale-95 shadow-sm border border-transparent hover:border-blue-200 dark:hover:border-blue-500/30">
@@ -163,7 +163,7 @@ export default function Base64EncoderDecoder() {
               )}
             </div>
           </div>
-          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-emerald-500/50 focus-within:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-500">
+          <div className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border border-gray-100 dark:border-[#1E2D47] rounded-3xl p-6 flex flex-col min-h-[320px] md:min-h-0 shadow-xl shadow-gray-200/40 dark:shadow-none group focus-within:border-emerald-500/50 focus-within:shadow-[0_0_30px_rgba(16,185,129,0.15)] transition-all duration-500">
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm font-black uppercase tracking-widest text-gray-900 dark:text-white drop-shadow-sm">Base64 Data URI</span>
               <button onClick={() => navigator.clipboard.writeText(base64Image)} className="text-gray-400 hover:text-emerald-500 transition-all duration-300 hover:scale-110 p-2 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl">

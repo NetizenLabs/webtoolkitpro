@@ -91,7 +91,7 @@ export default function ToolsClient({ initialTools, title, isSubPage }: ToolsCli
                   key={c.name}
                   onClick={() => { setActiveCategory(c.name); setShown(PAGE_SIZE) }}
                   aria-pressed={on}
-                  className={`flex items-center justify-between gap-3 whitespace-nowrap px-2.5 py-1.5 rounded-md text-[13.5px] text-left transition-colors ${
+                  className={`flex items-center justify-between gap-3 whitespace-nowrap min-h-11 lg:min-h-9 px-3 lg:px-2.5 py-1.5 rounded-md text-[13.5px] text-left transition-colors ${
                     on
                       ? 'bg-[var(--accent)] text-foreground font-medium'
                       : 'text-muted-foreground hover:bg-[var(--accent)] hover:text-foreground'
@@ -144,7 +144,7 @@ export default function ToolsClient({ initialTools, title, isSubPage }: ToolsCli
 
           {filtered.length > shown && (
             <div className="mt-6 text-center">
-              <button className="btn" onClick={() => setShown((s) => s + PAGE_SIZE)}>
+              <button className="btn min-h-11 px-5" onClick={() => setShown((s) => s + PAGE_SIZE)}>
                 Show more tools ({filtered.length - shown} remaining)
               </button>
             </div>
