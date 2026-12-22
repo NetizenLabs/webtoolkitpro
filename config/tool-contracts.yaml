@@ -828,3 +828,820 @@ contracts:
     lastReviewed: "2026-12-22"
     index: true
     status: live
+
+# Batch C (2026-12-22): next 30 tools by demand/category coverage,
+# contract-complete and rendered with the pilot template (30 -> 60/160).
+# intentQueries are the exact head queries matching each tool's title/H1;
+# replace with observed GSC clusters in the weekly cycle rather than
+# treating them as measured. Component behaviour and network use were
+# inspected per tool before writing each record.
+
+  - slug: word-counter
+    contractComplete: true
+    type: calculator
+    intentQueries: [word counter, count words online, word count tool]
+    leadAnswer: "Paste text to count words, characters and non-empty lines as you type, or switch on bulk mode to count each line separately. Words are runs separated by whitespace, so a hyphenated compound counts as one word and a number counts too. It does not count sentences or paragraphs, and it shows no reading-time estimate."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [character-counter, readability-checker, keyword-density, text-case-formatter]
+    related: [character-counter, line-counter, readability-checker, keyword-density]
+    examples:
+      - title: "Count a two-line draft"
+        input: "The quick brown fox\njumps over."
+        output: "6 words, 31 characters (including the line break), 2 lines."
+      - title: "Bulk mode counts a list line by line"
+        input: "Bulk mode on:\nFirst title here\nSecond longer title here"
+        output: "Line 1: 3 words, 16 characters. Line 2: 4 words, 24 characters."
+    edgeCases:
+      - "Words split on whitespace only, so 'well-known' and 'hello—world' each count as one word, while a standalone dash surrounded by spaces counts as a word of its own."
+      - "Characters are JavaScript string length (UTF-16 code units): most emoji count as 2, and a family emoji joined with zero-width joiners counts as many more."
+      - "Blank lines are not counted in the line total, but their line breaks still count toward the character total."
+    sources: ["Unicode Standard Annex #29: Text Segmentation", "MDN Web Docs: String length"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: character-counter
+    contractComplete: true
+    type: calculator
+    intentQueries: [character counter, count characters online, character count tool]
+    leadAnswer: "Count the characters in pasted text two ways at once: the total, and the total with all whitespace removed, with a bulk mode that counts each line separately. It is built for limits measured in characters, such as meta descriptions and social posts. It does not count words, lines or spaces as separate figures."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, meta-length-checker, slug-generator]
+    related: [word-counter, line-counter, meta-length-checker, keyword-density]
+    examples:
+      - title: "Total versus without spaces"
+        input: "Hello world"
+        output: "11 characters in total, 10 without spaces."
+      - title: "An emoji is not one unit here"
+        input: "a😀b"
+        output: "4 characters in total: the emoji is a surrogate pair and counts as 2, so platforms that count graphemes may report 3."
+    edgeCases:
+      - "The count is JavaScript string length in UTF-16 code units, so combining accents count separately: e followed by a combining acute accent is 2, not 1."
+      - "'Without spaces' removes every whitespace character, including tabs and line breaks, not just the space bar character."
+      - "Bulk mode skips blank lines entirely, so an empty line in a pasted list produces no row rather than a zero row."
+    sources: ["MDN Web Docs: String length", "Unicode Standard Annex #29: Text Segmentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: css-formatter-minifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [css formatter, css minifier, format css online]
+    leadAnswer: "Format CSS onto separate lines or minify it by stripping comments and collapsing whitespace, with the byte saving shown either way, and a bulk mode for snippets separated by blank lines. Both directions are regular-expression transforms, not a CSS parser, so they are fast on ordinary rules and careless inside strings, data URIs and nested at-rules."
+    io:
+      accepts: [text/css, text/plain]
+      produces: [text/css, text/plain]
+      sendTo: [diff-checker, critical-css-gen]
+    related: [css-generators, critical-css-gen, css-unit-converter, color-converter]
+    examples:
+      - title: "Format a one-line rule"
+        input: ".btn{color:red;margin:0 auto}"
+        output: ".btn {\n  color:red;\n  margin:0 auto}"
+      - title: "Minify with a comment"
+        input: "/* button */ .btn { color: red; margin: 0 auto; }"
+        output: ".btn{color:red;margin:0 auto}"
+    edgeCases:
+      - "Formatting does not nest: rules inside @media are indented at the same flat two spaces as top-level rules, and every comma followed by a space starts a new line, including inside rgba() and font stacks."
+      - "Minifying removes spaces around colons, so the descendant selector '.a :hover' becomes '.a:hover', which selects a different element; check pseudo-class selectors after minifying."
+      - "Only single-line /* ... */ comments are removed when minifying, because the pattern does not span lines; a multi-line comment survives, collapsed onto one line."
+    sources: ["CSS Syntax Module Level 3 (W3C)", "MDN Web Docs: CSS basics"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-formatter
+    contractComplete: true
+    type: formatter
+    intentQueries: [html formatter, html beautifier, format html online]
+    leadAnswer: "Beautify messy or minified HTML into indented markup with a choice of 2, 4 or 8 spaces per level and lines wrapped at 80 characters, then copy or download the result. Formatting uses the js-beautify library in your browser. There is also a simple minify button, which is a blunt whitespace squeeze rather than a real HTML minifier."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [html-minifier, html-to-markdown, diff-checker]
+    related: [html-minifier, xml-formatter, html-encoder, markdown-html-converter]
+    examples:
+      - title: "Indent nested markup"
+        input: "<div><p>Hello</p><ul><li>One</li></ul></div>"
+        output: "<div>\n  <p>Hello</p>\n  <ul>\n    <li>One</li>\n  </ul>\n</div>"
+      - title: "Wider indentation for review"
+        input: "Indent size 4, input <section><h2>Title</h2></section>"
+        output: "<section>\n    <h2>Title</h2>\n</section>"
+    edgeCases:
+      - "Formatting is not validation: unclosed or mismatched tags are re-indented as written, not repaired or reported, so a tidy result can still be invalid HTML."
+      - "Whitespace inside <pre>, <textarea> and inline scripts can be meaningful; diff the formatted output before committing it over a template."
+      - "The Minify Only button removes spaces around { } : ; , ( ) everywhere, including inside visible text and attribute values, so 'Hello , world' loses its spaces; use the HTML Minifier for production markup."
+    sources: ["HTML Living Standard (WHATWG)", "js-beautify documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: js-minifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [javascript minifier, js minifier, minify javascript online]
+    leadAnswer: "Shrink JavaScript by removing comments, collapsing whitespace and trimming spaces around braces, semicolons and commas, with a bulk mode for snippets separated by blank lines. Variable and function names are left untouched, so the output stays readable, but the transform is regex-based rather than a parser like Terser, and it can change code that depends on exact whitespace."
+    io:
+      accepts: [text/javascript, text/plain]
+      produces: [text/javascript, text/plain]
+      sendTo: [js-obfuscator, diff-checker]
+    related: [js-obfuscator, html-minifier, css-formatter-minifier]
+    examples:
+      - title: "Strip a comment and tighten a function"
+        input: "function add(a, b) { // sum\n  return a + b;\n}"
+        output: "function add(a,b){return a + b;}"
+      - title: "Whitespace inside strings is not preserved"
+        input: "const label = \"a  b\";"
+        output: "const label = \"a b\"; — the double space inside the string was collapsed, changing the value."
+    edgeCases:
+      - "Collapsing newlines breaks automatic semicolon insertion cases: 'return' on its own line followed by a value becomes 'return value', returning something instead of undefined."
+      - "Template literals lose their line breaks and repeated spaces, and a // inside a string or regular expression can be mistaken for a comment and delete the rest of the line."
+      - "Nothing is renamed, dead code is not removed and expressions are not folded, so savings are far smaller than a real bundler minifier; use this for snippets, not production bundles."
+    sources: ["ECMA-262 ECMAScript Language Specification", "MDN Web Docs: Lexical grammar"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-minifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [html minifier, minify html online, html compressor]
+    leadAnswer: "Minify HTML by removing comments, collapsing runs of whitespace to single spaces and joining tags that were separated only by whitespace, with a bulk mode that processes each line separately. It does not remove optional tags, redundant attributes or quotes, and it does not minify inline CSS or JavaScript, so expect a modest, safe-ish saving rather than maximum compression."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [html-formatter, diff-checker]
+    related: [html-formatter, css-formatter-minifier, js-minifier, xml-minifier]
+    examples:
+      - title: "Collapse an indented block"
+        input: "<div>\n  <p>Hello</p>\n  <!-- note -->\n</div>"
+        output: "<div><p>Hello</p></div>"
+      - title: "The space between inline elements is removed"
+        input: "<span>one</span> <span>two</span>"
+        output: "<span>one</span><span>two</span> — rendered as 'onetwo', so keep a deliberate space or margin where inline elements meet."
+    edgeCases:
+      - "Whitespace is collapsed everywhere, including inside <pre> and <textarea>, where it is part of the content, and inside attribute values such as alt text with repeated spaces."
+      - "Inline scripts are not protected: collapsing a newline after a // comment pulls the following code into that comment, silently disabling it."
+      - "Bulk mode minifies line by line and keeps the line breaks, so its output is a set of minified snippets, not one minified document."
+    sources: ["HTML Living Standard (WHATWG)", "web.dev: Minify and compress network payloads"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: binary-hex-decimal-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [binary to hex converter, text to binary converter, hex to decimal converter]
+    leadAnswer: "Convert between plain text, binary, hexadecimal and decimal character codes, typing in any of the four fields and watching the others update, with a bulk mode of one entry per line. Each character becomes one code: 'A' is binary 01000001, hex 41 and decimal 65. It converts character codes, not whole numbers, so it will not turn the number 255 into hex FF."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [base64-encoder-decoder, hash-generator, diff-checker]
+    related: [base64-encoder-decoder, html-entities, morse-code, hash-generator]
+    examples:
+      - title: "Text to all three code forms"
+        input: "Hi"
+        output: "Binary 01001000 01101001, hex 48 69, decimal 72 105."
+      - title: "Hex back to text"
+        input: "48 65 6c 6c 6f"
+        output: "Hello, with binary 01001000 01100101 01101100 01101100 01101111 and decimal 72 101 108 108 111."
+    edgeCases:
+      - "Codes are UTF-16 code units, not UTF-8 bytes: é is the single code 233 (hex e9), not the two UTF-8 bytes c3 a9, and most emoji produce two surrogate codes."
+      - "Binary input is chunked into 8-bit groups from the left, so a 9-bit value without spaces splits as 8 bits plus 1, not as a byte boundary you intended; invalid characters in any field are silently stripped."
+      - "Pasting into the empty text field auto-detects only by character set: '1010' is read as binary and 'cafe' as hex, so plain words made of a-f letters and digits-only text are misread."
+    sources: ["MDN Web Docs: String charCodeAt", "Unicode Standard: UTF-16 encoding form"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: json-yaml-jsonl-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [json to yaml converter, json to jsonl converter, convert json to yaml online]
+    leadAnswer: "Convert JSON to YAML for configuration files, or to JSON Lines with one JSON value per line for logs and datasets, editing in a Monaco code editor that updates the output as you type. A top-level JSON array becomes one JSONL line per element; anything else becomes a single line. Invalid JSON is reported with the parser's error message."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/yaml, text/plain]
+      sendTo: [yaml-to-json, yaml-formatter, json-formatter]
+    related: [yaml-to-json, json-formatter, csv-json-xml-converter, k8s-yaml-validator]
+    examples:
+      - title: "JSON array to YAML"
+        input: "[{\"id\":1,\"name\":\"WebToolkit\"},{\"id\":2,\"name\":\"Pro\"}]"
+        output: "- id: 1\n  name: WebToolkit\n- id: 2\n  name: Pro"
+      - title: "The same array to JSON Lines"
+        input: "[{\"id\":1,\"name\":\"WebToolkit\"},{\"id\":2,\"name\":\"Pro\"}]"
+        output: "{\"id\":1,\"name\":\"WebToolkit\"}\n{\"id\":2,\"name\":\"Pro\"}"
+    edgeCases:
+      - "JSON has no comments, anchors or dates, so none appear in the YAML; strings that merely look like numbers or booleans, such as \"0123\" or \"yes\", are quoted in the output to keep them strings."
+      - "Duplicate keys in the JSON are resolved by the parser before conversion, last value wins, and integers above 2^53 lose precision, so the YAML can differ from the text you pasted."
+      - "Only the top-level array is split into JSONL lines: nested arrays stay inside their line, and a single object produces one line, not one line per key."
+    sources: ["RFC 8259 The JSON Data Interchange Format", "YAML 1.2 Specification", "JSON Lines format (jsonlines.org)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: yaml-to-json
+    contractComplete: true
+    type: converter
+    intentQueries: [yaml to json converter, convert yaml to json online, yaml parser online]
+    leadAnswer: "Convert YAML configuration to JSON with two-space indentation, resolving anchors, aliases and merge keys into fully expanded values on the way. Bulk mode reads a multi-document YAML stream, such as a Kubernetes manifest bundle, and prints each document as its own JSON block. Parse errors name the offending line instead of failing silently."
+    io:
+      accepts: [application/yaml, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, json-yaml-jsonl-converter, json-schema-validator]
+    related: [json-yaml-jsonl-converter, yaml-formatter, toml-yaml-converter, k8s-yaml-validator]
+    examples:
+      - title: "A small config document"
+        input: "name: WebToolkit\nversion: 1.0.0\nfeatures:\n  - fast\n  - secure"
+        output: "{\n  \"name\": \"WebToolkit\",\n  \"version\": \"1.0.0\",\n  \"features\": [\"fast\", \"secure\"]\n}"
+      - title: "Anchors expand into plain JSON"
+        input: "defaults: &d\n  retries: 3\njob:\n  <<: *d\n  name: sync"
+        output: "The job object in the JSON carries both \"retries\": 3 and \"name\": \"sync\"; JSON has no anchor syntax to preserve."
+    edgeCases:
+      - "Unquoted dates are parsed as timestamps and emitted as ISO strings, so release: 2026-01-01 becomes \"2026-01-01T00:00:00.000Z\"; quote the value in YAML to keep it a plain date string."
+      - "Comments and original key formatting are lost, and integer-like keys are reordered by JavaScript object rules, so the JSON is a data equivalent, not a textual translation."
+      - "Bulk mode separates documents with a // --- NEXT DOCUMENT --- line, which makes the combined output invalid JSON until you split it; empty or false documents in the stream are skipped."
+    sources: ["YAML 1.2 Specification", "RFC 8259 The JSON Data Interchange Format", "js-yaml documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: json-schema-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [json schema validator, validate json against schema, json schema checker]
+    leadAnswer: "Check JSON against a JSON Schema and get every problem listed with its exact path, such as $.age or $.items[2], instead of a single pass or fail. It enforces type, enum, string length, pattern, numeric minimum and maximum, required fields, object properties and array items. Keywords outside that set, including format, $ref and allOf, are ignored rather than enforced."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [text/plain]
+      sendTo: [json-formatter, diff-checker]
+    related: [json-schema-gen, json-formatter, env-file-validator]
+    examples:
+      - title: "One field out of range"
+        input: "Data {\"name\":\"Ayesha\",\"age\":17} against a schema requiring name (string, minLength 2) and age (integer, minimum 18)"
+        output: "$.age — Too small: minimum 18. Change age to 18 and the result is 'Valid — the JSON matches the schema.'"
+      - title: "Two problems reported together"
+        input: "Data {\"email\":\"not-an-email\"} against the same schema plus an email pattern ^[^@]+@[^@]+\\.[^@]+$"
+        output: "$.name and $.age report Missing required field, and $.email reports Does not match pattern, each on its own line."
+    edgeCases:
+      - "Pattern checks are unanchored substring matches, as in JSON Schema itself: the pattern [0-9]+ accepts 'abc123xyz', so anchor with ^ and $ when the whole string must match."
+      - "A union type such as \"type\": [\"string\", \"null\"] is not supported and is silently unchecked, as are additionalProperties, format, exclusiveMinimum and minItems; a pass here is not full draft 2020-12 validation."
+      - "Properties are only checked when present, so an optional field with the wrong type is caught, but a misspelled field name passes unless it is also listed under required."
+    sources: ["JSON Schema 2020-12 Core and Validation specifications", "RFC 8259 The JSON Data Interchange Format"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: json-to-code-generator
+    contractComplete: true
+    type: converter
+    intentQueries: [json to typescript, json to go struct, json to pydantic model]
+    leadAnswer: "Paste a JSON object and get a TypeScript interface, Go struct or Pydantic model inferred from its shape, with nested objects becoming named types and integers distinguished from floats in Go and Python. Inference reads one sample only, and for arrays only the first element, so fields that appear later in the data are missing from the generated type."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [text/plain]
+      sendTo: [json-formatter, json-schema-gen, diff-checker]
+    related: [json-formatter, json-schema-gen, json-yaml-jsonl-converter, csv-json-xml-converter]
+    examples:
+      - title: "Infer a TypeScript interface from an API response"
+        input: "{\"id\": 1, \"name\": \"Ada\", \"tags\": [\"admin\"]}"
+        output: "export interface RootInterface {\n  id: number;\n  name: string;\n  tags: string[];\n}"
+      - title: "Later array items are not inspected"
+        input: "[{\"id\": 1}, {\"id\": 2, \"email\": \"ada@example.com\"}]"
+        output: "Only RootInterfaceItem with id: number is generated; email never appears because array inference looks at the first element alone, and no root type alias is emitted for a top-level array."
+    edgeCases:
+      - "Optional, nullable and mixed-type fields are not detected: a null becomes object in TypeScript, interface{} in Go and Any in Pydantic, and a field present in only some array items is simply absent or required, never optional."
+      - "Keys are copied verbatim, so a key such as user-name or 2fa produces invalid TypeScript, Go and Python identifiers, and Go names only capitalise the first letter (user_id becomes User_id)."
+      - "Types come from the sample values, not the schema: 1 generates int in Go and Pydantic while 1.0 generates float64/float, and an empty array degrades to any[], []interface{} or List[Any]. Root names are fixed (RootInterface, RootStruct, RootModel)."
+    sources: ["RFC 8259 The JSON Data Interchange Format", "Pydantic documentation: Models", "Go documentation: Struct types"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: gitignore-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [gitignore generator, generate gitignore, gitignore file generator]
+    leadAnswer: "Pick from 11 stack presets (Node, Python, Go, Rust, Java, .NET, macOS, Windows, Linux, VS Code, JetBrains), add your own lines, and get one .gitignore with duplicate patterns removed, so dist/ and build/ appear once even when Node and Python both list them. A .gitignore only stops untracked files being added; it never untracks a file Git already knows."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, env-file-validator]
+    related: [git-helper, dotenv-generator, dockerfile-generator, env-file-validator]
+    examples:
+      - title: "Node plus VS Code, with a custom line"
+        input: "Presets: Node, VS Code. Custom line: secrets.txt"
+        output: "# Node\nnode_modules/\ndist/\nbuild/\n.env\n*.log\ncoverage/\n.next/\nout/\n\n# VS Code\n.vscode/*\n!.vscode/settings.json\n!.vscode/tasks.json\n\n# Custom\nsecrets.txt"
+      - title: "Overlapping presets are deduplicated"
+        input: "Presets: Node and Python"
+        output: "dist/ and build/ are listed by both presets but appear only once, under the first preset that introduced them; section comments and blank lines are kept."
+    edgeCases:
+      - "The Rust preset ignores Cargo.lock, which suits a library but not an application or binary, where the lockfile should be committed for reproducible builds; delete that line if you ship an executable."
+      - "Negations such as !.vscode/settings.json only work because the parent folder itself is not excluded (.vscode/* ignores the contents); Git cannot re-include a file inside a directory it has excluded entirely."
+      - "Patterns without a slash match at any depth, so build/ ignores every build folder in the tree, while a leading slash such as /target/ anchors the pattern to the repository root. Custom lines are trimmed, so a pattern that needs a literal leading space must escape it."
+    sources: ["Git documentation: gitignore", "GitHub Docs: Ignoring files"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: bcrypt-hasher
+    contractComplete: true
+    type: generator
+    intentQueries: [bcrypt password hasher, bcrypt hash generator, generate bcrypt hash online]
+    leadAnswer: "Hash a password with bcrypt at a cost factor from 4 to 15 (default 10), one at a time or a list in bulk mode, using bcryptjs in your browser. Each hash is 60 characters with a fresh random salt embedded, so the same password hashes differently every run; cost is exponential, so 12 takes roughly four times as long as 10. There is no verify/compare function here."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker]
+    related: [argon2-hasher, scrypt-hasher, hash-generator, password-entropy-tester]
+    examples:
+      - title: "Hash at the default cost"
+        input: "Password entered, cost factor 10"
+        output: "A 60-character hash beginning $2a$10$ followed by 53 characters of salt and digest in bcrypt base64. Run it again and the salt, and therefore the whole string, changes."
+      - title: "Raising the cost"
+        input: "Same password at cost 12 instead of 10"
+        output: "The prefix becomes $2a$12$ and hashing takes about 2^2 = 4 times longer, for you and for anyone guessing passwords against a leaked database."
+    edgeCases:
+      - "Bcrypt only uses the first 72 bytes of the password; anything beyond that is silently ignored, so two long passphrases sharing a 72-byte prefix verify as identical. Pre-hashing or a different algorithm is needed for longer secrets."
+      - "Hashing runs synchronously on the page, so cost 15, or a long bulk list, can freeze the tab for seconds; cost 4 is far below current guidance and exists for testing, not production password storage."
+      - "The password is typed into a plain, visible text box and a generated hash is a live credential equivalent for offline guessing: generate production hashes in your own application code, not in a web page, and never paste a real user's password here."
+    sources: ["OWASP Password Storage Cheat Sheet", "Provos and Mazieres, A Future-Adaptable Password Scheme (1999)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: aes-encryption
+    contractComplete: true
+    type: converter
+    intentQueries: [aes encryption online, aes-256 gcm encryption, aes decrypt online]
+    leadAnswer: "Encrypt or decrypt text with AES-256-GCM in your browser: a random 12-byte IV is prepended to the ciphertext and the result is Base64, one line at a time or in bulk. Read the key warning before trusting it: the password is padded with zeros or truncated to 32 characters to form the key directly, with no salt and no key-derivation function, so a weak password is cheap to guess offline."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [base64-encoder-decoder, diff-checker]
+    related: [base64-encoder-decoder, hash-generator, rsa-key-gen, bcrypt-hasher]
+    examples:
+      - title: "Encrypt a short string"
+        input: "Plaintext: hello, with any password"
+        output: "A 44-character Base64 string: 12 bytes of random IV plus 5 bytes of ciphertext plus the 16-byte GCM authentication tag. Encrypting hello again gives a different string because the IV is random."
+      - title: "Passwords that differ only in trailing zeros collide"
+        input: "Encrypt with password abc, then decrypt with password abc000"
+        output: "Decryption succeeds: both passwords are zero-padded to the same 32-character key, so abc, abc0 and abc000 are the same key here. Characters past the 32nd are ignored entirely."
+    edgeCases:
+      - "This format is not interoperable with standard password-encryption tools: there is no PBKDF2/Argon2 step and no stored salt, so OpenSSL, CryptoJS or another AES-GCM page cannot decrypt this output from the password alone, and vice versa."
+      - "AES-GCM authenticates as well as encrypts, so a wrong password or one flipped Base64 character fails decryption outright rather than returning garbled text; in bulk mode that line reports an error and the rest still process."
+      - "Very long single-line input can fail in the Base64 conversion, which spreads the whole byte array as function arguments; encrypt large data in chunks with a real library, and treat this page as a convenience for short strings, not a vault."
+    sources: ["NIST SP 800-38D Galois/Counter Mode", "MDN Web Docs: SubtleCrypto.encrypt", "OWASP Cryptographic Storage Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: file-checksum
+    contractComplete: true
+    type: validator
+    intentQueries: [file checksum calculator, sha256 file hash, verify file checksum]
+    leadAnswer: "Select a file and get its SHA-256 (64 hex characters) and SHA-1 (40 hex characters) digests, computed locally with the Web Crypto API; the file is read into memory and never uploaded. There is no MD5 output and no comparison box, so verification means pasting the digest next to the publisher's value and comparing them yourself, character for character."
+    io:
+      accepts: [application/octet-stream, text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, hash-generator]
+    related: [hash-generator, sri-hasher, hmac-generator]
+    examples:
+      - title: "The empty file"
+        input: "A 0-byte file"
+        output: "SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 and SHA-1 da39a3ee5e6b4b0d3255bfef95601890afd80709, the well-known digests of no data at all."
+      - title: "A five-byte file with no trailing newline"
+        input: "A file containing exactly: hello"
+        output: "SHA-256 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824. Add a newline at the end and the digest changes completely, which is why text checksums so often mismatch."
+    edgeCases:
+      - "The whole file is loaded into RAM as one buffer before hashing, so very large files can exhaust tab memory or crash the page despite the 1GB claim in the interface; use sha256sum or Get-FileHash for multi-gigabyte images."
+      - "SHA-1 is collision-broken and is included only for comparing against legacy published values; a matching SHA-1 proves far less than a matching SHA-256, and neither proves a file is safe, only that it matches the digest you were given."
+      - "A checksum is only as trustworthy as the channel that delivered it: a digest copied from the same compromised page as the download verifies nothing. Prefer a digest or signature published separately by the vendor."
+    sources: ["FIPS 180-4 Secure Hash Standard", "MDN Web Docs: SubtleCrypto.digest"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: cron-descriptor
+    contractComplete: true
+    type: converter
+    intentQueries: [cron expression descriptor, cron to english, explain cron expression]
+    leadAnswer: "Describe a standard five-field cron expression (minute, hour, day of month, month, day of week) in plain words, singly or a list in bulk mode. The description is deliberately literal: steps, ranges, lists and names such as */15, 1-5 or MON are echoed back as written rather than interpreted, field values are not range-checked, and no next run times are calculated."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [cron-to-k8s, diff-checker]
+    related: [cron-generator, cron-to-k8s, timestamp-converter]
+    examples:
+      - title: "A weekday morning job"
+        input: "30 9 * * 1"
+        output: "At 09:30, on day-of-week 1. (1 is Monday in standard cron; the tool reports the number, it does not name the day.)"
+      - title: "A step expression is echoed, not expanded"
+        input: "*/15 * * * *"
+        output: "At minute */15 of every hour, every day. That means every 15 minutes, but you have to know cron syntax to read it; the descriptor does not expand the step for you."
+    edgeCases:
+      - "When day of week is set, the description ignores day of month and month entirely, but real cron runs when either day field matches (the DOM/DOW OR rule), so 0 9 1 * 1 runs on the 1st and on Mondays, not only on Mondays as described here."
+      - "Quartz and enterprise extensions are unsupported: L, W, #, ? , @daily aliases, a seconds field and a year field all fail or echo nonsense, and a six-field expression is rejected as invalid."
+      - "Nothing validates ranges, so 99 99 * * * is happily described as At 99:99. Cron also has no timezone of its own: the schedule follows the server or container timezone, and daylight-saving jumps can skip or repeat a 02:30 job."
+    sources: ["POSIX.1 crontab utility specification", "crontab(5) manual page"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: regex-explainer
+    contractComplete: true
+    type: editor
+    intentQueries: [regex explainer, regular expression explainer, explain regex pattern]
+    leadAnswer: "Get a plain-English note for the most common regex tokens: ^ and $ anchors, the + quantifier, a literal @, an escaped dot and a {2,6} repeat, which covers the shape of the pre-filled email pattern. This is a token glossary, not a parser: groups, alternation, character classes in general, *, ?, \\d, \\w and lookarounds are not explained, and patterns are never tested against sample text."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [regex-tester, diff-checker]
+    related: [regex-tester, slug-generator, diff-checker]
+    examples:
+      - title: "The pre-filled email pattern"
+        input: "^([a-zA-Z0-9._%-]+)@([a-zA-Z0-9.-]+)\\.([a-zA-Z]{2,6})$"
+        output: "Notes for ^, $, the [a-zA-Z0-9._%-] class, +, @, \\. and {2,6}, in that fixed order. The three capture groups themselves get no explanation."
+      - title: "A pattern outside the glossary"
+        input: "\\d{3}-\\d{4}"
+        output: "No common patterns detected. This is a custom literal or complex expression. The \\d digit class and {3} repeat are valid regex, they are simply not in the explainer's list."
+    edgeCases:
+      - "Notes are triggered by substring search, not parsing, so a + or @ inside a character class or escaped as a literal still earns its quantifier or literal note, and the /g shown around the input is decoration: flags are neither read nor explained."
+      - "An explanation is not a correctness check: the email pattern above rejects plus-addressing and TLDs longer than six letters, and no regex fully validates email addresses. Test real inputs in the Regex Tester before shipping a pattern."
+      - "Regex dialects differ: a pattern explained in JavaScript terms may use lookbehind or named groups that Python, Go (RE2) or a database engine rejects, and nested quantifiers can backtrack catastrophically on adversarial input."
+    sources: ["ECMA-262 ECMAScript Language Specification: RegExp", "MDN Web Docs: Regular expressions"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: url-parser
+    contractComplete: true
+    type: converter
+    intentQueries: [url parser, parse url online, url query string parser]
+    leadAnswer: "Break a URL into protocol, hostname, pathname, raw query string, hash and port using the browser URL parser, or inspect a list of URLs in bulk mode. A missing scheme is assumed to be https. Query parameters are shown as the raw search string, not decoded into key-value pairs, and credentials and origin are not displayed, so read the address bar carefully before sharing a parsed result."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [url-encoder, diff-checker, slug-generator]
+    related: [url-encoder, redirect-checker, canonical-checker, og-debugger]
+    examples:
+      - title: "A URL with an explicit port and fragment"
+        input: "https://example.com:8080/a/b?x=1#top"
+        output: "Protocol https:, hostname example.com, pathname /a/b, search params ?x=1, hash #top, port 8080."
+      - title: "No scheme typed"
+        input: "example.com/path"
+        output: "Parsed as https://example.com/path, and the port row shows 80/443 because no explicit port was present, even though the assumed scheme is https."
+    edgeCases:
+      - "Only inputs starting with http are taken as already having a scheme, so ftp://, ws:// or an uppercase HTTP:// address gets https:// prepended and parses into a wrong or invalid result; type the full lowercase http(s) URL."
+      - "Percent-encoding is left as-is: pathname and search keep %20 and friends rather than decoding them, repeated query keys stay merged in one string, and an internationalised hostname is shown in punycode (xn--...) form."
+      - "The hash fragment is never sent to a server, and anything after # can hide a second route or token; conversely a username:password@ section is silently omitted from the output even though it remains in the URL you pasted."
+    sources: ["WHATWG URL Standard", "MDN Web Docs: URL"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: curl-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [curl to fetch converter, convert curl to javascript, curl to fetch]
+    leadAnswer: "Turn a simple cURL command into JavaScript fetch code carrying the URL, the -X/--request method and any -H headers. That is the whole conversion: there is no Axios output and request bodies are dropped, so -d, --data, -F and --form data, cookies, basic auth and flags such as -k or --compressed never reach the generated code. The URL must come immediately after the word curl."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [js-minifier, code-diff, diff-checker]
+    related: [http-headers-inspector, webhook-visualizer, api-latency-calculator]
+    examples:
+      - title: "A GET with one header"
+        input: "curl https://api.example.com/users -H 'Accept: application/json'"
+        output: "fetch(\"https://api.example.com/users\", {\n  method: \"GET\",\n  headers: {\n    \"Accept\": \"application/json\",\n  }\n}).then(res => res.json())\n  .then(console.log);"
+      - title: "A POST body is silently lost"
+        input: "curl https://api.example.com/users -X POST -H 'Content-Type: application/json' -d '{\"name\":\"Ada\"}'"
+        output: "fetch code with method POST and the Content-Type header, but no body property at all: the JSON payload is discarded, so the request sends an empty POST. Add body: JSON.stringify({...}) yourself."
+    edgeCases:
+      - "DevTools Copy as cURL puts flags before the URL, and this converter then reports Invalid cURL command because it expects curl followed directly by the address; move the URL to the front before converting."
+      - "Header values containing a colon followed by a space are truncated at that colon, --header is not recognised (only -H), and quotes inside values are not escaped in the output, so review the generated code before running it."
+      - "Headers are copied verbatim, including Authorization tokens: replace real credentials with an environment variable before committing, and note the generated code always calls res.json(), which throws on empty or non-JSON responses."
+    sources: ["curl documentation: curl command line options", "MDN Web Docs: Fetch API"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: subnet-calculator
+    contractComplete: true
+    type: calculator
+    intentQueries: [ipv4 subnet calculator, cidr calculator, subnet mask calculator]
+    leadAnswer: "Enter an IPv4 address and a CIDR prefix from 0 to 32 to get the network address, broadcast address, subnet mask, first and last usable host and the usable host count: a /24 leaves 8 host bits, 256 addresses and 254 usable hosts. IPv4 only; the address and prefix are separate fields, so paste 192.168.1.10 and 24 rather than 192.168.1.10/24."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker]
+    related: [ip-geolocation, what-is-my-ip, dns-propagation, port-scanner]
+    examples:
+      - title: "A typical home-network /24"
+        input: "192.168.1.10 with CIDR 24"
+        output: "Network 192.168.1.0, broadcast 192.168.1.255, mask 255.255.255.0, usable hosts 192.168.1.1 to 192.168.1.254, 254 in total."
+      - title: "A /30 point-to-point block"
+        input: "10.0.0.5 with CIDR 30"
+        output: "Network 10.0.0.4, broadcast 10.0.0.7, mask 255.255.255.252, usable hosts 10.0.0.5 to 10.0.0.6, 2 in total."
+    edgeCases:
+      - "Prefix extremes are mishandled: /31 and /32 report 0 usable hosts with first/last host values outside the block, and /0 computes the wrong mask entirely, so do not plan point-to-point links or a default route from these results."
+      - "Cloud VPCs reserve more than the classic two addresses: AWS reserves five per subnet (network, router, DNS, future use, broadcast), so a /24 there yields 251 usable addresses, not 254."
+      - "Input checking is loose: non-numeric octets and out-of-range prefixes can produce plausible-looking but meaningless output instead of an error, so sanity-check the mask against the prefix (a /26 mask is 255.255.255.192) before using a result."
+    sources: ["RFC 4632 Classless Inter-domain Routing (CIDR)", "RFC 3021 Using 31-Bit Prefixes on IPv4 Point-to-Point Links"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: color-contrast
+    contractComplete: true
+    type: validator
+    intentQueries: [color contrast checker, wcag color contrast checker, contrast ratio checker]
+    leadAnswer: "Enter foreground and background colours as six-digit HEX values to get their WCAG contrast ratio, computed from relative luminance as (lighter + 0.05) / (darker + 0.05). It grades AA normal text at 4.5:1, AA large text at 3:1, AAA normal at 7:1 and AAA large at 4.5:1; large means at least 18pt, or 14pt bold. The default #2563EB on #FFFFFF is 5.17:1, passing AA but not AAA normal."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [color-converter, css-generators, color-blind-simulator]
+    related: [color-converter, color-blind-simulator, css-generators, px-rem-converter]
+    examples:
+      - title: "The classic AA boundary grey"
+        input: "Foreground #767676 on background #FFFFFF"
+        output: "4.54:1, so it passes AA normal text (4.5:1) and AA large, but fails AAA normal (7:1)."
+      - title: "One step lighter fails AA normal"
+        input: "Foreground #777777 on background #FFFFFF"
+        output: "4.48:1, just under the 4.5:1 AA normal threshold, though it still passes AA large text at 3:1."
+    edgeCases:
+      - "Use six-digit HEX only: three-digit shorthand such as #FFF and rgb() values are not parsed correctly here and can produce NaN instead of a ratio."
+      - "Alpha is not composited: an eight-digit HEX value is read from its first three channel pairs, so translucent text over a photo or gradient needs checking against the actual pixels behind it."
+      - "The four cards grade text only. WCAG 2.1 also asks 3:1 for essential non-text elements such as input borders and icons, which is the same number as AA large but a different criterion."
+    sources: ["WCAG 2.1 Success Criterion 1.4.3 Contrast (Minimum)", "WCAG 2.1 Success Criterion 1.4.6 Contrast (Enhanced)", "W3C definition of relative luminance"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: aspect-ratio-calc
+    contractComplete: true
+    type: calculator
+    intentQueries: [aspect ratio calculator, calculate aspect ratio, image aspect ratio calculator]
+    leadAnswer: "Enter a width and height in pixels and this calculator simplifies them to a ratio by dividing both by their greatest common divisor, so 1920 x 1080 becomes 16:9. It only reduces dimensions you already have: it does not solve for a missing side from a target ratio, offer 16:9 or 4:3 presets, or crop and resize the image itself."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [image-resizer, css-generators, px-rem-converter]
+    related: [image-resizer, css-generators, responsive-checker-pro, px-rem-converter]
+    examples:
+      - title: "Full HD video frame"
+        input: "Width 1920, height 1080"
+        output: "16:9, because both numbers divide by 120."
+      - title: "Portrait social image"
+        input: "Width 1080, height 1350"
+        output: "4:5, because both numbers divide by 270; the portrait orientation is preserved, not flipped to 5:4."
+    edgeCases:
+      - "Inputs are read as integers, so 1920.9 is truncated to 1920 before the ratio is simplified; scale decimal dimensions up first if the fraction matters."
+      - "Near-miss resolutions do not round to a familiar ratio: 1366 x 768 simplifies to 683:384, which is close to but not exactly 16:9."
+      - "Clearing a field or entering zero leaves the previous ratio on screen rather than showing an error, so check both fields before trusting the result."
+    sources: ["MDN Web Docs: aspect-ratio", "CSS Box Sizing Module Level 4: aspect-ratio"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: percentage-calc
+    contractComplete: true
+    type: calculator
+    intentQueries: [percentage calculator, what is x percent of y, percent of a number calculator]
+    leadAnswer: "Work out what X% of Y is: the answer is (X / 100) x Y, shown to two decimal places, so 15% of 240 is 36.00. Bulk mode takes one pair of numbers per line and answers each line the same way. That is the only operation here; percentage increase, decrease, difference and 'what percent is A of B' are not calculated."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, character-counter]
+    related: [aspect-ratio-calc, character-counter, api-latency-calculator, subnet-calculator]
+    examples:
+      - title: "A tip or discount amount"
+        input: "What is 15% of 240?"
+        output: "36.00, from (15 / 100) x 240. For a price after a 15% discount you still subtract it yourself: 240 - 36 = 204."
+      - title: "Bulk pairs, one per line"
+        input: "10 100 on the first line, 50 200 on the second"
+        output: "10.00 and 100.00, each line read as a percentage and the number it applies to."
+    edgeCases:
+      - "Results are rounded to two decimals, so 33.333% of 10 shows 3.33; chain further maths from the unrounded value, not the displayed one."
+      - "In bulk mode only the first two numbers on each line are used and lines with fewer than two numbers are skipped silently, so labels containing digits can hijack a row."
+      - "Percentages above 100 and negative values work as plain arithmetic, but an empty field produces NaN rather than a prompt to fill it in."
+    sources: ["MDN Web Docs: Number.prototype.toFixed"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: nanoid-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [nanoid generator, generate nanoid, url safe id generator]
+    leadAnswer: "Generate NanoID-style identifiers, 21 characters by default, five at a time or up to 1,000 normally and 100,000 in bulk mode, drawn from the browser crypto.getRandomValues source. Note the alphabet here is not the stock NanoID one: it contains duplicate letters, no underscore and no capital Q, so characters are unevenly weighted and these IDs should not be treated as security tokens."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, text-case-formatter, slug-generator]
+    related: [bulk-uuid-v4-v7-generator, password-entropy-tester, hash-generator, slug-generator]
+    examples:
+      - title: "Default ID shape"
+        input: "Length 21, quantity 5"
+        output: "Five 21-character strings using letters, digits and hyphens only; you will never see an underscore or a capital Q from this generator."
+      - title: "Shorter IDs collide sooner"
+        input: "Length 10 instead of 21"
+        output: "Each character removed shrinks the ID space by roughly the alphabet size, so duplicates arrive far earlier; keep 21 characters for database keys."
+    edgeCases:
+      - "Random bytes are mapped onto a 73-character alphabet string with duplicates by modulo, which weights some letters more heavily than others; a stock NanoID uses 64 unique URL-safe characters with rejection sampling."
+      - "Generated batches are not checked for duplicates, and at 100,000 bulk IDs the list is memory-bound in the tab; copy or save it in chunks."
+      - "The length field is not clamped when typed: values above the stated 64 maximum are accepted, while 0 falls back to 21."
+    sources: ["NanoID project documentation (ai/nanoid)", "MDN Web Docs: Crypto.getRandomValues", "RFC 9562 Universally Unique IDentifiers (UUIDs)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: credit-card-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [credit card validator, luhn algorithm checker, validate card number]
+    leadAnswer: "Check whether a card number satisfies the Luhn checksum: non-digits are stripped, numbers under 13 digits are not judged, and the brand is guessed from the prefix, 4 for Visa, 51-55 for Mastercard, 34 or 37 for American Express, 6011 or 65 for Discover. Bulk mode checks one number per line. Passing proves only that the digits are self-consistent, not that the card exists or can be charged."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [data-masking, diff-checker]
+    related: [iban-validator, data-masking, hash-generator]
+    examples:
+      - title: "A published test number passes"
+        input: "4242 4242 4242 4242 (a well-known payment-processor test number, not a real card)"
+        output: "Valid, labelled Visa, because the Luhn sum is a multiple of 10."
+      - title: "One digit changed fails"
+        input: "The same test number with its last digit changed from 2 to 1"
+        output: "Invalid: the checksum no longer totals a multiple of 10, which is exactly the typo Luhn is designed to catch."
+    edgeCases:
+      - "Mastercard numbers in the newer 2221-2720 range are not recognised and show as Unknown, even when their Luhn checksum passes; several Discover ranges are missing too."
+      - "There is no maximum length or per-brand length check, so an over-long string of digits can pass on checksum alone."
+      - "Expiry date, CVV, cardholder and account status are never checked, and a real card number should not be pasted into any web form that is not taking a payment."
+    sources: ["ISO/IEC 7812-1 Identification cards: numbering system", "Stripe documentation: test card numbers"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: iban-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [iban validator, validate iban, iban checker]
+    leadAnswer: "Validate an IBAN's MOD-97 checksum: spaces are stripped, letters are uppercased, the first four characters move to the end, letters become numbers (A=10 to Z=35) and the result must leave remainder 1 when divided by 97. Bulk mode checks one IBAN per line. Country-specific length, bank code structure and whether the account exists are not checked."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [data-masking, diff-checker]
+    related: [credit-card-validator, data-masking, hash-generator]
+    examples:
+      - title: "A textbook example IBAN"
+        input: "GB29 NWBK 6016 1331 9268 19"
+        output: "Valid: rearranged and converted, the number leaves remainder 1 modulo 97, and the spaces and grouping do not matter."
+      - title: "A single wrong digit"
+        input: "The same IBAN ending 18 instead of 19"
+        output: "Invalid: one changed digit breaks the MOD-97 remainder, which is how the checksum catches transcription errors."
+    edgeCases:
+      - "Length is only checked against a 15-character minimum, so an IBAN of the wrong length for its country can still pass if the checksum happens to work; German IBANs are 22 characters, French 27 and Maltese 31."
+      - "Hyphens and other punctuation are not stripped the way spaces are, so a hyphenated IBAN is reported invalid even if the underlying number is correct."
+      - "A valid checksum does not mean the account is open or funded; only the receiving bank can confirm that, and an IBAN should still be shared only with parties you intend to be paid by."
+    sources: ["ISO 13616 International Bank Account Number (IBAN)", "SWIFT IBAN Registry"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: sitemap-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [sitemap validator, xml sitemap validator, validate sitemap online]
+    leadAnswer: "Paste a sitemap URL and this site's server fetches it, counts the url or sitemap entries, reports the file size and flags the protocol limits of 50,000 URLs and 50 MB per file, including sitemap index files. The checks are text searches, not XML parsing: namespace declarations, loc values, escaping and lastmod dates are not verified, and any https anywhere in the file is treated as secure URLs."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [sitemap-generator, robots-txt-toolkit, xml-formatter, canonical-checker]
+    related: [sitemap-generator, robots-txt-toolkit, canonical-checker, broken-link-checker]
+    examples:
+      - title: "A small urlset sitemap"
+        input: "https://example.com/sitemap.xml containing two url entries"
+        output: "Reports 2 URLs found, under the 50,000 limit, with the fetched size in KB."
+      - title: "A sitemap index instead"
+        input: "A sitemapindex file listing three child sitemaps"
+        output: "Reports a sitemap index with 3 nested sitemaps rather than a URL count; each child still needs validating separately."
+    edgeCases:
+      - "Because entries are counted by searching for the literal url and sitemap tags, namespace-prefixed tags, tags with attributes and gzipped .xml.gz sitemaps are miscounted or missed entirely."
+      - "The format verdict is unreliable: the warning text for non-XML content itself contains the word XML, so the report can label a non-XML response as an XML sitemap."
+      - "The server fetch follows the URL you give it, so sitemaps behind authentication, bot protection or a 403 response fail here even though search engines with verified ownership might read them."
+    sources: ["sitemaps.org protocol", "Google Search Central: Build and submit a sitemap"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: faq-schema
+    contractComplete: true
+    type: generator
+    intentQueries: [faq schema generator, faqpage json-ld generator, faq structured data generator]
+    leadAnswer: "Open the FAQ Schema tab, add question and answer pairs, and copy the generated FAQPage JSON-LD, with each pair as a Question whose acceptedAnswer carries your text. The output is bare JSON, so it still needs wrapping in a script type=\"application/ld+json\" tag, and the same questions and answers must be visible on the page. Google now shows FAQ rich results mainly for authoritative government and health sites."
+    io:
+      accepts: [text/plain]
+      produces: [application/ld+json, text/plain]
+      sendTo: [json-formatter, schema-markup-generator, meta-tag-generator]
+    related: [schema-markup-generator, review-schema, local-business-schema, meta-tag-generator]
+    examples:
+      - title: "One question and answer pair"
+        input: "Question: Do you ship internationally? Answer: Yes, to 40 countries."
+        output: "JSON-LD with @type FAQPage and a mainEntity array holding that Question and its acceptedAnswer text, ready to wrap in a script tag."
+      - title: "An unfinished pair left in the list"
+        input: "A second pair with both fields empty"
+        output: "It is emitted anyway, as 'Untitled Question' with 'No answer provided yet.', so delete empty pairs before publishing."
+    edgeCases:
+      - "The page opens on the Entity Generator tab, not the FAQ tab, and the shared validator tab only checks @context, @type and a couple of entity fields, not FAQ structure."
+      - "Answers are inserted as plain strings: Google allows only limited HTML such as links and lists in FAQ answers, and advertising or duplicated FAQs are ineligible for rich results."
+      - "Markup that does not match visible page content, or FAQs hidden behind interaction, risks a structured data manual action rather than a rich result."
+    sources: ["schema.org FAQPage", "Google Search Central: FAQ structured data"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: snippet-preview
+    contractComplete: true
+    type: editor
+    intentQueries: [google snippet preview, serp snippet preview, meta title description preview]
+    leadAnswer: "Type a page title, display URL and meta description to preview a desktop-style Google result and watch character counts against 60 for the title and 160 for the description, turning amber past 48 and 128 characters and red past the limits. It counts characters only, not rendered pixel width, and Google may still rewrite the title or description it actually shows for a given query."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [meta-tag-generator, meta-length-checker, og-debugger]
+    related: [meta-length-checker, meta-tag-generator, og-debugger, twitter-card-gen]
+    examples:
+      - title: "A title inside the limit"
+        input: "Title: Aspect Ratio Calculator - Simplify Width and Height (51 characters)"
+        output: "The counter stays green at 51 / 60 and the preview shows the full title on one line."
+      - title: "A description over the limit"
+        input: "A meta description of 190 characters"
+        output: "The counter turns red past 160 and the preview clamps the text to two lines, so the closing call to action is cut from view."
+    edgeCases:
+      - "Character counts treat every letter alike, but Google truncates by pixel width and device: 60 wide capitals overflow sooner than 60 narrow lowercase letters, and emoji count as two UTF-16 units here."
+      - "The preview's site name is fixed as wtkpro.site whatever URL you type, and long titles wrap instead of being ellipsised the way a real result truncates them."
+      - "Staying inside 60 and 160 characters does not guarantee the snippet shown; Google generates title links and descriptions from page content when the tags look unhelpful."
+    sources: ["Google Search Central: Title links in search results", "Google Search Central: Snippets and meta descriptions"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: og-debugger
+    contractComplete: true
+    type: editor
+    intentQueries: [open graph preview, og preview tool, social card preview]
+    leadAnswer: "Preview a social share card manually: type an Open Graph title, description and image URL and see them laid out in a 1.91:1 Facebook and LinkedIn style card, title clamped to one line and description to two. This tool does not fetch a page or read its existing og: tags, and its generated-tags panel currently shows literal placeholders rather than your values, so use the meta tag generator for copyable tags."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [meta-tag-generator, twitter-card-gen, social-preview-tester, snippet-preview]
+    related: [meta-tag-generator, twitter-card-gen, social-preview-tester, snippet-preview]
+    examples:
+      - title: "Preview a card before publishing"
+        input: "Title, description and a 1200 x 630 image URL typed into the fields"
+        output: "The card preview fills the 1.91:1 frame with the image and clamps the title to one line, showing what a share would look like."
+      - title: "Expecting it to debug a live page"
+        input: "Pasting a page URL to inspect its current og: tags"
+        output: "Nothing is fetched and no tags are read; there is no URL field that loads a page, so existing tags must be checked another way."
+    edgeCases:
+      - "The domain line in the preview is hard-coded as DOMAIN.COM and the copy button beside the tags panel does nothing, so neither reflects your page."
+      - "The image URL is loaded by your browser directly from that host, so a relative path, a blocked hotlink or a missing file leaves the placeholder instead of an error message."
+      - "og:type is shown fixed as website in the placeholder text; article, product and other types, plus og:url and image dimensions, need adding by hand."
+    sources: ["Open Graph protocol (ogp.me)", "Meta for Developers: Sharing best practices"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live

@@ -356,11 +356,11 @@ tools:
         - beautify css
       faq:
         - question: Why should I minify my CSS files?
-          answer: Browsers must download and parse all CSS before they can render the visual page. Minifying removes unnecessary spaces and comments, reducing file size by up to 30%, which speeds up download times and improves your website's performance scores.
+          answer: "Browsers must download and parse CSS before rendering the page, so removing comments and unnecessary whitespace makes the file smaller and faster to transfer, on top of whatever gzip or Brotli compression your server already applies. How much you save depends on how the stylesheet was written; this tool shows the exact byte saving for the CSS you paste."
         - question: Can I reverse minified CSS back to normal?
-          answer: Yes. By pasting minified CSS into the tool and selecting the 'Format / Beautify' option, the regex engine will re-inject proper indentation and line breaks to make the code readable again.
+          answer: "Partly. The Format option re-injects line breaks and indentation so minified CSS becomes readable again, but it cannot restore comments that minification deleted, and nested rules inside @media come back at one flat indent level rather than their original nesting."
         - question: Does minification alter my CSS logic?
-          answer: No. The minifier only removes characters that the browser's CSS parser natively ignores (like whitespace and comments). The visual layout of your website will remain exactly the same.
+          answer: "It is not supposed to, but this minifier is a set of regular expressions, not a CSS parser, so check the output. In particular it removes spaces around colons, turning the descendant selector '.a :hover' into '.a:hover', which matches a different element, and it can alter spaces inside quoted strings."
       practical_application: In a production environment, serving raw, uncompressed CSS files is a severe performance anti-pattern. Every unnecessary space, line break, and comment in a stylesheet adds bytes to the network payload, delaying the First Contentful Paint (FCP) and hurting Core Web Vitals scores. Conversely, when debugging legacy projects or reverse-engineering a third-party module, engineers frequently encounter monolithic, minified CSS that is impossible to read. This dual-purpose utility allows DevOps and front-end teams to instantly minify code for deployment pipelines or beautify minified code back into a readable AST (Abstract Syntax Tree) structure for local debugging, without exposing proprietary code to external APIs.
       code_blueprints:
         - language: bash
@@ -723,11 +723,11 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: Binary, Hex, Decimal & Text Converter | Universal Matrix
-      description: Instantly convert between Binary, Hexadecimal, Decimal, and Plain Text simultaneously. Paste any format and see all conversions auto-detect and update.
+      title: "Binary to Hex, Decimal & Text Converter"
+      description: "Convert text to and from binary, hexadecimal and decimal character codes in your browser. Codes are UTF-16 code units, so this is a text encoding aid, not a whole-number base converter for values like 255."
     content:
-      title: Universal Binary, Hex & Decimal Converter
-      description: The Universal Number Base Converter is a high-speed mathematical matrix designed specifically for software engineers, embedded systems developers, and computer science students. Translating data across different numeric bases is a fundamental requirement when debugging low-level network packets, memory dumps, or assembly code. This tool effortlessly bridges the gap between Binary (Base-2), Decimal (Base-10), Hexadecimal (Base-16), and standard ASCII text. The advanced client-side detection engine automatically identifies the format of your pasted input and instantly populates the conversions for all other bases in real-time. Whether you are translating machine code strings or decoding hex payloads, this tool utilizes native JavaScript big integer math to deliver accurate, offline, and instantaneous conversions without the latency of server roundtrips.
+      title: "Binary, Hex & Decimal Converter — Text to Binary & Hex"
+      description: "Convert text to and from binary, hexadecimal and decimal character codes in your browser. Codes are UTF-16 code units, so this is a text encoding aid, not a whole-number base converter for values like 255."
       how_it_works: Using smart regex heuristics, the tool auto-detects pasted data type. It utilizes JavaScript native toString(2) and parseInt(16) methods for high-speed local conversion.
       keywords:
         - text to binary
@@ -736,11 +736,11 @@ tools:
         - decimal to binary converter online
       faq:
         - question: How does the auto-detect feature work?
-          answer: The tool utilizes strict regex pattern matching. If your input only contains 0s and 1s, it evaluates as Binary. If it contains numbers and letters A-F, it evaluates as Hexadecimal, instantly triggering the conversion matrix.
+          answer: "Only when you paste into the empty Plain Text field, and only by character set: input made solely of 0s, 1s and spaces is read as binary, input made solely of hex digits (0-9, a-f) and spaces is read as hex, and anything else is read as text. That means '1010' is treated as binary and a word like 'cafe' as hex. Typing in a specific field always converts from that field, with no guessing."
         - question: Can it convert text strings into binary?
-          answer: Yes. By pasting standard text into the ASCII field, the tool translates each character into its corresponding UTF-8 byte value and displays the exact binary and hex equivalents.
+          answer: "Yes. Type or paste into the Plain Text field and each character is shown as its character code in binary, hex and decimal: 'A' becomes 01000001, 41 and 65. The codes are UTF-16 code units, not UTF-8 bytes, so é is the single code 233 rather than the two UTF-8 bytes c3 a9, and most emoji produce two codes."
         - question: Is there a limit to the number size it can convert?
-          answer: The converter utilizes JavaScript's BigInt architecture, allowing it to accurately convert massively long binary and hexadecimal strings without precision loss.
+          answer: "This tool converts character codes, not whole numbers: each character, byte-sized chunk or space-separated decimal code is converted on its own, so it will not turn the number 255 into hex FF. Decimal codes above 65535 wrap around to a different character, and binary input is split into 8-bit chunks from the left, so long values need spaces at the boundaries you intend."
       practical_application: For systems programmers, embedded IoT engineers, and cybersecurity analysts, navigating between machine-level binary, memory-address hexadecimal, and human-readable decimal is a constant necessity. When analyzing a raw memory dump, interpreting a custom TCP/IP packet header, or writing low-level assembly instructions, standard calculators fall short. This real-time translation matrix utilizes JavaScript's BigInt architecture to instantly convert massive strings across multiple numerical bases simultaneously, allowing engineers to reverse-engineer data payloads without server latency or precision loss.
       code_blueprints:
         - language: javascript
@@ -913,22 +913,22 @@ tools:
       processing: client-side
     meta:
       title: JSON to TypeScript, Go & Pydantic Code Generator
-      description: Instantly convert JSON into TypeScript interfaces, Go structs, Pydantic models, and Prisma schemas directly in your browser. Free local code generation.
+      description: "Convert a JSON sample into TypeScript interfaces, Go structs or Python Pydantic models in your browser. Types come from the first array element, so check optional and mixed-type fields before using the output."
     content:
       title: JSON to TypeScript, Go & Pydantic Code Generator
-      description: An advanced, client-side Abstract Syntax Tree (AST) compilation utility that converts JSON payloads into strongly-typed interfaces, structs, schemas, and models. When developing modern web applications or backend services, connecting to third-party REST APIs requires mapping raw JSON responses into your codebase's native type systems. Doing this manually is time-consuming and highly error-prone. This utility automates the generation of TypeScript interfaces, Go structs, Python Pydantic models, Java POJOs, and Prisma database schemas. Operating entirely within the local browser sandbox, it ensures your sensitive database payloads and proprietary API response configurations are never exposed to external networks, conforming to strict security protocols.
+      description: "Convert a JSON sample into TypeScript interfaces, Go structs or Python Pydantic models in your browser. Types come from the first array element, so check optional and mixed-type fields before using the output."
       how_it_works: Tokenizes and parses JSON input buffers in the browser thread using native V8 parsing routines. Once validated, it traverses the underlying object node tree to construct a comprehensive Abstract Syntax Tree (AST). It analyzes value distributions across nested objects (detecting nullable fields, optional properties, and mixed string/number arrays) and compiles those observations into standard, syntax-highlighted code matching your target language's specifications. This compilation runs fully client-side using a highly optimized, sandboxed JavaScript generation engine.
       faq:
         - question: Is my JSON data sent to a server?
-          answer: No. All parsing, formatting, and code generation happens 100% locally in your browser for maximum privacy and security.
+          answer: "Your JSON is not sent anywhere: parsing and code generation run in your browser. One caveat: the code editor itself (Monaco) is loaded from a public CDN by default, so your browser does contact that CDN to fetch the editor, even though the JSON you type stays on your machine."
         - question: Which languages can I generate from JSON?
-          answer: You can instantly generate TypeScript interfaces, Go structs, Java classes, Python Pydantic models, and Prisma schemas.
+          answer: "Three: TypeScript interfaces, Go structs and Python Pydantic models, plus a formatted-JSON view. Java classes and Prisma schemas are not generated by this tool, whatever older descriptions of it claim."
         - question: Can it fix malformed JSON?
-          answer: Yes, the toolkit includes an intelligent formatter that can repair missing quotes, trailing commas, and other common JSON syntax errors.
+          answer: "No. The input must be valid JSON: a trailing comma, missing quotes or single-quoted strings produce an Invalid JSON error, not a repair. Format and Minify only re-print JSON that already parses."
         - question: Does this generator handle optional, nullable, or mixed-type JSON fields?
-          answer: Yes, the AST analyzer recursively inspects JSON objects and arrays. If a field is present in some items but missing in others, or contains null values, the generator automatically labels the output property as optional (e.g., in TypeScript) or nullable (e.g., in Go and Pydantic).
+          answer: "No. Types are inferred from the sample as written, and for an array only from its first element, so a field missing from that element never appears, a field present only there is generated as required, and a null becomes object in TypeScript, interface{} in Go and Any in Pydantic rather than an optional or nullable type. Feed it a representative, complete example and review the output."
         - question: Can I customize the root class or interface name of the generated code?
-          answer: By default, the generator uses 'RootInterface', 'RootStruct', or 'RootModel' as the base class name. You can customize this by editing the type declaration name directly in the output panel or adjusting generation preferences in the editor options.
+          answer: "Not in the tool: the root type is always named RootInterface (TypeScript), RootStruct (Go) or RootModel (Pydantic), and nested types are named by joining the key path. Rename them in your editor after copying the output."
       keywords:
         - convert json to typescript interface
         - json to pydantic model generator
@@ -971,21 +971,21 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: Free Local JSON to YAML & JSONL Converter
+      title: "JSON to YAML & JSONL Converter Online"
       description: Securely convert JSON arrays and objects to YAML and JSON Lines (JSONL) format offline in your browser.
     content:
-      title: Free Local JSON to YAML & JSONL Converter
+      title: "JSON to YAML and JSON Lines Converter"
       description: A professional, offline-first client-side data serialization utility designed to convert JavaScript Object Notation (JSON) payloads into YAML (YAML Ain't Markup Language) and JSON Lines (JSONL) formats. In modern backend engineering and devops automation, JSON serves as the core payload format for APIs, whereas YAML is the standard for infrastructure-as-code configurations (such as Kubernetes manifests, Docker Compose, and CI/CD pipelines). JSON Lines (JSONL) is widely used for processing massive dataset streams and training Large Language Models (LLMs) like GPT and Gemini. This utility runs entirely inside your browser sandbox, guaranteeing that your configurations, API keys, and sensitive dataset records never cross the network interface to external servers.
       how_it_works: Accepts plain JSON payloads and dynamically parses them in the browser using standard JavaScript parser engines. For YAML output, the tool recursively processes the parsed object tree, generating standard block layouts, list markers (-), key-value indentation depths, and boolean equivalents without loading external NPM dependencies. For JSONL output, the tool identifies outer array boundaries and maps each child object into a stringified JSON line separated by a newline boundary character, processing payloads completely locally.
       faq:
         - question: What is JSONL used for?
           answer: JSON Lines (JSONL) is widely used for processing large streams of data, log files, and preparing datasets for training Large Language Models (LLMs) because each line is a valid JSON object.
         - question: Does this support nested JSON arrays?
-          answer: Yes, the converter recursively parses nested objects and arrays to properly represent them in YAML or flatten them for tabular formats.
+          answer: "Yes for YAML: nested objects and arrays are emitted with matching indentation. For JSON Lines, only a top-level array is split, one element per line; nested arrays and objects stay inside their line as compact JSON, and a single top-level object produces one line."
         - question: What is the difference between JSON and YAML?
           answer: JSON is a strict data serialization format built for machine-to-machine communication, requiring brackets, quotes, and commas. YAML is a superset of JSON optimized for human readability and configuration, using indentation instead of brackets and supporting inline comments.
         - question: How does this tool handle comments during conversion?
-          answer: Standard JSON does not officially support comments. If you convert JSON to YAML, the output will contain only the key-value structures. If you need to add comments, you can write them directly into the generated YAML block inside our Monaco output editor.
+          answer: "JSON does not support comments, so the YAML output contains only the key-value structure, with no comments carried over or invented. The output editor is read-only; copy the YAML into your file first, then add comments there."
       keywords:
         - json to yaml converter offline
         - convert json to jsonl format
@@ -1356,7 +1356,7 @@ tools:
       title: JavaScript Code Minifier — Compress JS for Faster Page Load
       description: Compress and optimize your JavaScript code for production. Remove comments, whitespace, and redundant characters to improve Core Web Vitals and page speed.
     content:
-      title: JS Code Minifier — High-Performance JavaScript Compression
+      title: "JavaScript Minifier — Remove Comments & Whitespace"
       description: Minification is a fundamental step in modern frontend performance engineering, directly impacting your site's Core Web Vitals—specifically Time to Interactive (TTI) and Interaction to Next Paint (INP). By dropping unneeded characters, you decrease script payload weight, resulting in faster network transmission times and accelerated browser parsing speeds. Unlike obfuscation, this process keeps variable and function names intact unless advanced mangling options are toggled, ensuring functional stability while trimming every byte possible.
       keywords:
         - minify javascript online
@@ -1380,9 +1380,13 @@ tools:
         - 100% client-side processing—your proprietary code never leaves your browser.
       faq:
         - question: Will this minification process alter the runtime logic of my scripts?
-          answer: No. The parsing engine is built to respect syntactical boundaries, string literals, and template strings. It safely removes cosmetic layout formatting without refactoring code structures, rewriting function scopes, or breaking variable references.
+          answer: "It can. This minifier removes comments and collapses whitespace with regular expressions rather than parsing the code, so spaces and line breaks inside strings and template literals are collapsed, a // inside a string can be mistaken for a comment, and code relying on automatic semicolon insertion, such as 'return' on its own line, can change meaning. Test the output, and use a parser-based minifier such as Terser for production bundles."
         - question: Is it safe to paste confidential or proprietary corporate scripts here?
           answer: Completely. Because WebToolkit Pro is a zero-knowledge, client-side ecosystem, your inputs are processed in-memory via local JavaScript. No data packets are transmitted to a backend web server or database, keeping your proprietary IP entirely private.
+        - question: "Does it rename variables or remove dead code?"
+          answer: "No. Names, structure and unused code are left exactly as written; only comments and whitespace are removed. That keeps the output readable but saves far less than a parser-based minifier such as Terser, which also mangles names and folds expressions."
+        - question: "What does bulk mode do?"
+          answer: "Bulk mode treats snippets separated by a blank line as separate inputs and minifies each one, keeping the blank-line separation in the output, so a set of small scripts can be processed in one paste."
       practical_application: Minifying JavaScript removes whitespace, comments, and shortens variable names, drastically reducing the file size transferred over the network. This directly improves the First Contentful Paint (FCP) and Time to Interactive (TTI) metrics in Core Web Vitals, which is a critical Google ranking factor.
       code_blueprints:
         - language: json
@@ -1712,11 +1716,11 @@ tools:
         - txt
       processing: server-side
     meta:
-      title: Sitemap Validator Online Free — Google Search Console Test
-      description: Free online sitemap validator. Analyze XML sitemaps for syntax errors, SSL matching, payload size constraints, and Google Search Console indexing compliance.
+      title: "Sitemap Validator — Check an XML Sitemap URL"
+      description: "Check an XML sitemap URL for basic structure: URL count, HTTPS links and obvious format problems. The URL you enter is fetched via wtkpro.site, and checks are text-based, not full XML schema validation."
     content:
-      title: Free Sitemap Validator Online — Technical SEO Audit
-      description: Free online sitemap validator. Analyze XML sitemaps for syntax errors, SSL matching, payload size constraints, and Google Search Console indexing compliance.
+      title: "Sitemap XML Validator — Check a Sitemap URL"
+      description: "Check an XML sitemap URL for basic structure: URL count, HTTPS links and obvious format problems. The URL you enter is fetched via wtkpro.site, and checks are text-based, not full XML schema validation."
       keywords:
         - sitemap validator online free
         - free sitemap validator xml
@@ -1738,11 +1742,11 @@ tools:
         - 100% client-side validation—no data is sent to external auditing servers.
       faq:
         - question: Why is Google Search Console telling me 'Sitemap contains errors'?
-          answer: 'The most common reasons are: 1) Your sitemap contains more than 50,000 URLs, 2) The file size exceeds 50MB, 3) It is missing the required `xmlns` namespace declaration at the top of the file, or 4) One of the URLs contains an unescaped special character (like an ampersand) which breaks the XML structure.'
+          answer: "Common causes are more than 50,000 URLs or 50 MB in one file, a missing xmlns namespace, unescaped characters such as & in URLs, and URLs that redirect or return errors. This checker fetches the file server-side and counts entries and size, but it does not parse the XML, so namespace, escaping and per-URL errors need Search Console or an XML parser to confirm."
         - question: What is the difference between a Sitemap and a Sitemap Index?
           answer: A standard XML Sitemap lists up to 50,000 specific web pages. If your website is larger than that, you must split the pages into multiple sitemaps. A Sitemap Index is essentially a 'sitemap of sitemaps'—it lists the locations of those smaller sitemap files, allowing search engines to discover all of them.
         - question: Do I need an XML Sitemap if my website is very small?
-          answer: If your site only has a few pages and is linked together with a standard navigation menu, Googlebot will likely find everything without a sitemap. However, submitting a sitemap guarantees that search engines know exactly which pages you consider important and when they were last updated.
+          answer: "A small, well-linked site can be crawled without one, and a sitemap still helps declare your canonical URLs. Submitting one guarantees nothing about indexing: each listed page must still be crawlable, indexable and worth indexing, and redirected or noindexed URLs should be left out."
       practical_application: An invalid `sitemap.xml` will cause Googlebot and Bingbot to reject your URL submissions, severely damaging SEO indexation. Sitemaps must conform to strict XML schemas, contain only canonical URLs, and adhere to a 50,000 URL limit per file. Validation ensures your crawler pipeline remains unblocked.
       code_blueprints:
         - language: xml
@@ -2273,7 +2277,7 @@ tools:
         - question: What does WCAG AAA mean?
           answer: WCAG AAA is the highest and strictest level of accessibility compliance. It requires a contrast ratio of 7.0:1 for normal text and 4.5:1 for large text. Achieving AAA is difficult and usually required only for specialized accessibility websites or specific government portals.
         - question: Does contrast matter for non-text UI elements?
-          answer: Yes. Under WCAG 2.1 guidelines, non-text elements (like icons, input borders, and charts) must also maintain a minimum contrast ratio of 3.0:1 against adjacent colors to ensure they are discernible.
+          answer: "Yes, under WCAG 2.1 non-text elements such as icons, input borders and chart parts need at least 3:1 against adjacent colours. This checker grades text combinations only (AA/AAA, normal and large), so compare your ratio against 3:1 yourself for UI components."
       practical_application: WCAG (Web Content Accessibility Guidelines) AA compliance mandates a minimum contrast ratio of 4.5:1 for normal text. Ensuring high contrast isn't just about inclusivity for visually impaired users; it directly impacts usability on mobile devices under harsh glare and is a ranking factor for Google's UX signals.
       code_blueprints:
         - language: css
@@ -2585,12 +2589,11 @@ tools:
         - stats
       processing: client-side
     meta:
-      title: 'Word Counter: Character Count & Reading Time Tool'
-      description: Count words, characters, sentences, and paragraphs in real-time. Estimate reading and speaking time for your content.
+      title: "Word Counter: Count Words, Characters & Lines Online"
+      description: "Count words, characters and non-empty lines as you type, with a bulk mode that counts each line separately. Runs in your browser, so unpublished drafts stay on your device."
     content:
       title: Word Counter — Real-time Writing Statistics
-      description: >-
-        Type or paste your text and watch three numbers update with every keystroke: words, characters, and lines. That is what most writing jobs ask for — an essay inside a word limit, a post capped at so many characters, a script that fits the page. Students check assignments before submitting, writers pace drafts and trim chapters, and marketers fit headlines and ad copy inside platform limits. Switch on bulk mode and each line is counted separately — handy for a pasted list of titles or posts. Everything runs in your browser tab, so an unpublished draft stays unpublished.
+      description: "Count words, characters and non-empty lines as you type, with a bulk mode that counts each line separately. Runs in your browser, so unpublished drafts stay on your device."
       keywords:
         - word counter online
         - character count tool
@@ -2618,13 +2621,13 @@ tools:
         - question: Why do character limits matter for SEO?
           answer: Google and other search engines truncate (cut off) search results that are too long. A Title Tag should generally be under 60 characters, and a Meta Description should be under 160 characters. If your text exceeds these limits, it will end with an ellipsis (...), potentially hiding your primary call-to-action and lowering your click-through rate.
         - question: How is Reading Time calculated?
-          answer: Start with the word count — timing is a simple division from there. Average adults read silently at about 200 words per minute and speak at about 130, so divide your word count by 200 for reading time or by 130 for speaking time. A 1,000-word article is roughly a 5-minute read, or about 8 minutes aloud.
+          answer: "This counter does not display a reading time; it reports words, characters and lines. To estimate one from the word count, divide by about 200 for silent reading or about 130 for speaking aloud, the rough adult averages. A 1,000-word article is roughly a 5-minute read, or about 8 minutes aloud."
         - question: Does the counter include punctuation?
           answer: Yes — the character count covers every character, letters, punctuation, and spaces alike, because platform limits measure your text the same way. Punctuation never changes the word count. A word is only counted when whitespace separates it, so a sentence full of commas counts by its words.
         - question: Can it count words in a table or a pasted document?
           answer: Yes. Paste the text in and it is counted exactly as pasted; because words split on any whitespace — spaces, tabs, line breaks — text copied from a table counts cell by cell. There is no file upload, so for a document, copy the text across first.
         - question: What is a good average sentence length?
-          answer: About 15 to 20 words per sentence is a comfortable average for clear writing; much beyond that, readers lose the thread. To find your own average, divide your word count by your sentence count. For a full readability score rather than a single average, try the Readability Checker tool.
+          answer: "About 15 to 20 words per sentence is a comfortable average for clear writing; much beyond that, readers lose the thread. This tool does not count sentences, so count them in your draft and divide the word count by that number. For a full readability score rather than a single average, try the Readability Checker tool."
       practical_application: |
         Here is a real check, start to finish — a short passage about a student trimming an essay:
 
@@ -3441,7 +3444,7 @@ tools:
       title: Bcrypt Password Hasher — Generate Secure Hashes Online
       description: Generate secure Bcrypt hashes for your application passwords. Our professional tool supports custom cost factors (salt rounds) and follows industry-standard security protocols for password storage.
     content:
-      title: Bcrypt Hasher — Enterprise-Grade Password Security
+      title: "Bcrypt Password Hasher — Cost Factor 4 to 15"
       description: Generate secure Bcrypt hashes for your application passwords. Our professional tool supports custom cost factors (salt rounds) and follows industry-standard security protocols for password storage.
       keywords:
         - hash password with bcrypt online
@@ -3467,6 +3470,8 @@ tools:
           answer: A cost factor of 10 or 12 is currently recommended for most web applications to balance security and performance.
         - question: Why is Bcrypt better than SHA-256 for passwords?
           answer: SHA-256 is designed to be fast, which makes it easier to crack via brute force. Bcrypt is intentionally slow and adaptive.
+        - question: "Can I verify a password against a bcrypt hash here?"
+          answer: "No, this tool only generates hashes; it has no compare/verify function. Verification belongs in your application code (for example bcrypt.compare in Node or checkpw in Python), where the stored hash's embedded salt and cost are read back automatically. Never paste a real user's password and stored hash into a web page to test them."
       practical_application: Bcrypt is the industry standard for password storage because its 'work factor' intentionally slows down brute-force attacks. When migrating user databases or manually verifying compromised accounts, a standalone Bcrypt tool allows security teams to validate hashes without exposing raw credentials to a live environment.
       code_blueprints:
         - language: python
@@ -3611,11 +3616,11 @@ tools:
         - hex
       processing: client-side
     meta:
-      title: AES Encryption & Decryption — Secure Your Data Online
-      description: Secure your sensitive text and data with Advanced Encryption Standard (AES). Encrypt and decrypt strings using 128, 192, or 256-bit keys with professional-grade privacy and 100% local processing.
+      title: "AES-256-GCM Encryption & Decryption Online"
+      description: "Encrypt and decrypt text with AES-256-GCM in your browser. The key is your password padded or truncated to 32 characters with no salt or key derivation, so use a long unique password and read the limits before relying on it."
     content:
-      title: AES Crypto — Professional Data Encryption
-      description: Secure your sensitive text and data with Advanced Encryption Standard (AES). Encrypt and decrypt strings using 128, 192, or 256-bit keys with professional-grade privacy and 100% local processing.
+      title: "AES-256-GCM Encryption — Password-Based, In-Browser"
+      description: "Encrypt and decrypt text with AES-256-GCM in your browser. The key is your password padded or truncated to 32 characters with no salt or key derivation, so use a long unique password and read the limits before relying on it."
       keywords:
         - encrypt text with aes online
         - secure data encryption free
@@ -3637,9 +3642,11 @@ tools:
         - Base64 and Hex output formats
       faq:
         - question: What is the most secure AES mode?
-          answer: AES-GCM is currently recommended as it provides both confidentiality and data integrity (authenticated encryption).
+          answer: "This tool uses AES-256-GCM, which authenticates the ciphertext as well as encrypting it, with a fresh random 12-byte IV per encryption. The weak point is the password handling, not the mode: your password is zero-padded or truncated to 32 characters and used directly as the key, with no salt and no key-derivation function such as PBKDF2 or Argon2, so a short or reused password can be guessed offline quickly. Use a long, unique passphrase, and a dedicated encryption tool for anything serious."
         - question: Does WebToolkit Pro see my key?
-          answer: No. All encryption and decryption happen in your browser. Your keys and data never leave your computer.
+          answer: "No network request carries your key or text: encryption and decryption run locally with the Web Crypto API. That does not make a weak password safe, though: anyone who obtains the Base64 output can guess passwords against it offline at full speed, because the key is derived by simple zero-padding with no salt or stretching."
+        - question: "Can other tools decrypt what this page encrypts?"
+          answer: "Not from the password alone. The output is Base64 of a 12-byte IV followed by AES-256-GCM ciphertext and its authentication tag, but the key is your password zero-padded or truncated to 32 characters with no salt or key derivation, which is a format unique to this page. Keep the password exactly as typed, including case, and decrypt here; passwords differing only in trailing zeros or past 32 characters produce the same key."
       practical_application: AES (Advanced Encryption Standard) is a symmetric-key algorithm approved by the NSA for top-secret information. AES-GCM provides both confidentiality and authenticated data integrity. Engineers use AES to encrypt database columns containing PII (Personally Identifiable Information) or sensitive OAuth tokens at rest.
       code_blueprints:
         - language: javascript
@@ -3862,11 +3869,11 @@ tools:
         - hash-report
       processing: client-side
     meta:
-      title: File Hash Validator — Verify File Integrity Online
-      description: Verify the integrity of your downloaded files by comparing their cryptographic hashes. Support for SHA-256, SHA-1, and MD5 checksums with ultra-fast local processing.
+      title: "File Checksum Calculator — SHA-256 & SHA-1 Hashes"
+      description: "Calculate SHA-256 and SHA-1 checksums of a file in your browser and compare them with a published hash. MD5 is not supported, and the whole file is loaded into memory."
     content:
-      title: File Checksum — Ensure Your Downloads are Safe
-      description: Verify the integrity of your downloaded files by comparing their cryptographic hashes. Support for SHA-256, SHA-1, and MD5 checksums with ultra-fast local processing.
+      title: "File Checksum Calculator — SHA-256 & SHA-1"
+      description: "Calculate SHA-256 and SHA-1 checksums of a file in your browser and compare them with a published hash. MD5 is not supported, and the whole file is loaded into memory."
       keywords:
         - verify file integrity with hash
         - checksum validator online free
@@ -3890,7 +3897,9 @@ tools:
         - question: Why do I need a checksum?
           answer: To ensure the file wasn't corrupted during download or maliciously modified by a middle-man.
         - question: Is MD5 still safe?
-          answer: MD5 is fast but technically 'broken' for high-security use. Use SHA-256 whenever possible for integrity verification.
+          answer: "MD5 is collision-broken and should not be used to verify downloads, and this tool does not produce an MD5 digest at all: it calculates SHA-256 and SHA-1 only. If a publisher offers only an MD5 value, treat a match as weak evidence and look for a SHA-256 digest or a signature instead."
+        - question: "How large a file can I checksum here?"
+          answer: "The whole file is read into browser memory before hashing, so the practical limit is your device's RAM, not the 1GB figure in the interface. Small and medium downloads are fine; for multi-gigabyte disk images use a local tool such as sha256sum on Linux/macOS or Get-FileHash in PowerShell, which stream the file instead."
       practical_application: File checksums (SHA-256, MD5) are mathematically unique fingerprints used to verify that a file has not been corrupted or tampered with during transit. Security engineers use checksums to validate downloaded Linux ISOs, Docker images, and application binaries against a known trusted hash before deployment to production environments.
       code_blueprints:
         - language: bash
@@ -4025,10 +4034,10 @@ tools:
       processing: client-side
     meta:
       title: Cron Expression Descriptor — Translate Cron to English
-      description: Translate complex Cron expressions into clear, plain English. Visualize your task schedules and verify next run times to ensure your server automation is correct.
+      description: "Translate a standard 5-field cron expression into plain English. It describes the schedule fields only; it does not calculate next run times or support L and W extensions."
     content:
-      title: Cron Descriptor — Human-Readable Schedule Audit
-      description: Translate complex Cron expressions into clear, plain English. Visualize your task schedules and verify next run times to ensure your server automation is correct.
+      title: "Cron Expression Descriptor — 5-Field Cron to English"
+      description: "Translate a standard 5-field cron expression into plain English. It describes the schedule fields only; it does not calculate next run times or support L and W extensions."
       keywords:
         - describe cron expression plain english
         - translate cron to text online
@@ -4052,7 +4061,9 @@ tools:
         - question: What is a Cron expression?
           answer: It is a string representing a schedule for running tasks at specific times or intervals on Unix-like operating systems.
         - question: Does it support special characters like 'L' or 'W'?
-          answer: Yes, our descriptor supports advanced cron characters used in enterprise scheduling systems.
+          answer: "No. This descriptor handles only the standard five fields (minute, hour, day of month, month, day of week). Quartz-style L, W, # and ? characters, @daily aliases, and seconds or year fields are not supported, and steps, ranges, lists and names such as */15, 1-5 or MON are echoed back as written rather than translated into words. Field values are not range-checked and next run times are not calculated."
+        - question: "Does it show the next run times?"
+          answer: "No. It only restates the five fields in words, and even then steps, ranges, lists and day or month names are echoed as written (*/15, 1-5, MON) rather than expanded. To confirm a schedule, check the next executions in your scheduler itself, remembering that cron follows the server timezone and that when both day-of-month and day-of-week are restricted, standard cron runs when either matches."
       practical_application: Cron expressions are notoriously cryptic strings (`0 0 * * *`) that define scheduled tasks in Linux environments, CI/CD pipelines, and cloud schedulers like AWS EventBridge. Misconfiguring a cron job can lead to accidental DDoSing of internal services or missed daily backups. Translating them to plain English prevents catastrophic infrastructure errors.
       code_blueprints:
         - language: javascript
@@ -4108,11 +4119,11 @@ tools:
         - text
       processing: client-side
     meta:
-      title: Regular Expression Explainer — Visualize Regex Patterns
-      description: Break down and visualize complex Regular Expressions. A professional utility for understanding, debugging, and documenting your Regex patterns with clear, step-by-step explanations.
+      title: "Regular Expression Explainer — Common Regex Tokens Explained"
+      description: "Look up what common regex tokens such as ^, $, character classes and quantifiers mean. This is a token glossary, not a full pattern parser or visualizer."
     content:
-      title: Regex Explainer — Decode Complex Patterns Visually
-      description: Break down and visualize complex Regular Expressions. A professional utility for understanding, debugging, and documenting your Regex patterns with clear, step-by-step explanations.
+      title: "Regex Explainer — Common Pattern Tokens Explained"
+      description: "Look up what common regex tokens such as ^, $, character classes and quantifiers mean. This is a token glossary, not a full pattern parser or visualizer."
       keywords:
         - visualize regular expressions online
         - regex pattern explainer free
@@ -4137,6 +4148,8 @@ tools:
           answer: Because it uses a very dense, non-obvious syntax where every character has a specific (and sometimes overlapping) meaning.
         - question: Does this tool test the matches?
           answer: This tool focuses on *explanation*. For real-time testing against sample strings, use our 'Regex Tester' tool in the sidebar.
+        - question: "Which regex constructs does the explainer cover?"
+          answer: "Only a fixed shortlist: ^ and $ anchors, the + quantifier, a literal @, an escaped dot \\., a {2,6} repeat and one specific character class from the pre-filled email pattern. Groups, alternation, *, ?, other repeats, \\d, \\w, \\s, lookarounds and flags are not explained, and the pattern is never run against sample text. Use the Regex Tester to see what a pattern actually matches."
       practical_application: Regular Expressions (Regex) are powerful text parsing tools used for form validation, data extraction, and server log analysis. However, a poorly written regex can cause Catastrophic Backtracking, completely locking up a Node.js server's event loop (Regex Denial of Service - ReDoS). Breaking down the regex into a visual tree is essential for code review.
       code_blueprints:
         - language: javascript
@@ -4443,11 +4456,11 @@ tools:
         - data-table
       processing: client-side
     meta:
-      title: URL Parser & Query Audit — Decode Parameters Online
-      description: Break down complex URLs and decode query string parameters. A professional utility for debugging tracking IDs, UTM parameters, and API request strings.
+      title: "URL Parser — Protocol, Host, Path, Query & Hash"
+      description: "Break a URL into protocol, host, port, path, query string and hash using the browser URL parser. Query parameters are shown raw, not decoded."
     content:
-      title: URL Parser — Advanced Query String Analysis
-      description: Break down complex URLs and decode query string parameters. A professional utility for debugging tracking IDs, UTM parameters, and API request strings.
+      title: "URL Parser — Break Down a URL Into Its Parts"
+      description: "Break a URL into protocol, host, port, path, query string and hash using the browser URL parser. Query parameters are shown raw, not decoded."
       keywords:
         - parse url parameters online
         - decode query string free
@@ -4471,7 +4484,9 @@ tools:
         - question: What is a query string?
           answer: It is the part of a URL that follows the '?' symbol, used to pass data to the server.
         - question: Does it handle non-ASCII characters?
-          answer: Yes, it automatically decodes URL-encoded characters (like %20 for space) into their original form.
+          answer: "It parses them, but it does not decode them: pathname and query string are shown exactly as encoded, so %20 stays %20 and a UTF-8 sequence stays percent-encoded. An internationalised hostname is shown in punycode (xn--...) form. Use the URL Encoder/Decoder tool to turn percent-encoding back into readable text."
+        - question: "What parts of a URL are not shown?"
+          answer: "The origin, any username and password, and the individual query parameters: the query is displayed as one raw string including its leading ?, with percent-encoding intact and repeated keys merged. That also means credentials embedded in a pasted URL stay invisible in the output while remaining in the text you copied, so strip them before sharing a URL anywhere."
       practical_application: A robust URL parser is critical for frontend routing, API endpoint validation, and cybersecurity analysis. Threat actors frequently obscure malicious domains using deeply nested subdomains and complex query parameters. Deconstructing a URL into its protocol, hostname, search queries, and hashes allows systems to block malicious payloads.
       code_blueprints:
         - language: javascript
@@ -6287,10 +6302,10 @@ tools:
         - json-ld
       processing: client-side
     meta:
-      title: FAQ Schema Generator — Create Rich Snippet Markup Online
+      title: "FAQ Schema Generator — FAQPage JSON-LD"
       description: Generate perfectly formatted FAQPage JSON-LD schema for your content. Get your questions and answers directly into Google's search results for higher visibility and CTR.
     content:
-      title: FAQ Schema Generator — Boost Your Search Real Estate
+      title: "FAQ Schema Generator — FAQPage JSON-LD"
       description: Generate perfectly formatted FAQPage JSON-LD schema for your content. Get your questions and answers directly into Google's search results for higher visibility and CTR.
       keywords:
         - generate faq schema for google snippets
@@ -6313,9 +6328,11 @@ tools:
         - Automatic escaping of special characters
       faq:
         - question: Will FAQ schema always show up in Google?
-          answer: Google only displays FAQ snippets for high-quality, relevant pages. Using the schema is a prerequisite, but not a guarantee.
+          answer: "No. Since August 2023 Google shows FAQ rich results mainly for well-known, authoritative government and health sites, so most pages will not display them however correct the markup is. The FAQPage JSON-LD is still valid structured data, and the questions and answers must match content visible on the page."
         - question: Can I use links in FAQ answers?
-          answer: Yes, standard HTML links are allowed in the answer field of the FAQ schema.
+          answer: "Limited HTML is allowed in FAQ answers, including links, lists and basic emphasis, and this generator inserts your answer text as-is. Keep it to that subset, avoid promotional copy, and wrap the copied JSON in a script type=\"application/ld+json\" tag when you publish it."
+        - question: "Where do I paste the generated FAQ schema?"
+          answer: "Wrap the copied JSON in a script tag with type=\"application/ld+json\" and place it in the page head or body. Open the FAQ Schema tab first: this page loads on the Entity Generator tab, and empty question pairs are emitted with placeholder text, so delete them before publishing."
       practical_application: Injecting FAQPage JSON-LD directly into your `<head>` guarantees eligibility for Google's coveted rich snippets (the 'People Also Ask' boxes). Securing this 'Position Zero' real estate drastically increases your organic CTR (Click-Through Rate) by dominating the visible viewport before the user even scrolls.
       code_blueprints:
         - language: javascript
@@ -6930,9 +6947,11 @@ tools:
         - Bold keyword simulation
       faq:
         - question: How long should a meta title be?
-          answer: Generally, keep it under 60 characters or 580 pixels to avoid truncation.
+          answer: "As a rule of thumb, around 50-60 characters usually fits, but Google truncates title links by rendered width, device and query rather than a fixed character or pixel limit. This preview counts characters against 60 only; it does not measure pixel width."
         - question: What is the best meta description length?
-          answer: Aim for 150-160 characters (920 pixels) to ensure your message is fully displayed.
+          answer: "Roughly 150-160 characters is a sensible target, but Google truncates and often rewrites descriptions based on the query and page content, so no length guarantees full display. This preview counts characters against 160 and clamps the mock result to two lines."
+        - question: "Does this preview show exactly what Google will display?"
+          answer: "No. It is a desktop-style mock-up using the title, URL and description you type, with the site name fixed as wtkpro.site. Google can rewrite titles and descriptions, truncate differently on mobile, and vary the snippet by search query."
       practical_application: Search Engine Results Page (SERP) real estate is limited. A Snippet Preview guarantees your Title Tag and Meta Description fit within Google's 600-pixel width limit. Truncated descriptions (`...`) kill organic CTR, making precise character tuning a mandatory step before publishing content.
       code_blueprints:
         - language: css
@@ -7069,11 +7088,11 @@ tools:
         - visual-preview
       processing: client-side
     meta:
-      title: Open Graph (OG) Debugger — Test Social Media Meta Tags
-      description: Preview how your website looks when shared on Facebook, LinkedIn, and Slack. Debug your Open Graph (OG) tags to ensure images and titles display perfectly.
+      title: "Open Graph Preview — Manual Social Card Preview"
+      description: "Preview a social share card manually: type a title and description and paste an image URL to see an approximate Facebook, LinkedIn and Slack style card. It does not fetch a page or read its Open Graph tags."
     content:
-      title: Open Graph Debugger — Optimize Your Social Links
-      description: Preview how your website looks when shared on Facebook, LinkedIn, and Slack. Debug your Open Graph (OG) tags to ensure images and titles display perfectly.
+      title: "Open Graph Preview — Manual Social Card Preview"
+      description: "Preview a social share card manually: type a title and description and paste an image URL to see an approximate Facebook, LinkedIn and Slack style card. It does not fetch a page or read its Open Graph tags."
       keywords:
         - facebook link preview debugger
         - test social media meta tags
@@ -7097,7 +7116,11 @@ tools:
         - question: What is the best size for og:image?
           answer: The recommended size is 1200 x 630 pixels for a perfect display on most platforms.
         - question: Why isn't my image showing up?
-          answer: Common reasons include absolute vs relative paths, file size limits, or the crawler being blocked by robots.txt.
+          answer: "On a live page the usual causes are a relative instead of absolute og:image URL, an unreachable or oversized image, or crawlers being blocked. This tool does not fetch your page or read its tags, so it cannot diagnose those: it only previews the title, description and image URL you type in."
+        - question: "Does this tool fetch my page and read its Open Graph tags?"
+          answer: "No. It is a manual preview: you type the title, description and image URL yourself, and nothing loads your page or inspects its existing og: tags. The tags panel shows literal placeholders and its copy button does not work, so generate copyable tags with the meta tag generator instead."
+        - question: "What image size should I preview with?"
+          answer: "Use an absolute URL to a 1200 x 630 pixel image, the 1.91:1 ratio this preview frame uses and the size Facebook and LinkedIn recommend. Your browser loads that image directly from its host, so a relative path or blocked hotlink shows the placeholder."
       practical_application: Social media sharing heavily dictates modern traffic flow. The OpenGraph protocol controls the title, description, and preview image rendered on Twitter, iMessage, and LinkedIn. Debugging missing `og:image` tags ensures your links render as massive, clickable cards rather than tiny text hyperlinks.
       code_blueprints:
         - language: html
@@ -7595,7 +7618,7 @@ tools:
       title: IPv4 Subnet Calculator — CIDR & Network Mask Audit
       description: Calculate IPv4 subnets, network masks, and host ranges with our professional CIDR calculator. Visual breakdown of usable IP addresses for network engineers and sysadmins.
     content:
-      title: Subnet Calculator — Professional Networking Utility
+      title: "IPv4 Subnet Calculator — Network, Broadcast & Host Range"
       description: Network architecture requires absolute precision when partitioning IP spaces to prevent route overlapping and broadcast storms. Using bitwise IP calculation allows network engineers to accurately slice a massive Class A network down into strict, micro-segmented VPCs (Virtual Private Clouds) for AWS or Azure deployments. Correctly calculating the usable host range prevents the fatal error of assigning restricted network or broadcast IPs to physical servers.
       keywords:
         - visual subnet calculator for networking
@@ -7618,9 +7641,11 @@ tools:
         - Support for all IPv4 classes (A, B, C)
       faq:
         - question: What is the difference between total IP addresses and usable host addresses?
-          answer: 'Every subnet reserves exactly two addresses: the very first address (Network ID) used for routing, and the very last address (Broadcast) used to send messages to all nodes. Therefore, a /24 network has 256 total IPs, but only 254 usable hosts.'
+          answer: "In a classic subnet the first address names the network and the last is the broadcast address, so usable hosts are the total minus two: a /24 has 256 addresses and 254 usable hosts. The exceptions are /31 point-to-point links, where RFC 3021 makes both addresses usable, and /32, which is a single host route. Note this calculator reports 0 usable hosts for /31 and /32 and should not be used to plan those. Cloud VPCs reserve additional addresses on top of the classic two."
         - question: Does this utility support IPv6 CIDR calculations?
           answer: Currently, this specific tool is hyper-optimized for IPv4 bitwise mathematics and legacy Class A/B/C routing. A dedicated, 128-bit IPv6 hexadecimal subnetting tool is required for modern IPv6 addressing.
+        - question: "Why does a /31 or /32 show zero usable hosts?"
+          answer: "Because the calculator always subtracts the network and broadcast addresses, which breaks down at the extremes: a /32 is a single host route with one usable address, and a /31 point-to-point link has two usable addresses under RFC 3021. Its first/last host values for those prefixes fall outside the block, and a /0 prefix computes the wrong mask, so use it for ordinary prefixes such as /8 to /30."
       practical_application: Subnetting divides a massive IP network into smaller, secure, and manageable logical networks. Cloud architects rely on CIDR (Classless Inter-Domain Routing) notation when designing AWS VPCs (Virtual Private Clouds) to ensure public-facing subnets are strictly isolated from private database subnets.
       code_blueprints:
         - language: yaml
@@ -8285,20 +8310,11 @@ tools:
         - js
       processing: client-side
     meta:
-      title: Curl to Fetch/Axios Converter — Instant API Request Scaffolding
-      description: Convert any Curl command into clean, production-ready JavaScript code using the Fetch API or Axios. Save hours of manual API request scaffolding.
+      title: "cURL to Fetch Converter — Convert cURL to JavaScript Fetch"
+      description: "Convert a simple curl command into JavaScript fetch code: URL first, then -X method and -H headers. Request bodies and Axios output are not supported, and DevTools Copy as cURL output usually needs editing first."
     content:
-      title: Curl Converter — Convert API Requests to JavaScript
-      description: >-
-        Turn a curl command from your terminal — or copied from DevTools' "Copy as
-        cURL" — into clean JavaScript you can paste into your code: fetch or
-        Axios, with the method, headers and body carried over. The converter
-        tokenizes the curl string, reads flags such as -X, -H and -d, and rebuilds
-        the request as a JavaScript object structure. It handles the flags web
-        APIs use most: methods, custom headers, auth tokens and JSON or form
-        payloads. All parsing happens locally in your browser, so an API key in
-        the command never leaves your device — but it is copied verbatim into the
-        output, so replace it with an environment variable before you commit.
+      title: "cURL to Fetch Converter"
+      description: "Convert a simple curl command into JavaScript fetch code: URL first, then -X method and -H headers. Request bodies and Axios output are not supported, and DevTools Copy as cURL output usually needs editing first."
       keywords:
         - convert curl command to fetch
         - curl to axios online
@@ -8325,7 +8341,7 @@ tools:
         - Clean, commented code output
       faq:
         - question: Does it support all Curl flags?
-          answer: It supports the most common flags used for web APIs, including methods, headers, and data payloads.
+          answer: "No, only a narrow subset: the URL (which must come immediately after the word curl), the -X or --request method, and -H headers, converted to JavaScript fetch code. Request bodies (-d, --data, -F, --form), cookies, basic auth, --header, -k, --compressed and every other flag are ignored, so a POST converts without its payload, and there is no Axios output. Review the generated code and add the body yourself before using it."
         - question: Is my API key safe?
           answer: Yes. All parsing happens locally in your browser. Your keys are never transmitted to our servers.
         - question: My Bearer token ended up in the generated code — is that a problem?
@@ -8824,7 +8840,7 @@ tools:
       title: YAML to JSON Converter Online — Fast & Secure Data Parsing
       description: Convert your YAML configuration files to valid JSON instantly. Our secure, client-side parser ensures your data never leaves your browser. Perfect for DevOps and frontend developers.
     content:
-      title: YAML to JSON Converter — Instant Data Transformation
+      title: "YAML to JSON Converter — Convert YAML Config to JSON"
       description: A premium, offline-first client-side data serialization utility designed to parse 'YAML Ain't Markup Language' (YAML) files and convert them into standardized JavaScript Object Notation (JSON) format. In modern DevOps practices and cloud engineering, YAML serves as the standard format for declaring deployments (like Kubernetes pods or Docker Compose microservices) due to its clean syntax and support for inline comments. However, backend APIs, data stores, and web clients communicate natively in JSON. This utility runs entirely inside the local browser thread, ensuring that your corporate infrastructure secrets, API credentials, and configuration buffers are never exposed to external networks.
       how_it_works: Accepts plain YAML configuration strings inside the editor container. The code is parsed client-side using a highly optimized JavaScript YAML engine (JS-YAML). It analyzes indentation hierarchy blocks, resolves structural pointers (anchors & and aliases *), and structures the keys into an in-memory JavaScript object. It then serializes this object tree into a beautifully indented or minified JSON string block, flagging syntax validation errors like irregular tab spacing or duplicate key declarations immediately.
       faq:
@@ -8905,7 +8921,7 @@ tools:
       title: 'HTML Minifier: Compress & Optimize Your Website Code'
       description: Reduce your website's file size by minifying HTML code. Our professional optimizer removes comments, unnecessary spaces, and redundant code to boost Core Web Vitals and SEO rankings.
     content:
-      title: HTML Code Minifier — High-Performance Page Optimization
+      title: "HTML Minifier — Remove Comments & Extra Whitespace"
       description: Reduce your website's file size by minifying HTML code. Our professional optimizer removes comments, unnecessary spaces, and redundant code to boost Core Web Vitals and SEO rankings.
       keywords:
         - minify html online
@@ -8929,9 +8945,9 @@ tools:
         - 100% offline client-side execution, ensuring your unreleased web pages remain completely private.
       faq:
         - question: Will minifying my HTML change the way my website looks?
-          answer: No. The minifier only removes characters that the browser's rendering engine already ignores by default. The visual output on the screen, including your CSS layouts, will remain 100% identical.
+          answer: "It can in a few places. The minifier removes comments, collapses whitespace and joins tags separated only by whitespace, which also removes the rendered space between inline elements such as two <span> elements, and collapses meaningful whitespace inside <pre> and <textarea>. Check those spots, and any inline script containing a // comment, before shipping the output."
         - question: Why is HTML minification so important for SEO?
-          answer: Google's search algorithm heavily factors page speed (Core Web Vitals) into its ranking mechanism. Minifying HTML reduces the file size transferred over the network. This allows Googlebot to crawl your site faster, and allows human users to see the content much sooner on slow 3G mobile connections.
+          answer: "Minifying trims the bytes a browser or crawler must download before rendering, which helps page speed, one of many ranking and user-experience factors. The saving from HTML alone is usually modest next to images and scripts, and this tool does not minify inline CSS or JavaScript, so treat it as one small step rather than a ranking lever."
         - question: Does this tool automatically minify inline CSS and JavaScript?
           answer: This specific utility focuses purely on the HTML DOM structure. If you have massive `<style>` or `<script>` blocks embedded in your page, you should extract them and run them through our dedicated CSS and JS minifiers for maximum compression.
       practical_application: HTML Minification removes all unnecessary whitespace, comments, and empty attributes from the DOM before it is served to the client. This reduces the initial payload weight, directly accelerating the Time to First Byte (TTFB) and ensuring fast rendering on high-latency 3G mobile networks.
@@ -9661,7 +9677,7 @@ tools:
         - number
       processing: client-side
     content:
-      title: Aspect Ratio Calculator — Responsive Dimensions Tool
+      title: "Aspect Ratio Calculator — Simplify Width & Height"
       description: Calculate perfectly proportioned dimensions for images, videos, and UI elements. Supports 16:9, 4:3, and custom ratios.
       tldr: Instantly calculate the exact missing width or height required to maintain a perfect, non-distorted image or video aspect ratio.
       entity_definition: The Aspect Ratio Calculator is a critical geometry utility for UI/UX designers, video editors, and frontend developers. An 'aspect ratio' is the proportional relationship between an object's width and height. For example, modern HD video strictly follows a 16:9 ratio. If you embed a video on a website with a width of 800px, you must mathematically calculate the exact proportionate height (450px). If you guess incorrectly, the video will render with ugly black bars (letterboxing) or the pixels will be unnaturally stretched.
@@ -9678,7 +9694,7 @@ tools:
         - 100% offline privacy logic.
       faq:
         - question: What does a 16:9 aspect ratio actually mean?
-          answer: It means that for every 16 units of horizontal width, there must be 9 units of vertical height. This is the global standard for HDTVs, computer monitors, and YouTube videos (e.g., 1920x1080 resolution is a 16:9 ratio).
+          answer: "It means 16 units of width for every 9 units of height, the shape of 1920x1080 video. This calculator simplifies the width and height you enter to that reduced form by their greatest common divisor; it does not solve for a missing dimension or offer preset ratios."
         - question: How is CSS `aspect-ratio` different from this tool?
           answer: 'Modern CSS now includes the `aspect-ratio: 16 / 9;` property, which makes the browser do this math automatically. However, you still need this calculator when generating static image assets in Photoshop, or when working with legacy codebases that don''t support the new CSS property.'
         - question: What happens if I change the ratio of an existing image?
@@ -9695,7 +9711,7 @@ tools:
               background-color: #1E2D47; /* Fallback skeleton color */
             }
     meta:
-      title: Aspect Ratio Calculator — Responsive Dimensions Tool
+      title: "Aspect Ratio Calculator — Simplify Width & Height"
       description: Calculate perfectly proportioned dimensions for images, videos, and UI elements. Supports 16:9, 4:3, and custom ratios.
     seo:
       title: Aspect Ratio Calculator — Image & Video Dimensions
@@ -9735,7 +9751,7 @@ tools:
         - number
       processing: client-side
     content:
-      title: Percentage Calculator — Quick Math for Developers
+      title: "Percentage Calculator — What Is X% of Y?"
       description: Calculate percentages, increases, decreases, and differences instantly. Perfect for business logic, layout math, and data analysis.
       tldr: Solve complex percentage increases, decreases, and relative difference formulas instantly for data analysis and CSS layouts.
       entity_definition: The Percentage Calculator is a high-speed arithmetic utility designed for data analysts, e-commerce developers, and layout engineers. Percentages represent fractions of 100 and are the cornerstone of relative mathematics. Whether a developer is translating absolute pixel widths into fluid CSS percentage grid columns, or an analyst is computing month-over-month revenue growth, finding the exact relative difference manually is prone to human error. This tool wraps four distinct algebraic percentage formulas into a single, instant UI.
@@ -9752,11 +9768,11 @@ tools:
         - 100% offline, privacy-focused client-side execution.
       faq:
         - question: Are percentage increases and decreases reversible?
-          answer: No, and this is a common mathematical trap! If a $100 stock increases by 50%, it goes to $150. If that $150 stock then decreases by 50%, it drops to $75, not back to $100. Always recalculate relative to the new base number.
+          answer: "No: $100 up 50% is $150, and $150 down 50% is $75, not $100, because the base changed. Note this calculator only works out X% of Y (including bulk pairs); percentage increase and decrease are not computed here, so apply the result to the starting value yourself."
         - question: How do you calculate percentage difference vs percentage change?
-          answer: Percentage 'Change' tracks a single value over time (Old Value vs New Value). Percentage 'Difference' compares two completely separate items (like comparing the height of two different buildings) by dividing the absolute difference by their average.
+          answer: "Percentage change compares a new value with an old one: (new - old) / old x 100. Percentage difference compares two values against their average: |a - b| / ((a + b) / 2) x 100. Neither is calculated by this tool, which answers only 'what is X% of Y'."
         - question: Why do floating-point percentages sometimes look weird in JavaScript?
-          answer: JavaScript uses IEEE 754 double-precision floats, which cannot perfectly represent certain decimals (e.g., `0.1 + 0.2 = 0.30000000000000004`). Our calculator includes special rounding algorithms to normalize these floating-point artifacts into clean, human-readable percentages.
+          answer: "JavaScript numbers are IEEE 754 doubles, so some decimals cannot be represented exactly (0.1 + 0.2 is 0.30000000000000004). This calculator simply rounds its result to two decimal places for display; there is no special correction, so keep unrounded values for further maths."
       practical_application: Percentage calculations are the foundation of E-commerce margin math, tax deductions, and split-testing metrics. Calculating relative growth (Month-over-Month) requires precise floating-point math. Due to JavaScript's IEEE 754 precision issues (e.g., `0.1 + 0.2 === 0.30000000000000004`), naive percentage math in financial apps can lead to massive revenue discrepancies.
       code_blueprints:
         - language: javascript
@@ -9769,7 +9785,7 @@ tools:
               return Number(percentage.toFixed(2)); // Round safely to 2 decimal places
             }
     meta:
-      title: Percentage Calculator — Quick Math for Developers
+      title: "Percentage Calculator — What Is X% of Y?"
       description: Calculate percentages, increases, decreases, and differences instantly. Perfect for business logic, layout math, and data analysis.
     seo:
       title: Percentage Calculator — Quick Math & Value Changes
@@ -9809,8 +9825,8 @@ tools:
         - text
       processing: client-side
     content:
-      title: NanoID Generator — Fast & Compact ID Tool
-      description: Generate short, secure, and URL-friendly NanoIDs. A modern alternative to UUID for web applications.
+      title: "NanoID Generator — URL-Safe Unique IDs"
+      description: "Generate short URL-safe random IDs in your browser. The alphabet and distribution differ from stock NanoID, so treat these as convenient identifiers, not security tokens."
       entity_definition: |
         The NanoID Generator is a modern string-generation utility specifically designed for contemporary web development. While standard UUIDs are excellent for database primary keys, they are 36 characters long, making them cumbersome for URLs, social media sharing links, or embedded React component keys. NanoID solves this by utilizing a larger, URL-safe alphabet (including `_` and `-`), allowing it to generate highly secure, universally unique identifiers that are significantly shorter and faster to process than traditional UUIDs.
       how_it_works: |
@@ -9827,11 +9843,11 @@ tools:
         - 100% offline execution; zero external network requests.
       faq:
         - question: Is NanoID better than UUID v4?
-          answer: For most modern web applications, yes. NanoID offers the exact same collision resistance as UUID v4 but is 40% smaller and generates 60% faster in JavaScript environments. UUID is still preferred if your specific SQL database has a dedicated, highly-optimized `UUID` column type.
+          answer: "They solve the same job differently: a stock NanoID is 21 characters against a UUID's 36, with comparable collision resistance, while UUIDs have native database column types. The generator on this page uses a non-standard alphabet with duplicate letters and no underscore, so prefer a UUID or a stock NanoID library for production keys."
         - question: What does 'URL-safe' mean?
-          answer: A URL-safe string only contains characters that do not need to be URL-encoded (like `%20` for spaces). NanoID specifically uses `A-Za-z0-9_-`, ensuring that the generated ID will never accidentally break a URL structure or routing logic.
+          answer: "URL-safe means the string needs no percent-encoding in a URL. Stock NanoID uses A-Za-z0-9_- for that reason. The IDs generated here use letters, digits and hyphens only: there is no underscore and no capital Q, and some letters repeat in the alphabet, so distribution is uneven."
         - question: If I make the NanoID shorter, is it still secure?
-          answer: Making the ID shorter exponentially increases the risk of a collision (generating a duplicate). For production databases, you should stick to the default 21 characters. You should only reduce the length (e.g., to 10 characters) if you are building a system with a very small, short-lived dataset, like a temporary game lobby.
+          answer: "Shortening an ID shrinks its space multiplicatively, so collisions arrive much sooner; it is a uniqueness trade-off, not a security feature either way. Keep the default 21 characters for anything durable, and use a dedicated password or token generator for secrets."
       practical_application: NanoID is rapidly replacing UUIDv4 in modern applications because it is 60% faster, highly secure, and utilizes a larger alphabet (A-Za-z0-9_-), resulting in significantly shorter strings. This makes it the ideal choice for generating shareable short-links, database primary keys, and React component keys without polluting the DOM.
       code_blueprints:
         - language: javascript
@@ -9844,8 +9860,8 @@ tools:
 
             console.log(`Share Link: /p/${nanoid()}`);
     meta:
-      title: NanoID Generator — Fast & Compact ID Tool
-      description: Generate short, secure, and URL-friendly NanoIDs. A modern alternative to UUID for web applications.
+      title: "NanoID Generator — URL-Safe Unique IDs"
+      description: "Generate short URL-safe random IDs in your browser. The alphabet and distribution differ from stock NanoID, so treat these as convenient identifiers, not security tokens."
     seo:
       title: NanoID Generator — Fast, URL-Safe Unique IDs
       description: Generate URL-friendly, compact NanoIDs. Customize the length and instantly copy highly secure unique identifiers perfect for modern web applications.
@@ -9884,8 +9900,8 @@ tools:
         - number
       processing: client-side
     content:
-      title: Character Counter — Real-time Word & Letter Count
-      description: Count characters, words, lines, and spaces instantly. Essential for SEO meta descriptions, social media posts, and academic writing.
+      title: "Character Counter — Total Characters, With & Without Spaces"
+      description: "Count total characters and characters without whitespace as you type. Counting uses UTF-16 code units, so most emoji count as two."
       entity_definition: |
         The Character Counter is a precision text-analysis utility engineered for content creators, SEO specialists, and copywriters. In digital publishing, strict character limits dictate visibility; exceeding Google's Meta Title limits results in truncation, while SMS and social media platforms impose hard cutoffs. This tool provides instant, real-time metrics on character density, ensuring your content perfectly adheres to specific platform constraints before you hit publish.
       how_it_works: |
@@ -9902,9 +9918,9 @@ tools:
         - 100% offline privacy; your drafts are never uploaded to a server.
       faq:
         - question: Are spaces counted as characters?
-          answer: Yes. In computing, a space (or a line break) is a distinct ASCII or Unicode character that takes up data storage. Therefore, platforms like Twitter and Google include spaces in their strict character limits. We provide metrics for both 'with spaces' and 'without spaces' to accommodate all use cases.
+          answer: "Yes. The total includes every character typed, spaces, tabs and line breaks alike, which is how platform character limits measure text. The second figure removes all whitespace, not just spaces, for limits and assignments that exclude it."
         - question: Do emojis count as one character or two?
-          answer: This is a complex computing quirk. Emojis are multi-byte Unicode characters. Some platforms count a simple emoji (like a smiley face) as 2 characters, while complex emojis (like a family) can count as up to 7 characters. Our tool attempts to parse them logically, but you should always leave a 5-character buffer when mixing emojis and strict limits.
+          answer: "Here, most emoji count as 2, because the counter measures JavaScript string length in UTF-16 code units and emoji outside the basic plane are surrogate pairs. A family emoji joined with zero-width joiners counts as many more. Platforms count differently again, so leave a small buffer when mixing emoji with a strict limit."
         - question: Why do my characters get cut off on Google even if I am under the limit?
           answer: Google actually measures Title Tags in *pixels* (typically around 600px wide), not characters. A wide letter like 'W' takes up significantly more visual space than a narrow letter like 'i'. While 60 characters is the standard rule of thumb, a title full of wide capital letters may still be truncated.
       practical_application: Database constraints (like `VARCHAR(255)`) operate strictly on character count, not word count. Furthermore, SMS gateways (like Twilio) segment messages every 160 characters, multiplying costs if limits are exceeded. A precise character counter must accurately measure Unicode surrogate pairs (like emojis) which often count as 2-4 bytes.
@@ -9920,8 +9936,8 @@ tools:
             console.log('👨‍👩‍👧'.length); // Returns 8 (Incorrect)
             console.log(getRealLength('👨‍👩‍👧')); // Returns 5 (Safe)
     meta:
-      title: Character Counter — Real-time Word & Letter Count
-      description: Count characters, words, lines, and spaces instantly. Essential for SEO meta descriptions, social media posts, and academic writing.
+      title: "Character Counter: Count Characters With & Without Spaces"
+      description: "Count total characters and characters without whitespace as you type. Counting uses UTF-16 code units, so most emoji count as two."
     seo:
       title: Character & Word Counter — Text Length Calculator
       description: Count characters, words, sentences, and paragraphs in real-time. Essential for SEO meta tags, Twitter character limits, and academic essay word counts.
@@ -9978,11 +9994,11 @@ tools:
         - 100% offline execution; sensitive financial data never leaves your device.
       faq:
         - question: Is it safe to type my real credit card number here?
-          answer: Yes, it is mathematically safe because the tool runs 100% client-side in your browser; no data is sent over the internet. However, as a general security best practice, you should *never* paste your real credit card number into random internet forms unless you are actively making a purchase on a trusted site.
+          answer: "The check runs locally in your browser and the number is not sent to a server, but you should still never paste a real card number into a tool like this. Use a published test number, such as 4242 4242 4242 4242, to see how validation behaves."
         - question: If it says valid, does that mean the card has money on it?
           answer: No. This tool only performs a mathematical checksum (the Luhn algorithm) to verify that the string of numbers is formatted correctly. It does not connect to any banking APIs. To know if a card will decline or accept a charge, you must use a payment processor.
         - question: How does it know the card brand?
-          answer: Credit cards begin with specific Issuer Identification Numbers (IIN). For example, numbers starting with `4` are always Visa, numbers starting with `34` or `37` are American Express, and `51` through `55` are Mastercard.
+          answer: "From the opening digits (the issuer identification number), within limits: this tool recognises Visa (4), Mastercard (51-55), American Express (34 or 37) and Discover (6011 or 65). Newer Mastercard numbers starting 2221-2720 and other Discover ranges show as Unknown even when the Luhn checksum passes."
       practical_application: To prevent fraudulent or mistyped payment submissions, the Luhn Algorithm (Modulus 10) must be executed client-side. Validating the mathematical integrity of a credit card number before sending it to a payment gateway (like Stripe or Braintree) reduces API error rates and provides instant feedback to the user.
       code_blueprints:
         - language: javascript
@@ -10041,7 +10057,7 @@ tools:
         - boolean
       processing: client-side
     content:
-      title: IBAN Validator — Secure Banking Validation Tool
+      title: "IBAN Validator — MOD-97 Checksum Check"
       description: Verify IBAN numbers instantly using the MOD-97 checksum algorithm. Support for over 70 countries to ensure accurate international wire transfers.
       entity_definition: |
         The IBAN Validator is an essential financial utility designed for accountants, software developers, and payroll managers handling cross-border transactions. An International Bank Account Number (IBAN) is a standardized format (ISO 13616) used to uniquely identify bank accounts across 75+ countries. Because a single typo in a wire transfer can result in thousands of dollars being lost or delayed, this tool algorithmically verifies the structure, length, and mathematical checksum of the IBAN before a payment is initiated.
@@ -10061,9 +10077,9 @@ tools:
         - question: Does this check if the bank account actually exists or has money?
           answer: No. This tool only validates the mathematical structure of the number, ensuring it is impossible for it to be a typo. It does not ping SWIFT networks or query the actual bank to see if the account currently has money or is actively open.
         - question: Are all IBANs the same length?
-          answer: No. The length of an IBAN varies strictly by country. A German IBAN is exactly 22 characters long, a French IBAN is 27 characters, while a Maltese IBAN is 31 characters. The algorithm verifies your input against these specific national standards.
+          answer: "No: length is fixed per country, for example 22 characters for Germany, 27 for France and 31 for Malta. This validator does not check your IBAN against those national lengths or bank-code structures; it verifies only the MOD-97 checksum and a 15-character minimum, so a wrong-length IBAN can still pass."
         - question: Is it safe to paste a corporate IBAN here?
-          answer: Yes. An IBAN alone cannot be used to withdraw money from your account; it is strictly routing information for depositing funds. Furthermore, our tool executes 100% client-side in your browser, meaning the number is never transmitted to our servers.
+          answer: "The checksum runs locally in your browser and the IBAN is not transmitted to our servers. An IBAN is payment routing information rather than a password, but it can be misused in direct-debit fraud, so share it only with parties you expect payment from."
       practical_application: International Bank Account Numbers (IBAN) contain built-in check digits to verify routing accuracy. B2B SaaS platforms handling wire transfers must validate IBAN structure (Country Code + Check Digits + BBAN) before initiating a SEPA transfer, preventing thousands of dollars from being routed into the void.
       code_blueprints:
         - language: javascript
@@ -10077,7 +10093,7 @@ tools:
               return BigInt(numericStr) % 97n === 1n;
             }
     meta:
-      title: IBAN Validator — Secure Banking Validation Tool
+      title: "IBAN Validator — MOD-97 Checksum Check"
       description: Verify IBAN numbers instantly using the MOD-97 checksum algorithm. Support for over 70 countries to ensure accurate international wire transfers.
     seo:
       title: IBAN Validator — Check Bank Account Numbers
@@ -12758,14 +12774,18 @@ tools:
       title: HTML Formatter Online — Clean & Beautify HTML Code
       description: Format, indent, and beautify your HTML code instantly. Get clean, human-readable HTML strings with proper nesting and custom indentation size.
     content:
-      title: Secure HTML Formatter & Pretty Printer
+      title: "HTML Formatter — Beautify HTML With Custom Indentation"
       description: When working with dynamically generated web pages, minified assets, or messy template files, deciphering the DOM hierarchy is a constant struggle. Unformatted HTML lacks indentation and proper nesting, hiding bugs and misplaced tags. This HTML Formatter & Beautifier processes raw or minified HTML markup, instantly rebuilding a clear visual tree. Running entirely client-side, it is optimized to preserve absolute data confidentiality.
       how_it_works: It uses a client-side lexical tokenizer to split HTML tags, text nodes, and attributes. It then maps the element nestings and formats tags with consistent, custom indentations (spaces or tabs), auto-wrapping long lines for layout readability.
       faq:
         - question: Will formatting HTML break my inline CSS or scripts?
-          answer: No. The beautifier parses CSS inside `<style>` blocks and JavaScript inside `<script>` blocks using nested context-aware formatters, preserving code integrity.
+          answer: "Usually not: formatting uses the js-beautify library, which re-indents markup and also reformats the contents of <style> and <script> blocks. Because whitespace can be meaningful in scripts, template literals and <pre> blocks, diff the result before replacing a working template."
         - question: Does this tool fix unclosed HTML tags?
-          answer: The parser automatically attempts to close unclosed inline tags, helping you discover layout nesting bugs instantly.
+          answer: "No. The formatter re-indents the markup as written and does not validate it, close unclosed tags or report mismatched nesting. Tidy indentation makes nesting bugs easier to spot by eye, but proving the HTML is valid needs a validator."
+        - question: "What indentation sizes can I choose?"
+          answer: "2, 4 or 8 spaces per nesting level, with lines wrapped at 80 characters. The formatted result can be copied or downloaded as an .html file."
+        - question: "Is my HTML uploaded anywhere?"
+          answer: "No. Formatting runs in your browser with the js-beautify library; the markup you paste is not sent to a server by this tool."
       keywords:
         - html formatter online
         - beautify html code
