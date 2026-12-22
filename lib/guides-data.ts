@@ -1066,5 +1066,115 @@ export const GUIDES_DATA: GuideCluster[] = [
       { q: 'Can DevTools simulate a mobile device?', a: 'Yes. The device toolbar (Ctrl+Shift+M) emulates viewport size, device pixel ratio, touch input and network throttling. It approximates layout and performance; real-device testing still catches browser-engine differences.' },
       { q: 'How do I pause JavaScript execution to inspect state?', a: 'Set a breakpoint in the Sources panel by clicking a line number, or add a debugger statement in code. Execution pauses there and you can inspect scope variables and step with F10/F11.' }
     ]
+  },
+  {
+    slug: 'devops',
+    title: 'DevOps & Deployment Architecture Guide',
+    description: 'Microservices vs monolith trade-offs, bounded contexts and sagas, Docker Compose, Nginx reverse proxies, Kubernetes YAML, and edge computing with V8 isolates.',
+    metaTitle: 'DevOps Guide — Microservices, Docker, Kubernetes & Edge',
+    metaDescription: 'When microservices help and when they hurt, saga consistency, Docker Compose vs Kubernetes, Nginx reverse proxies, and edge computing trade-offs explained.',
+    lastUpdated: '2026-12-22',
+    icon: 'Network',
+    whatYouWillLearn: [
+      'Monolith vs microservices: bounded contexts, data ownership, distributed monolith trap',
+      'Distributed consistency with sagas, plus tracing and mTLS between services',
+      'Deployment shapes: Docker Compose, Nginx reverse proxy, Kubernetes manifests',
+      'Edge computing: anycast, V8 isolates vs containers, CAP and eventual consistency'
+    ],
+    articleSlugs: ['docker-compose-generator-tutorial', 'nginx-config-generator-reverse-proxy', 'kubernetes-yaml-validator-guide'],
+    toolSlugs: ['docker-compose-gen', 'dockerfile-generator', 'nginx-generator', 'k8s-yaml-validator', 'cron-to-k8s'],
+    leadAnswer: 'Start with a modular monolith and split services only where independent scaling or deployment is worth the network cost. Microservices buy fault isolation and autonomous deploys, but every boundary adds distributed transactions, tracing and operational overhead. The same trade-off runs through deployment: Docker Compose for one host, Kubernetes for many, Nginx in front either way, and edge runtimes when distance to the user is the bottleneck.',
+    author: 'Abu Sufyan',
+    sources: ['Kubernetes documentation (kubernetes.io)', 'Docker Compose documentation (docs.docker.com)', 'NGINX documentation (nginx.org)', 'OpenTelemetry documentation (opentelemetry.io)', 'Cloudflare Workers documentation: How Workers works'],
+    sections: [
+      { heading: 'Monolith vs microservices: split on bounded contexts', body: [
+        'A monolith keeps calls in-process and data in one database, so a transaction either commits or rolls back and debugging means reading one log. Its failure mode is coupling: one slow subsystem can exhaust shared threads and connection pools and take unrelated features down with it, and every change deploys together.',
+        'Microservices answer that with boundaries drawn on domain-driven-design bounded contexts: each service owns its data exclusively and other services reach it only through APIs or events, never through shared tables or back-door SQL joins. Two services writing the same tables is a distributed monolith — network latency and partial failure on top of the same coupling. Split where a part genuinely needs independent scaling, deployment cadence or fault isolation; a small team with one product usually ships faster as a modular monolith with clean internal boundaries that can be extracted later.',
+      ]},
+      { heading: 'Consistency, tracing and trust between services', body: [
+        'Across service databases there is no single ACID transaction, and two-phase commit locks resources across the network. The saga pattern replaces it with a sequence of local transactions, each with a compensating action that undoes it semantically — cancel the order, refund the payment, release the reservation — so a failure midway restores eventual consistency instead of rolling back. In choreography, services react to events on a broker: decoupled, but the overall flow is hard to follow. In orchestration, a central coordinator commands each step and its compensation: easier to trace, but the coordinator is a critical component to run well. Either way, steps must be idempotent, because retries will deliver some of them twice.',
+        'Observability is a prerequisite, not an add-on. With OpenTelemetry, the entry point starts a trace and every service propagates the trace context header on outgoing HTTP or gRPC calls, so one request can be followed across containers to the hop that added the latency or returned the error. Service-to-service traffic also crosses a real network now, so encrypt and authenticate it — mutual TLS, often via a service mesh sidecar, gives each workload an identity instead of trusting anything inside the perimeter.',
+      ]},
+      { heading: 'Deployment shapes: Compose, Nginx, Kubernetes', body: [
+        'Docker Compose describes a multi-container stack — services, volumes, networks, healthchecks — in one YAML file and runs it on a single host. That is the right size for local development, staging and small production deployments. The linked Compose tutorial covers scaffolding services and healthchecks, and the generator tools produce a starting file you then review.',
+        'Kubernetes is the multi-host answer: declarative manifests for Deployments, Services and CronJobs, with scheduling, rolling updates and self-healing, at the cost of a much larger operational surface. Validate manifests before applying them — a wrong apiVersion or indentation error fails at deploy time, not build time; the linked YAML validator guide covers the checks, and kubectl apply --dry-run=server catches schema problems against the real cluster. In front of either shape, Nginx commonly terminates TLS and reverse-proxies to the app, handling caching, request-size limits and header forwarding; the linked Nginx guide walks through that configuration.',
+      ]},
+      { heading: 'Edge computing: moving code to the user', body: [
+        'Distance is latency no code optimization removes: a round trip across an ocean costs tens of milliseconds in fiber before any processing. Edge platforms deploy your code to points of presence near users and use anycast routing so each request lands on a nearby node, which cuts time to first byte for global audiences.',
+        'The runtime model differs from containers. Platforms such as Cloudflare Workers run V8 isolates — sandboxed contexts inside a shared process — instead of a container per instance, so startup is fast and there is effectively no cold start, but there is no filesystem, no raw sockets and no full Node.js standard library; code must use web-standard APIs like fetch. State is the harder constraint: under the CAP theorem a globally replicated store that stays available during partitions must accept eventual consistency, resolving concurrent writes with rules such as last-write-wins or CRDTs. Edge fits auth checks, routing, personalization and cache logic well; heavy compute and strongly consistent writes still belong in a region.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Architecture Decision Cheatsheet',
+      rows: [
+        { key: 'Modular monolith', value: 'Default start; one deploy, ACID transactions, split later' },
+        { key: 'Microservices', value: 'Independent scale/deploy per bounded context; saga + tracing required' },
+        { key: 'Docker Compose', value: 'Multi-container stack on one host; dev, staging, small prod' },
+        { key: 'Kubernetes', value: 'Multi-host scheduling and self-healing; higher ops cost' },
+        { key: 'Nginx reverse proxy', value: 'TLS termination, caching, routing in front of the app' },
+        { key: 'Edge isolates', value: 'Code near users, web APIs only, eventual consistency for state' }
+      ]
+    },
+    faqs: [
+      { q: 'When should a monolith become microservices?', a: 'When a specific part needs independent scaling, deployment or fault isolation and the team can operate distributed systems: tracing, service discovery, and eventual consistency. Splitting earlier usually trades simple in-process calls for network failure modes without a payoff.' },
+      { q: 'What is a distributed monolith?', a: 'Services that are deployed separately but still coupled — typically sharing one database or requiring lockstep releases. You pay microservices costs (latency, partial failure) while keeping monolith coupling. Each service owning its data exclusively is the test.' },
+      { q: 'Docker Compose or Kubernetes?', a: 'Compose runs a container stack on one host from a single YAML file and suits development and small deployments. Kubernetes schedules containers across hosts with rolling updates and self-healing, and suits larger production systems willing to carry its operational complexity.' },
+      { q: 'What is the difference between V8 isolates and containers?', a: 'A container packages an app with its own filesystem and runtime processes. A V8 isolate is a sandboxed JavaScript context inside a shared process, so edge platforms start it almost instantly, but it has no filesystem or full Node.js APIs — only web-standard APIs such as fetch.' }
+    ]
+  },
+  {
+    slug: 'wordpress',
+    title: 'WordPress Permalinks, REST API & Export Guide',
+    description: 'Choosing a permalink structure, migrating URLs with 301 redirects, exporting posts and orders through the WordPress REST API to CSV, and authenticating safely.',
+    metaTitle: 'WordPress Guide — Permalinks, REST API & CSV Export',
+    metaDescription: 'Best WordPress permalink structure, how to change permalinks with 301 redirects, and how to export WordPress data to CSV via the REST API without a plugin.',
+    lastUpdated: '2026-12-22',
+    icon: 'Settings',
+    whatYouWillLearn: [
+      'Permalink structures compared: plain, day and name, post name, category-based',
+      'Changing permalinks safely with server-level 301 redirects',
+      'Exporting via the REST API: endpoints, per_page limits, pagination headers',
+      'Authentication: application passwords and WooCommerce keys, least privilege'
+    ],
+    articleSlugs: ['wordpress-cron-vs-linux-cron'],
+    toolSlugs: ['slug-generator', 'htaccess-generator', 'csv-json-xml-converter'],
+    leadAnswer: 'Use the Post name permalink structure (/%postname%/) for most sites: clean, stable URLs that do not change when you recategorize or update a post. If you change structure on a live site, 301-redirect every old pattern at server level first. For data export, skip heavy plugins: the REST API at /wp-json/wp/v2/ returns JSON you can paginate through and convert to CSV locally.',
+    author: 'Abu Sufyan',
+    sources: ['WordPress.org: Permalinks', 'WordPress REST API Handbook (developer.wordpress.org)', 'WordPress.org: Application Passwords', 'WooCommerce REST API documentation'],
+    sections: [
+      { heading: 'Permalink structures compared', body: [
+        'WordPress default Plain structure (?p=123) always works but produces opaque URLs that are hard to read, share and cache. Day and name (/2026/05/18/post-name/) suits high-volume news archives, yet bakes the publication date into every URL, so updated evergreen content still looks old in search results. Category-based structures (/%category%/%postname%/) add topical context but bind the URL to taxonomy: move a post to another category and its URL changes, breaking existing links unless each move gets a redirect.',
+        'Post name (/%postname%/) is the standard recommendation: short, keyword-bearing and stable across category and date changes. Mechanically, clean URLs work because the web server rewrites them to index.php — Apache via the mod_rewrite block WordPress writes into .htaccess, Nginx via a try_files rule — and WordPress then resolves the slug against the posts table. Keep slugs short and descriptive when publishing; the slug generator tool normalizes titles into URL-safe form.',
+      ]},
+      { heading: 'Changing permalinks without losing traffic', body: [
+        'On a live site, changing the structure without redirects turns every indexed and linked URL into a 404. Add permanent 301 rules at server level before or alongside the switch, above the default WordPress block in .htaccess. For example, moving from day-and-name to post name: RewriteRule ^[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/]+)/?$ /$1/ [R=301,L] strips the date segments and lands on the slug. Category prefixes strip the same way, but watch for slug collisions between categories and for pages whose slug matches a category name.',
+        'After switching, test representative old URLs (a post, a page, an archive, an attachment), update internal links and the sitemap to the new form, and monitor 404s in Search Console for patterns the rules missed. One redirect hop only: old URL straight to final URL, never through an intermediate structure. The .htaccess generator helps assemble the surrounding rules — HTTPS forcing, www canonicalization — without hand-writing each one.',
+      ]},
+      { heading: 'Exporting data through the REST API', body: [
+        'The REST API is on by default: GET /wp-json/wp/v2/posts returns published posts as JSON, with sibling routes for pages, media, categories and users, and WooCommerce adds /wp-json/wc/v3/orders. Filter with query parameters (status, categories, after/before dates, search) and request only the fields you need with _fields to keep payloads small.',
+        'Pagination is capped at 100 items per request (per_page=100). Read the X-WP-Total and X-WP-TotalPages response headers and loop page=1..N until you have the full set; stopping at the first page is the classic silent-truncation bug. To make a spreadsheet, flatten each item to one row — nested fields such as title.rendered and excerpt.rendered become plain columns, arrays like categories join into one cell — then serialize as CSV with proper quoting (wrap fields in double quotes and double any internal quotes). The CSV/JSON/XML converter does the flatten-and-serialize step locally in your browser, so exported data is not uploaded anywhere.',
+      ]},
+      { heading: 'Authentication and keeping exports safe', body: [
+        'Public content needs no credentials. Anything private — draft posts, user lists, WooCommerce orders — requires authentication over HTTPS. Since WordPress 5.6, application passwords (Users, then Profile, then Application Passwords) give each integration its own revocable credential for Basic Auth, so a leaked key is revoked without changing the account password. WooCommerce issues its own consumer key and secret pairs under Settings, Advanced, REST API, scoped to read or read/write.',
+        'Treat those keys as passwords: least-privilege user, read-only scope for exports, never the main administrator password, and never embedded in public front-end JavaScript where any visitor can extract them. Run exports from a script or a local tool instead. Scheduled jobs are the other operational trap on WordPress — WP-Cron only fires when pages load, so the linked article covers replacing it with a real system cron.',
+      ]},
+    ],
+    quickReference: {
+      title: 'WordPress Quick Reference',
+      rows: [
+        { key: 'Recommended permalinks', value: '/%postname%/ — stable across category and date changes' },
+        { key: 'Structure change', value: 'Server-level 301s for every old pattern, then switch' },
+        { key: 'REST base route', value: '/wp-json/wp/v2/posts (pages, media, users, categories)' },
+        { key: 'Pagination', value: 'per_page max 100; loop using X-WP-TotalPages header' },
+        { key: 'Private data auth', value: 'Application passwords (WP 5.6+) over HTTPS, revocable' },
+        { key: 'WooCommerce orders', value: '/wp-json/wc/v3/orders with consumer key/secret' }
+      ]
+    },
+    faqs: [
+      { q: 'What is the best WordPress permalink structure for SEO?', a: 'Post name (/%postname%/) for most sites: short, descriptive and stable. Dates make evergreen content look old, and category prefixes change the URL whenever taxonomy changes. Whatever you choose, keep slugs short and do not change structure without 301 redirects.' },
+      { q: 'How do I change permalinks without breaking links?', a: 'Add server-level 301 redirect rules mapping each old URL pattern to the new one (for example stripping date segments in .htaccess), switch the setting, then test old post, page and archive URLs and watch Search Console 404s for missed patterns.' },
+      { q: 'How do I export WordPress posts to CSV without a plugin?', a: 'Fetch /wp-json/wp/v2/posts?per_page=100, loop through pages using the X-WP-TotalPages header, flatten each post to a row (title.rendered becomes the title column), and convert the JSON to CSV. A client-side converter keeps the data on your machine.' },
+      { q: 'How do I authenticate WordPress REST API requests?', a: 'Create an application password under Users, Profile, Application Passwords (WordPress 5.6+) and send it with Basic Auth over HTTPS. Each application gets its own revocable password; never use the main account password or expose keys in public JavaScript.' }
+    ]
   }
 ]

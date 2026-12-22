@@ -164,12 +164,12 @@ const nextConfig = {
       },
       {
         source: '/blog/trump-xi-summit-2026-tech-impact',
-        destination: '/blog/edge-computing-guide/',
+        destination: '/guides/devops/',
         permanent: true,
       },
       {
         source: '/blog/trump-xi-summit-2026-tech-impact/',
-        destination: '/blog/edge-computing-guide/',
+        destination: '/guides/devops/',
         permanent: true,
       },
       {
@@ -221,10 +221,10 @@ const nextConfig = {
       { source: '/blog/geo-optimization-guide/', destination: '/guides/seo/', permanent: true },
       { source: '/blog/ai-seo-optimization-2026', destination: '/guides/seo/', permanent: true },
       { source: '/blog/ai-seo-optimization-2026/', destination: '/guides/seo/', permanent: true },
-      { source: '/blog/edge-computing-performance-2026', destination: '/blog/edge-computing-guide/', permanent: true },
-      { source: '/blog/edge-computing-performance-2026/', destination: '/blog/edge-computing-guide/', permanent: true },
-      { source: '/blog/edge-computing-core-web-vitals', destination: '/blog/edge-computing-guide/', permanent: true },
-      { source: '/blog/edge-computing-core-web-vitals/', destination: '/blog/edge-computing-guide/', permanent: true },
+      { source: '/blog/edge-computing-performance-2026', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/edge-computing-performance-2026/', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/edge-computing-core-web-vitals', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/edge-computing-core-web-vitals/', destination: '/guides/devops/', permanent: true },
       { source: '/blog/server-first-rendering-2026', destination: '/blog/server-first-vs-client-rendering-2026/', permanent: true },
       { source: '/blog/server-first-rendering-2026/', destination: '/blog/server-first-vs-client-rendering-2026/', permanent: true },
       { source: '/blog/cron-expression-examples', destination: '/blog/cron-expression-generator-2026/', permanent: true },
@@ -467,6 +467,16 @@ const nextConfig = {
       { source: '/blog/chrome-developer-tools-explained/', destination: '/guides/devtools/', permanent: true },
       { source: '/blog/developer-tools-keyboard-shortcuts', destination: '/guides/devtools/', permanent: true },
       { source: '/blog/developer-tools-keyboard-shortcuts/', destination: '/guides/devtools/', permanent: true },
+
+      // Blog consolidation batch 8: DevOps/WordPress pillars (2026-12-22)
+      { source: '/blog/microservices-architecture-guide', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/microservices-architecture-guide/', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/edge-computing-guide', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/edge-computing-guide/', destination: '/guides/devops/', permanent: true },
+      { source: '/blog/wordpress-permalink-structures-compared', destination: '/guides/wordpress/', permanent: true },
+      { source: '/blog/wordpress-permalink-structures-compared/', destination: '/guides/wordpress/', permanent: true },
+      { source: '/blog/wordpress-rest-api-export-csv', destination: '/guides/wordpress/', permanent: true },
+      { source: '/blog/wordpress-rest-api-export-csv/', destination: '/guides/wordpress/', permanent: true },
 
       {
         source: '/:path*',

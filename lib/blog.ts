@@ -39,8 +39,8 @@ const INTERNAL_LINKS = [
   { keyword: 'developer tools', url: '/tools/hub/developer-tools/' },
   
   // Blogs & Architecture
-  { keyword: 'Edge Computing', url: '/blog/edge-computing-guide/' },
-  { keyword: 'Edge Functions', url: '/blog/edge-computing-guide/' },
+  { keyword: 'Edge Computing', url: '/guides/devops/' },
+  { keyword: 'Edge Functions', url: '/guides/devops/' },
   { keyword: 'JSON formatting', url: '/blog/json-formatting-best-practices/' },
   { keyword: 'database design', url: '/blog/scalable-database-design/' },
   { keyword: 'serverless computing', url: '/blog/serverless-computing-future/' },
@@ -51,7 +51,7 @@ const INTERNAL_LINKS = [
   { keyword: 'Trust Network', url: '/about/' },
   { keyword: 'RFC 8259', url: '/guides/json/' },
   { keyword: 'JSON-LD', url: '/tools/schema-markup-generator/' },
-  { keyword: 'Edge Runtime', url: '/blog/edge-computing-guide/' },
+  { keyword: 'Edge Runtime', url: '/guides/devops/' },
   { keyword: 'TTFB', url: '/guides/performance/' },
   
   // External Authored
