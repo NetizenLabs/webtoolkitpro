@@ -57,6 +57,15 @@ export interface PilotToolLayoutProps {
  * Batch A components were inspected 2026-12-22: the other 18 make no
  * network calls (qr-code-generator only fetches its own generated data URL
  * to copy it to the clipboard).
+ * Batch C (2026-12-22) exceptions, same inspection standard:
+ * - json-yaml-jsonl-converter and json-to-code-generator use Monaco via
+ *   @monaco-editor/react with no local loader, so editor code loads from
+ *   the library default CDN; the data itself is processed in-browser.
+ * - sitemap-validator sends the entered sitemap URL to /api/validate-sitemap
+ *   on this origin, which fetches it server-side.
+ * - og-debugger fetches nothing itself, but the entered image URL is loaded
+ *   by the browser directly from that host.
+ * The other 26 Batch C tools make no network calls.
  */
 function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'redirect-checker') {
@@ -80,6 +89,24 @@ function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'meta-tag-generator') {
     return {
       text: 'Tags are generated in your browser; fetching an existing page sends that URL to wtkpro.site',
+      local: false,
+    }
+  }
+  if (slug === 'json-yaml-jsonl-converter' || slug === 'json-to-code-generator') {
+    return {
+      text: 'Your data is processed in your browser; the editor library may load from a CDN',
+      local: false,
+    }
+  }
+  if (slug === 'sitemap-validator') {
+    return {
+      text: 'Checks run via our server — the sitemap URL you enter is sent to wtkpro.site to fetch it',
+      local: false,
+    }
+  }
+  if (slug === 'og-debugger') {
+    return {
+      text: 'Text stays in your browser; the preview image loads directly from the host in its URL',
       local: false,
     }
   }
