@@ -748,5 +748,212 @@ export const GUIDES_DATA: GuideCluster[] = [
       { q: 'Why is my gradient animation janky?', a: 'Animating gradient stops or background size repaints every frame. Animate background-position on an oversized gradient, or better, transform and opacity, which run on the compositor.' },
       { q: 'Do I still need BEM with cascade layers?', a: 'Layers control cascade order; naming controls predictability. Flat, single-class selectors (BEM or utilities) plus layers is the combination that scales without specificity wars.' }
     ]
+  },
+  {
+    slug: 'api-testing',
+    title: 'Complete Guide to API Testing with cURL',
+    description: 'Convert cURL to Python, Node.js fetch, and PHP, debug CORS errors, and test REST endpoints from the browser or terminal.',
+    metaTitle: 'API Testing Guide — cURL to Python, Node & PHP, CORS Fixes',
+    metaDescription: 'Convert cURL commands to Python requests, Node.js fetch, and PHP, fix CORS errors, and test REST API endpoints without Postman.',
+    lastUpdated: '2026-12-22',
+    icon: 'Globe',
+    whatYouWillLearn: [
+      'Anatomy of a cURL command: method, headers, auth, and body',
+      'cURL to Python requests, Node.js fetch, and PHP conversions',
+      'Why CORS errors happen and how to fix them server-side',
+      'Testing REST endpoints: status codes, headers, and payloads'
+    ],
+    articleSlugs: ['test-rest-api-endpoints-browser-no-postman', 'securing-json-apis'],
+    toolSlugs: ['curl-converter', 'api-endpoint-verifier', 'http-headers-inspector', 'json-formatter'],
+    leadAnswer: 'Most API debugging is three skills: reading a cURL command (method, URL, headers, body), translating it faithfully into your language (Python requests, Node.js fetch, or PHP), and recognizing browser-only failures like CORS, which are server header problems, not code problems. Master those and Postman becomes optional.',
+    author: 'Abu Sufyan',
+    sources: ['curl.se documentation', 'MDN: CORS', 'MDN: Fetch API'],
+    sections: [
+      { heading: 'Anatomy of a cURL command', body: [
+        'curl -X POST https://api.example.com/users -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d \'{"name":"Ada"}\' breaks down as: -X sets the method (implied by -d, which defaults to POST), each -H adds a header, and -d sends the request body. Add -i to see response headers, -v for the full exchange including TLS, and -s to silence progress output in scripts.',
+        'The two headers that cause most failures are Authorization (missing or expired token gives 401) and Content-Type (sending JSON without application/json often gives 400 or 415). When an API works in cURL but fails in code, diff these first.',
+      ]},
+      { heading: 'cURL to Python, Node.js, and PHP', body: [
+        'Python requests: requests.post(url, headers={...}, json={...}) — use json= for a dict body so requests sets Content-Type and serializes for you; use data= only for form encoding. Node.js fetch (built in since Node 18): await fetch(url, { method, headers, body: JSON.stringify(...) }) — remember fetch does not throw on 404/500, check response.ok. PHP: use Guzzle (new Client, $client->post($url, [\'json\' => [...], \'headers\' => [...]])) or ext-curl with CURLOPT_POSTFIELDS and CURLOPT_HTTPHEADER.',
+        'Translation traps are identical in every language: cURL -d sends application/x-www-form-urlencoded unless you set the JSON header, cookies from -b must become a Cookie header, and basic auth -u user:pass becomes an Authorization: Basic base64 header. A converter tool handles the mechanical parts; verify auth and content type by hand.',
+      ]},
+      { heading: 'CORS: the browser-only error', body: [
+        'CORS (Cross-Origin Resource Sharing) is enforced by browsers, not servers: your API call succeeds in cURL and Postman but fails in the browser because the response lacks Access-Control-Allow-Origin for your origin. Non-simple requests (custom headers, JSON content type, methods beyond GET/HEAD/POST) first trigger a preflight OPTIONS request that must return Access-Control-Allow-Methods and Access-Control-Allow-Headers covering what you sent.',
+        'The fix is always server-side: allow the specific origin (not * when credentials are involved), echo allowed headers, and handle OPTIONS. Adding CORS headers in frontend code, or disabling browser security, only hides the problem from yourself.',
+      ]},
+      { heading: 'Testing REST endpoints without Postman', body: [
+        'A minimal test loop: send the request, check the status code class (2xx success, 3xx redirect, 4xx your fault, 5xx server fault), inspect response headers (Content-Type, cache, rate-limit), then validate the JSON body shape. Browser-based testers run fetch from your machine, so they inherit CORS rules; server-side checkers do not, which is why the same endpoint can pass in one and fail in the other.',
+        'Keep a saved cURL command per endpoint as your regression test: it is portable, diffable in git, and paste-able into bug reports. Redact tokens before sharing.',
+      ]},
+    ],
+    quickReference: {
+      title: 'cURL Flags That Matter',
+      rows: [
+        { key: '-X POST', value: 'Set HTTP method' },
+        { key: '-H "Name: value"', value: 'Add a request header' },
+        { key: '-d \'{...}\'', value: 'Send body (implies POST)' },
+        { key: '-i / -v', value: 'Show response headers / verbose exchange' },
+        { key: '-u user:pass', value: 'Basic auth' },
+        { key: '-L', value: 'Follow redirects' }
+      ]
+    },
+    faqs: [
+      { q: 'How do I convert cURL to Python requests?', a: 'Map -X to the requests method, -H pairs to a headers dict, and -d JSON to json={...}. For example: requests.post(url, headers={"Authorization": "Bearer T"}, json={"name": "Ada"}).' },
+      { q: 'Why does my API work in cURL but fail in the browser?', a: 'Almost always CORS: browsers block reading cross-origin responses without Access-Control-Allow-Origin. cURL is not a browser, so it never enforces CORS. Fix the headers on the server.' },
+      { q: 'Does fetch throw on a 500 error?', a: 'No. fetch only rejects on network failure. Check response.ok or response.status yourself before parsing the body.' },
+      { q: 'How do I test an API without Postman?', a: 'Use cURL in a terminal, your browser devtools Network tab (right-click, copy as cURL), or an online endpoint tester. Save the working cURL command as your repeatable test.' }
+    ]
+  },
+  {
+    slug: 'uuid',
+    title: 'Complete Guide to UUIDs',
+    description: 'UUID v4 vs v7, database primary keys, collision math, and privacy: when each version is the right choice.',
+    metaTitle: 'UUID Guide — v4 vs v7, Database Keys & Collision Risk',
+    metaDescription: 'UUID v4 vs v7 explained: randomness, time ordering, database index performance, collision probability, and privacy trade-offs.',
+    lastUpdated: '2026-12-22',
+    icon: 'Hash',
+    whatYouWillLearn: [
+      'UUID structure: 128 bits, version and variant nibbles',
+      'v4 (random) vs v7 (time-ordered) and when to use each',
+      'Why v7 suits database primary keys and v4 suits public IDs',
+      'Collision probability and what a UUID leaks about you'
+    ],
+    articleSlugs: ['uuid-v7-database-primary-key-generator'],
+    toolSlugs: ['bulk-uuid-v4-v7-generator'],
+    leadAnswer: 'A UUID is a 128-bit identifier written as 32 hex digits in five groups. Version 4 is fully random (122 random bits) and leaks nothing; version 7 (RFC 9562) embeds a millisecond timestamp first, so IDs sort by creation time and insert efficiently into database indexes — at the cost of revealing when each ID was created.',
+    author: 'Abu Sufyan',
+    sources: ['RFC 9562 (UUIDs)', 'RFC 4122 (obsoleted by RFC 9562)'],
+    sections: [
+      { heading: 'UUID anatomy', body: [
+        'Example: 550e8400-e29b-41d4-a716-446655440000. The first digit of the third group is the version (4 here, 7 for time-ordered). The first digit of the fourth group is the variant, almost always 8, 9, a, or b for RFC-style UUIDs. Everything else is version-specific payload.',
+        'Store UUIDs as a native uuid type or 16-byte binary in databases, not as 36-character strings: half the size, faster comparisons, and no case-sensitivity surprises.',
+      ]},
+      { heading: 'v4 vs v7', body: [
+        'v4 draws 122 bits from a cryptographic random generator. Collision risk is negligible: you would need about 2.7 quintillion UUIDs for a 50% chance of one collision. Use v4 for public-facing IDs, tokens-adjacent identifiers, and anything where creation time should stay private.',
+        'v7 puts a 48-bit Unix millisecond timestamp in the most significant bits, then randomness. IDs generated later sort after earlier ones, which makes B-tree inserts append-mostly instead of scattering across the index — the main reason v7 is recommended for database primary keys. The trade-off: anyone seeing a v7 UUID knows when it was created, to the millisecond.',
+      ]},
+      { heading: 'Privacy and generation', body: [
+        'Older v1 UUIDs embedded the generating machine MAC address; v4 and v7 do not. But where you generate matters: a server-side generator logs every ID it issues, while client-side generation with crypto.randomUUID() (v4) or a local v7 implementation keeps IDs off the wire until you use them.',
+        'Never use Math.random() for UUIDs: it is not cryptographically secure and its output is predictable. crypto.randomUUID() is built into modern browsers and Node.js.',
+      ]},
+    ],
+    quickReference: {
+      title: 'UUID Versions at a Glance',
+      rows: [
+        { key: 'v4', value: 'Random; public IDs, privacy-sensitive' },
+        { key: 'v7', value: 'Time-ordered; database primary keys' },
+        { key: 'v1', value: 'Legacy; leaks MAC address, avoid' },
+        { key: 'Storage', value: '16-byte binary / native uuid type' }
+      ]
+    },
+    faqs: [
+      { q: 'Should I use UUID v4 or v7 as a database primary key?', a: 'v7. Its time-ordered prefix keeps index inserts append-mostly, avoiding the page splits and cache churn random v4 keys cause in B-tree indexes.' },
+      { q: 'Can two UUID v4s collide?', a: 'Practically no. With 122 random bits, generating a billion UUIDs per second for 85 years gives roughly a 50% chance of a single collision.' },
+      { q: 'Does a UUID reveal when it was created?', a: 'v7 yes, to the millisecond, by design. v4 reveals nothing. Choose based on whether creation time is sensitive.' },
+      { q: 'Is it safe to generate UUIDs in the browser?', a: 'Yes with crypto.randomUUID() or a CSPRNG-backed library. Avoid Math.random()-based generators, and prefer client-side generation so IDs are not logged by a generator server.' }
+    ]
+  },
+  {
+    slug: 'diff',
+    title: 'Complete Guide to Diff and Unified Diff Format',
+    description: 'How diff algorithms work, how to read unified diff hunks, and how to compare text and code accurately.',
+    metaTitle: 'Diff Guide — Unified Diff Format & How Diff Algorithms Work',
+    metaDescription: 'Read unified diffs (+, -, @@ hunks), understand the Myers algorithm, and compare text or code without false differences.',
+    lastUpdated: '2026-12-22',
+    icon: 'GitCompare',
+    whatYouWillLearn: [
+      'Reading unified diff: ---, +++, @@ hunks, context lines',
+      'How the Myers algorithm finds a minimal edit script',
+      'Line diff vs word diff vs character diff',
+      'False differences: whitespace, line endings, trailing newline'
+    ],
+    articleSlugs: ['how-diff-algorithms-work-myers'],
+    toolSlugs: ['diff-checker', 'code-diff'],
+    leadAnswer: 'A diff is a minimal edit script turning one text into another. Unified diff format writes it as hunks: @@ -a,b +c,d @@ headers, lines prefixed - (removed), + (added), or a space (context). The Myers algorithm finds that script in O(ND) time, which is why git diff is fast even on large files.',
+    author: 'Abu Sufyan',
+    sources: ['GNU diffutils manual: Unified Format', 'Myers 1986: An O(ND) Algorithm and Its Variations'],
+    sections: [
+      { heading: 'Reading a unified diff', body: [
+        'The header --- a/file and +++ b/file names the old and new versions. Each hunk starts with @@ -start,count +start,count @@: the first pair locates the hunk in the old file, the second in the new file. Inside, - lines exist only in the old file, + lines only in the new, and space-prefixed lines are unchanged context (three lines by default).',
+        'A changed line appears as one - line followed by one + line. There is no explicit "modified" marker; pairing them up is the reader\'s job, which is why side-by-side diff views highlight within-line changes separately.',
+      ]},
+      { heading: 'How the algorithm works', body: [
+        'Diff is a shortest-edit problem: delete and insert as few lines as possible to transform A into B. The Myers O(ND) algorithm explores edit graphs diagonally, where N is total lines and D is the size of the edit script — small changes in big files are found almost instantly. Git also offers patience and histogram algorithms, which anchor on unique lines and often produce more readable hunks for code.',
+        'Minimal is not always most readable: moving a function can render as delete-plus-insert in a confusing place. When a diff looks wrong, try a different algorithm before assuming the change is wrong.',
+      ]},
+      { heading: 'Choosing granularity and avoiding false diffs', body: [
+        'Line diff suits code; word diff suits prose; character diff suits short strings, passwords, and config values. The classic false differences are CRLF vs LF line endings, trailing whitespace, a missing final newline ("\\ No newline at end of file"), and tabs vs spaces. Normalize those before comparing, or every line shows as changed.',
+        'For privacy, diff locally: pasting proprietary code or secrets into a server-side diff tool sends both versions off your machine. Client-side diff tools compute in the browser.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Unified Diff Symbols',
+      rows: [
+        { key: '--- / +++', value: 'Old file / new file headers' },
+        { key: '@@ -a,b +c,d @@', value: 'Hunk location in old and new file' },
+        { key: '- line', value: 'Removed line' },
+        { key: '+ line', value: 'Added line' },
+        { key: '  line', value: 'Unchanged context line' }
+      ]
+    },
+    faqs: [
+      { q: 'What does @@ -1,3 +1,4 @@ mean?', a: 'The hunk starts at line 1 of the old file and covers 3 lines; in the new file it starts at line 1 and covers 4 lines. The extra line is an addition inside the hunk.' },
+      { q: 'Why does every line show as changed?', a: 'Usually line endings (CRLF vs LF) or whitespace conversion. Normalize line endings and check trailing whitespace before diffing.' },
+      { q: 'Line diff or word diff for documents?', a: 'Word diff for prose, where one changed word should not flag a whole paragraph. Line diff for code, where lines are the unit of change.' },
+      { q: 'Is it safe to diff code online?', a: 'Only with a client-side tool that computes in your browser. Server-side diff tools receive both versions of your code.' }
+    ]
+  },
+  {
+    slug: 'accessibility',
+    title: 'Complete Guide to Web Accessibility',
+    description: 'WCAG contrast ratios, keyboard navigation, semantic HTML, and focus states: the checks that catch most accessibility failures.',
+    metaTitle: 'Web Accessibility Guide — WCAG Contrast, Keyboard & Semantics',
+    metaDescription: 'Meet WCAG 2.2 AA: 4.5:1 text contrast, keyboard access, visible focus, semantic HTML, and alt text, with practical checks.',
+    lastUpdated: '2026-12-22',
+    icon: 'Accessibility',
+    whatYouWillLearn: [
+      'WCAG levels A, AA, AAA and which to target',
+      'Contrast ratios: 4.5:1 normal text, 3:1 large text and UI',
+      'Keyboard navigation and visible focus indicators',
+      'Semantic HTML, labels, and alt text that actually help'
+    ],
+    articleSlugs: ['wcag-color-contrast-requirements-2026', 'px-to-rem-css-accessibility-guide'],
+    toolSlugs: ['color-contrast'],
+    leadAnswer: 'Web accessibility (WCAG 2.2 AA, the legal baseline in most jurisdictions) comes down to four checks most sites fail: text contrast at least 4.5:1 (3:1 for large text), everything operable by keyboard with a visible focus indicator, semantic HTML so assistive tech can parse the page, and text alternatives for images and controls.',
+    author: 'Abu Sufyan',
+    sources: ['W3C: WCAG 2.2', 'MDN: Accessibility'],
+    sections: [
+      { heading: 'WCAG levels and contrast', body: [
+        'WCAG conformance levels are A (minimum), AA (the standard target; referenced by the ADA, Section 508, and the European Accessibility Act), and AAA (enhanced, rarely required site-wide). Contrast is a luminance ratio from 1:1 to 21:1: AA requires 4.5:1 for normal text, 3:1 for large text (18pt, or 14pt bold), and 3:1 for UI components and focus indicators.',
+        'Light gray placeholder-style text on white is the most common failure. Check pairs with a contrast tool during design, not after launch; brand colors often need a darker text variant.',
+      ]},
+      { heading: 'Keyboard and focus', body: [
+        'Every interactive element must be reachable and operable with Tab, Shift+Tab, Enter, Space, and arrow keys where the pattern expects them. divs with click handlers are invisible to keyboards; use button and a elements, which bring focusability and key handling for free.',
+        'Never remove the focus outline without replacing it: :focus-visible styles with at least 3:1 contrast against adjacent colors are an AA requirement. Test by tabbing through the page yourself; if you cannot tell where you are, neither can a keyboard user.',
+      ]},
+      { heading: 'Semantics, labels, and alt text', body: [
+        'Use landmarks (header, nav, main, footer), one h1, and headings in order: screen reader users navigate by headings the way sighted users scan. Every form input needs a programmatically associated label element; placeholder text is not a label and disappears while typing.',
+        'Alt text describes the image\'s purpose, not its appearance: alt="Sales rose 20% in Q3" beats alt="bar chart". Decorative images get empty alt="" so assistive tech skips them. Icon-only buttons need an aria-label naming the action.',
+      ]},
+      { heading: 'Motion, targets, and text scaling', body: [
+        'Respect prefers-reduced-motion for animation, keep touch targets at least 24x24 CSS pixels (44x44 is the comfortable guideline), and size text in rem so browser font settings scale it. Content must survive 200% zoom without horizontal scrolling or clipped controls.',
+      ]},
+    ],
+    quickReference: {
+      title: 'WCAG AA Numbers',
+      rows: [
+        { key: 'Normal text contrast', value: '4.5:1 minimum' },
+        { key: 'Large text / UI contrast', value: '3:1 minimum' },
+        { key: 'Focus indicator', value: 'Visible, 3:1 against adjacent colors' },
+        { key: 'Target size (AA minimum)', value: '24x24 CSS px' },
+        { key: 'Text resize', value: '200% without loss of content' }
+      ]
+    },
+    faqs: [
+      { q: 'What contrast ratio does WCAG AA require?', a: '4.5:1 for normal text, 3:1 for large text (18pt or 14pt bold) and for UI components and focus indicators.' },
+      { q: 'Is AA or AAA the right target?', a: 'AA. It is the level laws and procurement rules reference. AAA site-wide is usually impractical (7:1 text contrast); apply AAA selectively where cheap.' },
+      { q: 'How do I test keyboard accessibility?', a: 'Unplug the mouse and Tab through the page. You should reach every control in a logical order, always see the focus indicator, and activate everything with Enter or Space.' },
+      { q: 'Does alt text help SEO?', a: 'It helps image search and accessibility directly; for page ranking it is at most a minor signal. Write it for users who cannot see the image.' }
+    ]
   }
 ]
