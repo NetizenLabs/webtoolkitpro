@@ -955,5 +955,116 @@ export const GUIDES_DATA: GuideCluster[] = [
       { q: 'How do I test keyboard accessibility?', a: 'Unplug the mouse and Tab through the page. You should reach every control in a logical order, always see the focus indicator, and activate everything with Enter or Space.' },
       { q: 'Does alt text help SEO?', a: 'It helps image search and accessibility directly; for page ranking it is at most a minor signal. Write it for users who cannot see the image.' }
     ]
+  },
+  {
+    slug: 'privacy',
+    title: 'Privacy-First Developer Tools: The Client-Side Guide',
+    description: 'Why server-side online tools leak the data you paste into them, how client-side processing works, and how to verify a tool never sends your input anywhere.',
+    metaTitle: 'Client-Side Tools & Privacy Guide — Verify Before You Paste',
+    metaDescription: 'Are online developer tools safe? How server-side tools log your JSON, JWTs and keys, how client-side tools avoid it, and the Network-tab check that proves it.',
+    lastUpdated: '2026-12-22',
+    icon: 'Lock',
+    whatYouWillLearn: [
+      'Where pasted data goes in a server-side tool: logs, RAM, analytics',
+      'How client-side tools process locally with JavaScript, WASM and Web Workers',
+      'The two-minute verification: Network tab and airplane-mode audit',
+      'Why client-side is necessary but not sufficient for safety'
+    ],
+    articleSlugs: ['privacy-first-web-development', 'how-to-remove-exif-data-online'],
+    toolSlugs: ['hash-generator', 'password-entropy-tester', 'base64-encoder-decoder', 'jwt-decoder-generator'],
+    leadAnswer: 'An online tool is only as private as where it computes. Server-side tools receive everything you paste — production JSON, JWTs, Base64 credentials — into their logs, memory and analytics. Client-side tools run the same logic in your browser, so the input never leaves your machine. You do not have to take that on faith: the DevTools Network tab shows every request a page makes while you use it.',
+    author: 'Abu Sufyan',
+    sources: ['MDN: Web Crypto API', 'MDN: Content Security Policy', 'W3C: Service Workers', 'OWASP: Sensitive Data Exposure'],
+    sections: [
+      { heading: 'Server-side tools leak by design', body: [
+        'When a formatter, decoder or generator processes on a server, your input travels over the network and exists in that server\'s request handling, application logs, error traces, load-balancer logs and often third-party analytics or session-replay scripts. The operator may honestly intend to store nothing, but the data has still left your control and passed through systems you cannot audit.',
+        'The risky pastes are routine: a production JSON payload with customer records into a formatter, a live JWT into a decoder (the token itself is a credential until it expires), a Base64 blob that decodes to an API key, a regex tested against real log lines. Each is a small, unrecorded data transfer to an unknown party — the pattern behind many accidental disclosures.',
+      ]},
+      { heading: 'What client-side processing actually means', body: [
+        'A client-side tool ships its logic to your browser as JavaScript or WebAssembly and computes locally: parsing, formatting, hashing and encoding happen in your machine\'s memory, with Web Workers keeping heavy work off the UI thread. Done properly there is no request carrying your input at all, which also means no network latency, no upload size limits, and — with a service worker caching the app — the tool keeps working offline.',
+        'Cryptography is where implementation quality shows. Passwords, tokens and keys must come from the Web Crypto API (crypto.getRandomValues or crypto.randomUUID), which draws on the operating system entropy pool. Math.random is a predictable pseudo-random generator and is never acceptable for secrets, however convenient it looks in sample code.',
+      ]},
+      { heading: 'Verify before you paste: the two-minute audit', body: [
+        'Open DevTools, go to the Network tab, clear it, then use the tool with dummy data. A genuinely client-side tool makes no request containing your input when you click format, decode or generate — at most you will see the page assets load once. If a POST fires on every keystroke or button press, your data is leaving, whatever the marketing copy says.',
+        'The airplane-mode audit is the blunt version: load the tool, disconnect from the network, and use it. If it still works, processing is local. Also check what else the page loads: analytics, ads and chat widgets are third-party scripts with full access to the page, including your pasted text, unless a strict Content Security Policy restricts them. And a tool that saves your input to localStorage has merely moved the exposure — localStorage is readable by any script on the origin, so secrets should not be persisted there.',
+      ]},
+      { heading: 'Privacy as architecture, not a promise', body: [
+        'The durable fix is data minimization by architecture: if the server never receives the data, it cannot log, leak or be compelled to produce it, and whole categories of compliance overhead (retention, deletion, breach notification for that data) shrink because there is nothing to retain. That is privacy-by-design in its most concrete form, and it is why the same standard should apply consistently across every tool in a suite rather than as a per-page claim.',
+        'Client-side is not automatically safe, though. Cross-site scripting on the tool page, a compromised third-party script, or a malicious browser extension can still read what you paste. Prefer tools with a restrictive CSP, few third-party scripts, and a named operator; for the most sensitive material, a local CLI (jq, openssl, base64) removes the browser from the equation entirely.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Client-Side Verification Checklist',
+      rows: [
+        { key: 'Network tab', value: 'No request carries your input while using the tool' },
+        { key: 'Airplane mode', value: 'Tool still works after load, offline' },
+        { key: 'Third-party scripts', value: 'Few or none; strict Content Security Policy' },
+        { key: 'Randomness', value: 'crypto.getRandomValues, never Math.random' },
+        { key: 'Persistence', value: 'Secrets not saved to localStorage' }
+      ]
+    },
+    faqs: [
+      { q: 'Are online developer tools safe to use?', a: 'It depends where they compute. Server-side tools receive everything you paste into their infrastructure and logs. Client-side tools process in your browser and send nothing. Verify with the Network tab before pasting anything sensitive.' },
+      { q: 'Can an online JSON formatter steal my data?', a: 'A server-side one receives your full payload by design, and it can be logged or retained regardless of stated policy. A client-side formatter never transmits it. The same applies to JWT decoders and Base64 tools — a pasted token or encoded key is a live credential.' },
+      { q: 'How do I verify a tool is really client-side?', a: 'Clear the DevTools Network tab, use the tool with dummy data, and confirm no request carries your input. Then load the page, go offline, and confirm it still works. Both checks together take about two minutes.' },
+      { q: 'Does client-side processing make a tool completely safe?', a: 'No. XSS flaws, third-party scripts on the page, and malicious extensions can still read pasted data. Client-side removes the server from the trust equation; a strict CSP and minimal third-party scripts handle much of the rest. For top-sensitivity data, use a local CLI.' }
+    ]
+  },
+  {
+    slug: 'devtools',
+    title: 'Complete Guide to Browser DevTools',
+    description: 'Chrome, Firefox and Safari developer tools: inspect elements, debug JavaScript with breakpoints, read the Network tab, and the shortcuts worth memorizing.',
+    metaTitle: 'Browser DevTools Guide — Inspect, Debug & Shortcuts',
+    metaDescription: 'Open and use Chrome, Firefox and Safari DevTools: Elements, Console, Sources breakpoints, Network tab, device emulation, and essential keyboard shortcuts.',
+    lastUpdated: '2026-12-22',
+    icon: 'Code2',
+    whatYouWillLearn: [
+      'Opening DevTools in Chrome, Firefox and Safari',
+      'The panels that matter: Elements, Console, Sources, Network, Application',
+      'Debugging JavaScript with breakpoints instead of console.log',
+      'Shortcuts: inspect element, command menu, file search, hard reload'
+    ],
+    articleSlugs: ['how-to-use-devtools-network-tab'],
+    toolSlugs: ['json-formatter', 'http-headers-inspector', 'base64-encoder-decoder', 'jwt-decoder-generator'],
+    leadAnswer: 'Browser DevTools are built into Chrome, Firefox and Safari: press F12 or Ctrl+Shift+I (Cmd+Option+I on Mac) to open them. Five panels cover most work — Elements for HTML/CSS, Console for JavaScript, Sources for breakpoints, Network for requests, and Application for storage — and a handful of shortcuts (inspect element, command menu, file search) make them fast.',
+    author: 'Abu Sufyan',
+    sources: ['Chrome DevTools documentation (developer.chrome.com)', 'MDN: What are browser developer tools?', 'Firefox DevTools documentation (firefox-source-docs.mozilla.org)'],
+    sections: [
+      { heading: 'Opening DevTools and the main panels', body: [
+        'Chrome and Edge: F12 or Ctrl+Shift+I (Cmd+Option+I on Mac). Firefox: F12 or Ctrl+Shift+I as well. Safari: enable the Develop menu in Settings, then Cmd+Option+I; inspect element is Cmd+Option+C. Right-clicking any element and choosing Inspect opens DevTools focused on that node in every browser.',
+        'Elements shows the live DOM and applied CSS — edit styles inline to test fixes before touching code. Console runs JavaScript in page context and logs errors. Sources holds your files and breakpoints. Network records every request with status, timing and payload. Application shows cookies, localStorage and service workers. Performance and Memory matter when a page is slow or leaking, not for everyday debugging.',
+      ]},
+      { heading: 'Inspecting and debugging JavaScript', body: [
+        'In Elements, the selected node is available in the Console as $0, and $$(\'selector\') is shorthand for querySelectorAll. Style edits in the Styles pane are live but temporary; copy the winning values back into your source.',
+        'For logic bugs, set breakpoints in Sources (click a line number, or add a debugger statement) and step through with F10 (step over) and F11 (step into) while watching scope variables — this beats scattering console.log and reloading. Conditional breakpoints pause only when an expression is true, and the pause-on-exceptions toggle stops at the throw site. Local Overrides (Chrome) or persistent edits let you test a fix against the live site across reloads. The device toolbar (Ctrl+Shift+M) emulates mobile viewports, touch and network throttling.',
+      ]},
+      { heading: 'The Network tab in brief', body: [
+        'Network answers three questions: did the request happen, what did the server say, and where did the time go. Filter by Fetch/XHR to see API calls, read the status code first (401/403 auth, 404 wrong URL, 500 server fault, CORS errors are browser-enforced and fixed server-side), then check headers and the response body. The waterfall shows DNS, connection, waiting (TTFB) and download phases, which separates a slow server from a heavy payload.',
+        'Right-click any request to copy it as a cURL command for terminal reproduction, use Disable cache plus a hard reload (Ctrl+Shift+R) when stale assets confuse you, and throttle to Slow 4G to see what mobile users experience. The linked Network-tab article goes deeper on filtering, preflight requests and blocking requests to test failure states.',
+      ]},
+      { heading: 'Shortcuts worth memorizing', body: [
+        'Ctrl+Shift+C (Cmd+Option+C) toggles inspect-element mode; Ctrl+Shift+J opens straight to the Console. Inside DevTools, Ctrl+Shift+P opens the command menu — type to run anything, including screenshot capture and panel switching — and Ctrl+P fuzzy-searches project files. Esc toggles the console drawer from any panel, and Ctrl+F searches within the current panel.',
+        'Firefox mirrors most Chrome bindings; Safari differs more (Cmd+Option+C inspect, Cmd+Option+I console) and its shortcuts only work after enabling the Develop menu. If F12 triggers a laptop function key instead, use the Ctrl+Shift+I combination or right-click Inspect. Chrome lets you remap DevTools shortcuts in Settings if the defaults clash with your OS.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Essential DevTools Shortcuts',
+      rows: [
+        { key: 'F12 / Ctrl+Shift+I', value: 'Open DevTools (Cmd+Option+I on Mac)' },
+        { key: 'Ctrl+Shift+C', value: 'Inspect element mode' },
+        { key: 'Ctrl+Shift+J', value: 'Open Console directly' },
+        { key: 'Ctrl+Shift+P', value: 'Command menu' },
+        { key: 'Ctrl+P', value: 'Search project files' },
+        { key: 'Ctrl+Shift+R', value: 'Hard reload, bypass cache' },
+        { key: 'Ctrl+Shift+M', value: 'Toggle device toolbar' },
+        { key: 'Esc', value: 'Toggle console drawer' }
+      ]
+    },
+    faqs: [
+      { q: 'How do I open developer tools in Chrome?', a: 'Press F12 or Ctrl+Shift+I (Cmd+Option+I on Mac), or right-click the page and choose Inspect. Ctrl+Shift+J opens DevTools directly on the Console panel.' },
+      { q: 'How do I clear cache and hard reload with DevTools?', a: 'With DevTools open, right-click the reload button and choose Empty Cache and Hard Reload, or press Ctrl+Shift+R. Ticking Disable cache in the Network tab prevents caching while DevTools stays open.' },
+      { q: 'Can DevTools simulate a mobile device?', a: 'Yes. The device toolbar (Ctrl+Shift+M) emulates viewport size, device pixel ratio, touch input and network throttling. It approximates layout and performance; real-device testing still catches browser-engine differences.' },
+      { q: 'How do I pause JavaScript execution to inspect state?', a: 'Set a breakpoint in the Sources panel by clicking a line number, or add a debugger statement in code. Execution pauses there and you can inspect scope variables and step with F10/F11.' }
+    ]
   }
 ]

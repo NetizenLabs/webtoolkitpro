@@ -456,6 +456,18 @@ const nextConfig = {
       { source: '/compare/canonical-vs-noindex', destination: '/blog/canonical-url-seo-duplicate-content/', permanent: true },
       { source: '/compare/canonical-vs-noindex/', destination: '/blog/canonical-url-seo-duplicate-content/', permanent: true },
 
+      // Blog consolidation batch 7: Privacy/DevTools pillars (2026-12-22)
+      { source: '/blog/why-client-side-tools', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/why-client-side-tools/', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/secure-client-side-tools-privacy', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/secure-client-side-tools-privacy/', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/webtoolkit-pro-trust-network', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/webtoolkit-pro-trust-network/', destination: '/guides/privacy/', permanent: true },
+      { source: '/blog/chrome-developer-tools-explained', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/chrome-developer-tools-explained/', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/developer-tools-keyboard-shortcuts', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/developer-tools-keyboard-shortcuts/', destination: '/guides/devtools/', permanent: true },
+
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.wtkpro.site' }],
