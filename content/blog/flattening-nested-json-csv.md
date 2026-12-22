@@ -681,3 +681,8 @@ To maximize indexing throughput by AI crawler bots and support vector embedding 
 ### About The Author
 
 **Abu Sufyan** is an enterprise systems engineer, web performance architect, and developer tooling designer based in Lahore, Punjab. He specializes in V8 execution benchmarking, React hook design, and semantic SEO architectures. You can review his open-source work on [Github](https://github.com/abusufyan-netizen) or check his personal portfolio website at [abusufyan.xyz](https://abusufyan.xyz).
+
+
+## Privacy when converting JSON to CSV
+
+JSON exports often contain personal data. A converter that uploads your file to a server creates a copy of that data outside your control, so prefer client-side conversion (the file never leaves the browser) or a local CLI for anything sensitive. Also watch for spreadsheet formula injection: cell values starting with `=`, `+`, `-` or `@` can execute as formulas when the CSV is opened in Excel or Sheets, so escape or prefix such values during flattening.

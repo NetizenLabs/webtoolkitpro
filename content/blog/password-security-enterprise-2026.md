@@ -322,7 +322,7 @@ Use our zero-trust **[Secure Hash Generator Tool](/tools/hash-generator/)**.
 
 Built on absolute privacy protocols:
 *   **100% Client-Side Sandbox:** All cryptographic hashing passes (SHA-256, SHA-512) execute entirely inside your browser's local sandbox—no server uploads, zero network telemetry, and no data leakage.
-*   **Integrated Suite:** Works seamlessly alongside our **[JSON Web Token (JWT) Decoder](/tools/jwt-decoder/)** to audit enterprise authentication chains entirely offline.
+*   **Integrated Suite:** Works seamlessly alongside our **[JSON Web Token (JWT) Decoder](/tools/jwt-decoder-generator/)** to audit enterprise authentication chains entirely offline.
 
 ---
 

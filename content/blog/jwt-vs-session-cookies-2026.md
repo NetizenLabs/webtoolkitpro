@@ -191,3 +191,8 @@ You can, and you should! The 'BFF' (Backend-for-Frontend) architectural pattern 
   ]
 }
 ```
+
+
+## Where PASETO fits
+
+PASETO (Platform-Agnostic Security Tokens) is a JWT alternative designed to remove algorithm-choice footguns: the version and purpose are fixed in the token prefix (for example `v4.public.`), so there is no `alg` header for an attacker to confuse. If you are starting a new system and your stack has a maintained PASETO library, it is a reasonable default. JWT still wins on ecosystem support — every identity provider, gateway and language speaks it — and a correctly pinned JWT implementation (fixed algorithm, JWKS verification, short expiry) closes most of the gap PASETO was created to address. Session cookies remain the simpler choice when you do not need stateless verification across services.

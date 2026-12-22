@@ -103,7 +103,7 @@ Flattens highly complex, nested JSON arrays into mathematically structured CSV g
 
 ### C. Local JWT Payload Auditing
 Decodes JSON Web Tokens (JWT) locally to help you inspect Header and Payload claims safely, ensuring your active authentication tokens are never transmitted to remote debugging endpoints.
-**Link:** [JWT Decoder Tool](/tools/jwt-decoder/)
+**Link:** [JWT Decoder Tool](/tools/jwt-decoder-generator/)
 
 ---
 

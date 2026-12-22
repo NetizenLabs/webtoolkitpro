@@ -19,26 +19,12 @@ export interface ToolCTA {
 export const blogToolCTAMap: Record<string, ToolCTA> = {
 
   // ── JWT ────────────────────────────────────────────────────────────────────
-  'decode-jwt-token-without-library': {
-    slug: 'jwt-decoder-generator',
-    name: 'JWT Decoder & Generator',
-    description: 'Paste any JWT and decode its header, payload and signature instantly — no library, no backend.',
-    emoji: '🔑',
-    badge: 'Privacy-first',
-  },
   'generate-jwt-token-online-free': {
     slug: 'jwt-decoder-generator',
     name: 'JWT Decoder & Generator',
     description: 'Generate signed JWTs with any algorithm, then inspect them — all client-side.',
     emoji: '🔑',
     badge: 'Free forever',
-  },
-  'what-is-jwt-complete-guide': {
-    slug: 'jwt-decoder-generator',
-    name: 'JWT Decoder & Generator',
-    description: 'See JWT in action — paste a real token and decode its claims right now.',
-    emoji: '🔑',
-    badge: 'No sign-up',
   },
   'jwt-vs-session-cookies-2026': {
     slug: 'jwt-decoder-generator',
@@ -55,32 +41,11 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── JSON ───────────────────────────────────────────────────────────────────
-  'validate-json-format-online': {
-    slug: 'json-yaml-jsonl-converter',
-    name: 'JSON / YAML / JSONL Converter',
-    description: 'Validate, format and convert JSON to YAML or JSONL — one tool, zero install.',
-    emoji: '📋',
-    badge: 'Free forever',
-  },
   'json-formatter-vs-jq': {
     slug: 'json-yaml-jsonl-converter',
     name: 'JSON / YAML / JSONL Converter',
     description: 'Format, minify and transform JSON without jq — works in your browser.',
     emoji: '📋',
-  },
-  'what-is-json-complete-guide': {
-    slug: 'json-yaml-jsonl-converter',
-    name: 'JSON / YAML / JSONL Converter',
-    description: 'Practice with real JSON — format, validate, and convert it right now.',
-    emoji: '📋',
-    badge: 'No sign-up',
-  },
-  'json-to-yaml-converter-offline': {
-    slug: 'json-yaml-jsonl-converter',
-    name: 'JSON / YAML / JSONL Converter',
-    description: 'Convert JSON ↔ YAML ↔ JSONL offline — nothing leaves your browser.',
-    emoji: '📋',
-    badge: 'Offline',
   },
   'json-to-typescript-interface-converter': {
     slug: 'json-to-code-generator',
@@ -94,13 +59,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
     name: 'JSON to Code Generator',
     description: 'Paste JSON and get a ready-to-use Pydantic model in seconds.',
     emoji: '⌨️',
-  },
-  'csv-to-json-nested-objects-converter': {
-    slug: 'csv-json-xml-converter',
-    name: 'CSV / JSON / XML Converter',
-    description: 'Convert CSV to JSON (flat or nested), XML or JSONL — one click, no upload.',
-    emoji: '🔄',
-    badge: 'Privacy-first',
   },
 
   // ── BASE64 & ENCODING ──────────────────────────────────────────────────────

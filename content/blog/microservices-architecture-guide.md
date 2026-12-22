@@ -280,7 +280,7 @@ Use our zero-trust **[JSON Formatter & Validator Tool](/tools/json-formatter/)**
 Built on absolute privacy protocols:
 *   **100% Client-Side Sandbox:** All syntax validation, formatting, and structural checks run entirely inside your browser's local sandbox—no server uploads, zero network telemetry, and no proprietary data leakage.
 *   **Fast Execution:** Compress heavy microservice communication payloads to minimize network bandwidth overhead.
-*   **Integrated Testing Suite:** Works perfectly alongside our **[JWT Decoder](/tools/jwt-decoder/)** to verify service-to-service authentication tokens locally.
+*   **Integrated Testing Suite:** Works perfectly alongside our **[JWT Decoder](/tools/jwt-decoder-generator/)** to verify service-to-service authentication tokens locally.
 
 ---
 

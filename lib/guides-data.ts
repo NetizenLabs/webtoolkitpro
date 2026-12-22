@@ -25,6 +25,11 @@ export interface GuideCluster {
     q: string
     a: string
   }[]
+  // Pillar fields (optional; guides without them render as hubs)
+  leadAnswer?: string
+  author?: string
+  sections?: { heading: string; body: string[] }[]
+  sources?: string[]
 }
 
 export const GUIDES_DATA: GuideCluster[] = [
@@ -34,7 +39,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     description: 'Everything you need to know about JSON Web Tokens. From encoding and decoding to security best practices, expiry handling, and stateless authentication architecture.',
     metaTitle: 'Complete Guide to JSON Web Tokens (JWT) in 2026',
     metaDescription: 'The ultimate technical guide to JWTs. Learn how to securely implement, decode, and manage JSON Web Tokens in modern web applications.',
-    lastUpdated: '2026-06-10',
+    lastUpdated: '2026-12-22',
     icon: 'Key',
     whatYouWillLearn: [
       'The exact structure of a JWT (Header, Payload, Signature)',
@@ -44,14 +49,33 @@ export const GUIDES_DATA: GuideCluster[] = [
       'Security best practices to prevent JWT tampering and XSS attacks'
     ],
     articleSlugs: [
-      'what-is-jwt-complete-guide',
-      'decode-jwt-token-without-library',
-      'generate-jwt-token-online-free',
+      'decode-jwt-without-library',
+      'jwt-decode-without-sending-to-server',
+      'jwt-security-best-practices',
       'jwt-vs-session-cookies-2026',
-      'jwt-token-expiry-error-nodejs'
+      'jwt-token-expiry-error-nodejs',
+      'jwt-decoder-tools-compared'
     ],
     toolSlugs: [
-      'jwt-decoder-generator'
+      'jwt-decoder-generator',
+      'base64-encoder-decoder'
+    ],
+    leadAnswer: 'A JWT (JSON Web Token, RFC 7519) is a signed, URL-safe string of three Base64URL parts — header, payload and signature — that lets a server verify claims like user id and expiry without a session lookup. The payload is readable by anyone, so a JWT proves integrity, not secrecy.',
+    author: 'Abu Sufyan',
+    sources: ['RFC 7519 (JSON Web Token)', 'RFC 7515 (JSON Web Signature)'],
+    sections: [
+      { heading: 'What a JWT is: header, payload, signature', body: [
+        'A compact JWT looks like xxxxx.yyyyy.zzzzz. The header names the signing algorithm (for example HS256 or RS256). The payload carries claims: registered claims such as iss (issuer), sub (subject), aud (audience), exp (expiry) and iat (issued at), plus any custom claims your app adds. The signature is computed over the first two parts with a secret or private key.',
+        'Because header and payload are only Base64URL-encoded, anyone holding the token can decode and read them. Never put passwords or other secrets in a JWT payload. Verification — checking the signature and the exp claim — is what makes the token trustworthy, and it must happen on the server with the algorithm pinned to the one you expect.',
+      ]},
+      { heading: 'Decoding vs verifying', body: [
+        'Decoding is just Base64URL-decoding the first two parts; it needs no key and proves nothing. That is why pasting a production token into a random online decoder is risky: a server-side tool receives a credential that is usually still valid. Decode locally — in your browser console or with a client-side tool — and treat any token you have pasted into a third-party site as compromised.',
+        'Verifying is the server-side step: recompute or check the signature, confirm exp/nbf are in range, and check iss/aud match your service. Libraries such as jsonwebtoken (Node.js) do this; hand-rolled verification is where alg-confusion bugs come from.',
+      ]},
+      { heading: 'Expiry and revocation', body: [
+        'The exp claim is a Unix timestamp. When it passes, verifiers reject the token (Node.js jsonwebtoken throws TokenExpiredError). Short-lived access tokens (minutes) plus refresh tokens are the standard pattern.',
+        'Stateless tokens cannot be deleted server-side. To revoke early you need a denylist, token versioning per user, or very short lifetimes — the trade-off against session cookies is covered in the JWT vs session cookies article below.',
+      ]},
     ],
     quickReference: {
       title: 'Standard JWT Claims (RFC 7519)',
@@ -72,6 +96,14 @@ export const GUIDES_DATA: GuideCluster[] = [
       {
         q: 'How do I invalidate a JWT before it expires?',
         a: 'Because JWTs are stateless, you cannot "delete" them on the server. You must either use short expiration times combined with refresh tokens, or implement a server-side blacklist for revoked tokens.'
+      },
+      {
+        q: 'How do I decode a JWT without a library?',
+        a: 'Split the token on dots, Base64URL-decode the first two parts (replace - with + and _ with /, then pad), and JSON.parse the result. Decoding only reads the claims; it does not verify the signature.'
+      },
+      {
+        q: 'Is it safe to paste my JWT into an online decoder?',
+        a: 'Only if decoding happens entirely in your browser. A JWT is a live credential until it expires, so sending it to a server-side decoder hands that server your session. Prefer a client-side tool or your own console.'
       }
     ]
   },
@@ -81,7 +113,7 @@ export const GUIDES_DATA: GuideCluster[] = [
     description: 'Master JavaScript Object Notation. Discover validation techniques, formatting strategies, and how to convert JSON into YAML, CSV, and Type-Safe code.',
     metaTitle: 'Complete Guide to JSON Formatting, Validation & Conversion',
     metaDescription: 'Master JSON (JavaScript Object Notation). Learn formatting best practices, schema validation, and how to convert JSON to TypeScript, YAML, and CSV.',
-    lastUpdated: '2026-06-10',
+    lastUpdated: '2026-12-22',
     icon: 'Braces',
     whatYouWillLearn: [
       'The strict syntax rules of RFC 8259',
@@ -91,18 +123,35 @@ export const GUIDES_DATA: GuideCluster[] = [
       'The best CLI vs Browser tools for parsing JSON data'
     ],
     articleSlugs: [
-      'what-is-json-complete-guide',
-      'validate-json-format-online',
+      'json-vs-xml-comparison',
+      'json-ld-schema-tutorial',
+      'flattening-nested-json-csv',
       'json-formatter-vs-jq',
-      'json-to-yaml-converter-offline',
-      'json-to-typescript-interface-converter',
-      'json-to-pydantic-model-generator',
-      'csv-to-json-nested-objects-converter'
+      'large-json-formatter-benchmark',
+      'securing-json-apis'
     ],
     toolSlugs: [
+      'json-formatter',
+      'csv-json-xml-converter',
       'json-yaml-jsonl-converter',
-      'json-to-code-generator',
-      'csv-json-xml-converter'
+      'schema-markup-generator'
+    ],
+    leadAnswer: 'JSON (JavaScript Object Notation, RFC 8259) is a text format for structured data built from objects, arrays, strings, numbers, booleans and null. Keys must be double-quoted strings, trailing commas and comments are not allowed, and the same syntax is parsed natively by nearly every programming language.',
+    author: 'Abu Sufyan',
+    sources: ['RFC 8259 (The JSON Data Interchange Format)', 'ECMA-404'],
+    sections: [
+      { heading: 'JSON syntax rules (RFC 8259)', body: [
+        'A JSON value is an object, array, string, number, true, false or null. Object keys are strings in double quotes — single quotes, unquoted keys, trailing commas and comments are all invalid in strict JSON, and they are the most common reasons a parser rejects a file.',
+        'Numbers follow a strict grammar (no leading zeros, no bare decimal point, no NaN or Infinity). Strings support the escapes \\", \\\\, \\/, \\b, \\f, \\n, \\r, \\t and \\uXXXX. Duplicate keys are technically allowed by the grammar but parsers disagree on them; in practice the last value wins, so treat duplicates as a bug.',
+      ]},
+      { heading: 'Validating and formatting JSON', body: [
+        'A formatter pretty-prints valid JSON with indentation; a validator reports whether JSON parses and where it fails. Most "formatter" tools do both: if the input is invalid you get a position error instead of formatted output. When you see an error, check the reported line for a trailing comma, single quotes, or an unescaped quote inside a string first.',
+        'For files in the tens of megabytes, browser formatters that render the whole tree can freeze the tab. Stream or query the file with jq instead, or split it before formatting.',
+      ]},
+      { heading: 'JSON vs YAML, XML and CSV', body: [
+        'JSON is the default for APIs because parsers are universal and the format is unambiguous. YAML trades strictness for human-editable config (and adds indentation footguns). XML still wins where document markup, namespaces or schema validation matter. CSV is flat: converting nested JSON to CSV requires flattening objects with dot notation and deciding how arrays are serialized.',
+        'JSON also appears in spreadsheets: Excel and Google Sheets can import/export JSON via Power Query or Apps Script, but neither treats nested JSON as a first-class table — flatten first, then import.',
+      ]},
     ],
     quickReference: {
       title: 'Valid JSON Data Types',
@@ -123,6 +172,14 @@ export const GUIDES_DATA: GuideCluster[] = [
       {
         q: 'Can I add comments to a JSON file?',
         a: 'Strictly speaking, the JSON standard does not support comments. If you need comments for configuration files, consider using JSONC (JSON with Comments) or YAML.'
+      },
+      {
+        q: 'Why is my JSON invalid?',
+        a: 'The usual causes are trailing commas, single-quoted strings, unquoted keys, comments, or NaN/Infinity values. A validator points at the first position where parsing fails; fix that spot and re-check, since one error can mask later ones.'
+      },
+      {
+        q: 'What is the difference between a JSON formatter and a validator?',
+        a: 'A validator only checks that JSON parses and reports errors. A formatter also re-prints valid JSON with consistent indentation (or minifies it). Most online tools combine both.'
       }
     ]
   },
