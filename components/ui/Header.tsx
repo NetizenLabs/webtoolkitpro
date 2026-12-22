@@ -29,14 +29,14 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a href="/tools/" className="btn hidden sm:inline-flex">
+          <a href="/tools/" className="btn min-h-10 hidden sm:inline-flex">
             Search <span className="kbd ml-1">Ctrl K</span>
           </a>
-          <a href="/submit-tool/" className="btn-primary hidden lg:inline-flex">Submit tool</a>
+          <a href="/submit-tool/" className="btn-primary min-h-10 hidden lg:inline-flex">Submit tool</a>
           <ThemeToggle />
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md text-muted-foreground hover:text-foreground"
             aria-expanded={isOpen}
             aria-label="Toggle navigation menu"
           >
@@ -51,7 +51,7 @@ export default function Header() {
               key={l.href}
               href={l.href}
               onClick={() => setIsOpen(false)}
-              className="py-2.5 text-[15px] text-foreground border-b border-[var(--border)] last:border-0"
+              className="flex items-center min-h-11 text-[15px] text-foreground border-b border-[var(--border)] last:border-0"
             >
               {l.name}
             </a>
