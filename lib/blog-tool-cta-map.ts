@@ -274,13 +274,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── DIFF / TEXT ────────────────────────────────────────────────────────────
-  'what-is-unified-diff': {
-    slug: 'diff-checker',
-    name: 'Diff Checker',
-    description: 'Compare two code blocks or text files and see differences highlighted instantly.',
-    emoji: '📝',
-    badge: 'No upload',
-  },
 
   // ── AI / MODERN WEB ────────────────────────────────────────────────────────
   'ai-first-development-2026': {

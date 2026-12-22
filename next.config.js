@@ -434,6 +434,28 @@ const nextConfig = {
       { source: '/blog/best-online-tools-learning-web-development', destination: '/tools/', permanent: true },
       { source: '/blog/best-online-tools-learning-web-development/', destination: '/tools/', permanent: true },
 
+      // Blog consolidation batch 6: API/UUID/Diff/Accessibility pillars (2026-12-22)
+      { source: '/blog/convert-curl-commands-python-requests', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/convert-curl-commands-python-requests/', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/curl-to-php-curl-guzzle-guide', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/curl-to-php-curl-guzzle-guide/', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/translate-curl-nodejs-fetch-api', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/translate-curl-nodejs-fetch-api/', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/debug-cors-errors-api-testing-online', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/debug-cors-errors-api-testing-online/', destination: '/guides/api-testing/', permanent: true },
+      { source: '/blog/uuid-v4-vs-v7-comparison', destination: '/guides/uuid/', permanent: true },
+      { source: '/blog/uuid-v4-vs-v7-comparison/', destination: '/guides/uuid/', permanent: true },
+      { source: '/blog/uuid-generator-privacy-audit', destination: '/guides/uuid/', permanent: true },
+      { source: '/blog/uuid-generator-privacy-audit/', destination: '/guides/uuid/', permanent: true },
+      { source: '/blog/best-diff-checker-tools-2026', destination: '/guides/diff/', permanent: true },
+      { source: '/blog/best-diff-checker-tools-2026/', destination: '/guides/diff/', permanent: true },
+      { source: '/blog/what-is-unified-diff', destination: '/guides/diff/', permanent: true },
+      { source: '/blog/what-is-unified-diff/', destination: '/guides/diff/', permanent: true },
+      { source: '/blog/web-accessibility-best-practices', destination: '/guides/accessibility/', permanent: true },
+      { source: '/blog/web-accessibility-best-practices/', destination: '/guides/accessibility/', permanent: true },
+      { source: '/compare/canonical-vs-noindex', destination: '/blog/canonical-url-seo-duplicate-content/', permanent: true },
+      { source: '/compare/canonical-vs-noindex/', destination: '/blog/canonical-url-seo-duplicate-content/', permanent: true },
+
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.wtkpro.site' }],
