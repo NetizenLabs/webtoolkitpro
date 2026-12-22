@@ -70,10 +70,24 @@ export function buildUrlsetXml(urls: SitemapUrl[]): string {
 // ─── Data Fetchers ──────────────────────────────────────────────────────────
 
 export function getMainUrls(): SitemapUrl[] {
-  // No lastModified for static/hub/compare/guide pages: there is no real
+  // No lastModified for static/hub/compare pages: there is no real
   // per-page updated date in the source data. The previous values were bulk
   // constants — the build-time `new Date()` (one identical millisecond
   // timestamp shared by every URL) and shared hand-written date literals.
+  // Guides are the exception below: GUIDES_DATA carries a per-guide
+  // `lastUpdated` field that is also rendered on the guide page itself
+  // ("Last Updated: …"), so the sitemap value matches the visible claim.
+  //
+  // Deliberately NOT listed here:
+  // - /brand — the page serves `robots: noindex, nofollow` (internal
+  //   document, app/brand/page.tsx). Listing a noindex URL in the sitemap
+  //   sends contradictory signals (GSC: "Excluded by noindex: 1"). The page
+  //   and its noindex stay as-is; only the sitemap entry goes.
+  // - /pipeline — still a "Coming Soon" stub (app/pipeline/page.tsx), so it
+  //   is kept out of the sitemap until the builder ships, mirroring how
+  //   getToolUrls() excludes isComingSoon tools. The page itself is
+  //   unchanged and remains reachable/indexable via internal links;
+  //   re-add it here at launch.
   const staticUrls: SitemapUrl[] = [
     { url: `${BASE_URL}/`, changeFrequency: 'weekly', priority: 1.0 },
     { url: `${BASE_URL}/tools`, changeFrequency: 'daily', priority: 0.95 },
@@ -84,8 +98,6 @@ export function getMainUrls(): SitemapUrl[] {
     { url: `${BASE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/submit-tool`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE_URL}/ai-visibility`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${BASE_URL}/pipeline`, changeFrequency: 'weekly', priority: 0.6 },
-    { url: `${BASE_URL}/brand`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/disclaimer`, changeFrequency: 'yearly', priority: 0.3 },
@@ -105,11 +117,19 @@ export function getMainUrls(): SitemapUrl[] {
     priority: 0.8,
   }))
 
-  const guideUrls: SitemapUrl[] = GUIDES_DATA.map((guide) => ({
-    url: `${BASE_URL}/guides/${guide.slug}/`,
-    changeFrequency: 'monthly' as const,
-    priority: 0.8,
-  }))
+  const guideUrls: SitemapUrl[] = GUIDES_DATA.map((guide) => {
+    const d = new Date(guide.lastUpdated)
+    return {
+      url: `${BASE_URL}/guides/${guide.slug}/`,
+      // guide.lastUpdated is the same date the guide page displays, so it
+      // is an honest lastmod (currently 2026-06-10 for all five guides —
+      // no freshness is being claimed beyond what the pages already say).
+      // An unparseable value omits lastmod rather than guessing.
+      ...(isNaN(d.getTime()) ? {} : { lastModified: d }),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    }
+  })
 
   return [...staticUrls, ...hubUrls, ...compareUrls, ...guideUrls]
 }
@@ -121,9 +141,12 @@ export function getToolUrls(): SitemapUrl[] {
     .map((tool) => ({
       url: `${BASE_URL}/tools/${tool.slug}/`,
       // No lastmod: config/tools.yaml carries only releaseDate, which is a
-      // batch release stamp (dozens of tools share 2026-05-01 / 2026-05-30),
-      // not a per-tool updated date. Omit until a real updated-date field
-      // exists in the tools data.
+      // batch release stamp (96 of 160 tools share 2026-05-15; the next
+      // largest batches are 2026-05-01 and 2026-05-30), not a per-tool
+      // updated date, and there is no updated/lastUpdated field. Omit
+      // until a real per-tool updated-date field exists in the tools data
+      // — stamping releaseDate (or build time) would claim freshness the
+      // data does not support and would hide real later edits.
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     }))
