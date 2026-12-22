@@ -3091,30 +3091,29 @@ contracts:
   - slug: js-execution-audit
     contractComplete: true
     type: validator
-    intentQueries: [javascript execution time audit, main thread blocking audit, total blocking time checker]
-    leadAnswer: "Simulated audit, not a measurement: this page renders the shared Site Audit Pro component, which waits two seconds and then shows the same hardcoded sample result (overall score 84, SEO 92, Performance 78, Security 100) for any URL you type. It downloads no page, executes no JavaScript and measures no main-thread or Total Blocking Time, so do not use its numbers to judge a real site's script performance."
+    intentQueries: [javascript audit tool, render blocking scripts checker, third party scripts checker]
+    leadAnswer: "Static JavaScript inventory from the real page: our server fetches the raw HTML, lists every external and inline script, classifies loading as blocking, async, defer or module, identifies third-party hosts, and downloads up to 12 script files to measure transfer size. Scripts are never executed, so there is no execution-time or Total Blocking Time figure."
     io:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [site-audit-pro, js-minifier, load-time-estimator]
     related: [site-audit-pro, compression-test, js-minifier, load-time-estimator]
     examples:
-      - title: "Audit any URL"
+      - title: "Audit a script-heavy page"
         input: "https://example.com"
-        output: "After about two seconds: Overall Health Score 84, SEO & Meta 92, Performance 78, Security 100, with fixed pass/warn/fail items such as 'Total Byte Size' failing."
-      - title: "Audit a different or invalid URL"
-        input: "not-a-real-site"
-        output: "The identical score 84 and the identical category items; the input is never fetched or validated, only checked for being non-empty."
+        output: "External/inline counts, blocking vs async/defer/module split, third-party hosts, and a table of scripts sorted by measured transfer size."
+      - title: "Audit a lean page"
+        input: "https://example.com/about"
+        output: "Few or no external scripts, zero render-blocking entries, and inline script bytes reported separately."
     edgeCases:
-      - "There is no script inventory, execution timing, long-task list or TBT figure anywhere in the output; the Performance items are generic labels with preset statuses."
-      - "Because the result never changes, it cannot show improvement after optimising a site, and comparing two URLs with it compares nothing."
-      - "The entered URL is passed to the app's internal audit logger when the sample result is produced, even though no network request is made to the URL itself."
+      - "Scripts injected at runtime by other scripts (tag managers, lazy loaders) do not appear in raw HTML and are not inventoried."
+      - "Only the first 12 external files are downloaded for sizing; the rest are listed without a byte count."
+      - "Size is not execution cost: a small script can still create long tasks. Use Lighthouse for main-thread timings."
     sources: ["web.dev: Total Blocking Time (TBT)", "MDN Web Docs: Long Tasks API"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: resource-priority
     contractComplete: true
     type: generator
@@ -3227,56 +3226,54 @@ contracts:
     contractComplete: true
     type: validator
     intentQueries: [ssl checker certificate expiry, tls certificate checker online, check ssl certificate issuer]
-    leadAnswer: "Simulated checker, not a real inspection: this component never contacts the domain you enter. A single check always reports the same hardcoded certificate (valid, Let's Encrypt R3, RSA 2048-bit, 82 days remaining, fixed serial and dates), and bulk mode invents a random days-left figure per domain with a random chance of 'Connection Refused'. Do not rely on it for expiry monitoring or security decisions."
+    leadAnswer: "Live TLS inspection: our server handshakes with port 443 of the domain you enter and reports the real certificate — issuer, subject, validity dates with a days-remaining countdown, hostname match, chain, key size, fingerprint, and separate TLS 1.2 / TLS 1.3 support probes. Bulk mode checks up to 10 domains."
     io:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [hsts-gen, dns-propagation, whois-lookup]
     related: [hsts-gen, dns-propagation, whois-lookup, domain-age-checker]
     examples:
-      - title: "Check any domain"
+      - title: "Check a domain"
         input: "example.com"
-        output: "After about 1.5 seconds: 'Certificate is Valid', issuer Let's Encrypt R3, RSA 2048-bit, serial 03:4F:A1:9D:E2:B3:C4:D5, TLS 1.2 and TLS 1.3, valid Jan 10 2026 to Apr 10 2026, 82 days remaining."
-      - title: "Check a domain that cannot have that certificate"
-        input: "nonexistent.invalid"
-        output: "The identical valid-certificate result with the same issuer, serial, dates and 82 days, because the input is never resolved or connected to."
+        output: "Verdict with days remaining, issuer and subject, valid-from/until dates, TLS version negotiated, TLS 1.2/1.3 support, SAN list, chain and SHA-256 fingerprint — all from the live certificate."
+      - title: "Check an expired or mismatched certificate"
+        input: "expired.badssl.com"
+        output: "A fail verdict naming the problem (expired, or hostname mismatch) with the actual dates from the presented certificate."
     edgeCases:
-      - "Bulk mode assigns each domain a random 10 to 309 days left and roughly a one-in-five random 'Connection Refused', so re-running the same list gives different answers."
-      - "Hostname mismatch, chain problems, revocation and weak protocols cannot be detected by a component that performs no TLS handshake; verify with your browser's certificate viewer or a real scanner."
-      - "The fixed validity dates are in the past relative to any later reading, yet the result still says valid with 82 days remaining, which is the clearest sign the output is sample data."
+      - "Only port 443 is checked; certificates on other ports or client-certificate setups are out of scope."
+      - "Revocation (OCSP/CRL) is not tested, so a revoked but unexpired certificate can still show as valid."
+      - "Private, reserved and localhost addresses are refused, and domains that do not resolve return a resolution error instead of a result."
     sources: ["RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3", "Let's Encrypt documentation"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: compression-test
     contractComplete: true
     type: validator
     intentQueries: [gzip brotli compression test, check website compression enabled, content encoding checker]
-    leadAnswer: "Simulated test, not a compression check: this page renders the shared Site Audit Pro component, which shows the same hardcoded sample audit (overall score 84, SEO 92, Performance 78, Security 100) for any URL after a two-second pause. It fetches no headers, reads no Content-Encoding and measures no file sizes, so it cannot tell you whether Gzip or Brotli is enabled; the CDN Readiness Tester on this site does inspect the encoding header."
+    leadAnswer: "Measured compression check: our server fetches the URL twice — once refusing compression, once accepting Brotli and Gzip — then compares the HTML document sizes and reads the real Content-Encoding header, so the format and saving percentage are measured on the wire, not estimated."
     io:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [cdn-readiness-tester, http-headers-inspector, site-audit-pro]
     related: [cdn-readiness-tester, http-headers-inspector, site-audit-pro, js-minifier]
     examples:
-      - title: "Test any URL"
+      - title: "Test a compressed site"
         input: "https://example.com"
-        output: "After about two seconds: Overall Health Score 84 with SEO & Meta 92, Performance 78 and Security 100; no compression format, ratio or byte size appears anywhere."
-      - title: "Test an uncompressed or invalid URL"
-        input: "not-a-real-site"
-        output: "The identical sample audit, including 'Minified JS/CSS' passing and 'Total Byte Size' failing, because nothing about the input is examined."
+        output: "Format detected (Brotli or Gzip), uncompressed vs compressed HTML size, saving percentage, Content-Encoding and Vary headers."
+      - title: "Test an uncompressed site"
+        input: "https://example.com/plain"
+        output: "A fail verdict: no Content-Encoding on either fetch and identical document sizes."
     edgeCases:
-      - "There is no Gzip-versus-Brotli detection, no compressed/uncompressed size comparison and no per-resource breakdown, despite the page name."
-      - "Preset item statuses can mislead in both directions: a well-compressed site still sees 'Total Byte Size' fail, and an uncompressed site still sees performance items pass."
-      - "The entered URL is passed to the app's internal audit logger when the sample result is produced, even though the URL itself is never fetched."
+      - "Only the HTML document is measured; CSS, JS and image compression need separate checks."
+      - "Some CDNs vary encoding by user agent or geography, so results reflect what our server was served."
+      - "Documents over 3 MB are capped and the result is flagged as partial."
     sources: ["RFC 9110 HTTP Semantics (Content-Encoding)", "MDN Web Docs: Compression in HTTP", "Brotli compressed data format (RFC 7932)"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: dom-analyzer
     contractComplete: true
     type: validator
@@ -3766,84 +3763,81 @@ contracts:
   - slug: site-audit-pro
     contractComplete: true
     type: validator
-    intentQueries: [site audit demo, website audit simulation, sample seo audit report]
-    leadAnswer: "A demonstration of what a site audit report looks like, not an audit: any non-empty input produces the same hardcoded report after a two-second pause — overall score 84, SEO & Meta 92, Performance 78, Security 100, with the same twelve pass/warn/fail items. The entered URL is never fetched, so the scores say nothing about that site."
+    intentQueries: [website audit tool, seo audit checker, site audit score]
+    leadAnswer: "Real single-page audit: our server fetches the URL and scores 24 checks across SEO/meta, performance signals, security headers and accessibility basics — title, description, headings, canonical, compression, render-blocking scripts, HSTS/CSP and alt text — with every point itemised. The page is not rendered, so there are no Core Web Vitals figures."
     io:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [canonical-checker, heading-visualizer, dom-analyzer]
     related: [canonical-checker, heading-visualizer, dom-analyzer, broken-link-checker]
     examples:
-      - title: "Auditing a real URL"
+      - title: "Audit a homepage"
         input: "https://example.com"
-        output: "Overall Health Score 84; SEO & Meta 92, Performance 78, Security 100, with items such as 'Image Alt attributes' warn and 'Total Byte Size' fail"
-      - title: "Auditing nonsense"
-        input: "not a url at all"
-        output: "Exactly the same score 84 report — the input is not validated or fetched, only checked to be non-empty"
+        output: "Overall score plus SEO & Meta, Performance, Security and Accessibility category scores, each check showing pass/warn/fail, the measured detail and points earned."
+      - title: "Audit a page missing basics"
+        input: "https://example.com/thin-page"
+        output: "Fails or warnings naming the exact gaps found in the raw HTML, such as a missing meta description, no canonical or images without alt text."
     edgeCases:
-      - "Every result is predetermined, including 'SSL Validity' and 'HSTS Header' passes for sites that may have neither; do not quote any figure from this page as a measurement."
-      - "The same component backs the compression-test and js-execution-audit pages, so those pages show this identical sample report rather than compression or JavaScript analysis."
-      - "The entered URL is passed to the site's audit logger even though no audit runs; for a real check use PageSpeed Insights or the individual checker tools linked here."
+      - "JavaScript-rendered content is invisible to this audit: word count and headings come from raw HTML, which is also what crawlers see first."
+      - "Response time is measured from our server, not a lab environment, so treat it as a rough signal rather than TTFB."
+      - "One page per audit; it does not crawl the site or check other URLs for duplicates."
     sources: ["Google PageSpeed Insights documentation", "web.dev: Core Web Vitals"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: broken-link-checker
     contractComplete: true
     type: validator
-    intentQueries: [broken link checker simulation, broken link checker demo, simulated link status checker]
-    leadAnswer: "A simulation of a broken-link report, not a crawler: single mode always returns the same six invented results built from your input (about, contact, missing-page, old-post and two external examples), and bulk mode assigns each pasted URL a random status. No page is fetched and no link on any site is actually checked."
+    intentQueries: [broken link checker, check broken links online, 404 link checker]
+    leadAnswer: "Real link checking: our server fetches the page you enter, extracts its links, and tests up to 50 of them live (HEAD first, GET fallback), reporting HTTP status, redirects with final destinations, and connection errors. Bulk mode checks up to 25 pasted URLs directly."
     io:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [redirect-chain-finder, canonical-checker, sitemap-validator]
     related: [redirect-chain-finder, canonical-checker, sitemap-validator, site-audit-pro]
     examples:
-      - title: "Single mode with any URL"
-        input: "https://example.com"
-        output: "Six rows after two seconds: /about 200, /contact 200, twitter.com/example 200, /missing-page 404, broken-legacy-site.com 503, /old-post 301 — Health Report: 2 broken of 6"
-      - title: "Bulk mode"
+      - title: "Check a page"
+        input: "https://example.com/blog/post"
+        output: "Total links found, how many were checked, broken count, and a row per link with status, anchor text and internal/external label."
+      - title: "Bulk-check URLs"
         input: "Three URLs, one per line"
-        output: "Each URL labelled External with a random status: about 80% chance of 200, otherwise 404 or 503 with equal probability; re-running reshuffles the results"
+        output: "A status row per URL, with redirects showing their final destination and failures naming the connection error."
     edgeCases:
-      - "Results are fabricated, so a healthy site will always show a 404 and a 503 in single mode, and bulk statuses change between runs of the same list."
-      - "Entering a URL with a trailing slash produces double-slash paths such as https://example.com//about in the invented rows."
-      - "For a real check, crawl the site with a desktop spider or check individual URLs with the redirect chain checker, which does fetch server-side."
+      - "One page at a time, capped at 50 links; full-site crawls need a desktop spider."
+      - "Sites that block automated requests may return 403 for links that work in a browser — verify those manually."
+      - "Links added by JavaScript after page load are not in the raw HTML and are not checked."
     sources: ["MDN Web Docs: HTTP response status codes", "Google Search Central: HTTP status codes and network errors"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: pdf-to-text-extractor
     contractComplete: true
     type: converter
     intentQueries: [pdf to text extractor, extract text from pdf, pdf to text online]
-    leadAnswer: "Placeholder demo only: this page does not extract text from your PDF. Choosing any PDF shows the same hard-coded sample report after a 2.5-second delay; the file is never read, parsed or OCRed, so do not use the output as your document's text."
+    leadAnswer: "Real in-browser extraction: the PDF is parsed locally — FlateDecode content streams, text-showing operators and ToUnicode CMaps for subsetted fonts — and the text layer is returned with line breaks, word count, copy and .txt download. The file is never uploaded. Scanned PDFs have no text layer and need OCR."
     io:
       accepts: [application/pdf]
       produces: [text/plain]
       sendTo: [word-counter, rag-optimizer]
     related: [word-counter, character-counter, html-to-markdown, readability-checker]
     examples:
-      - title: "Any PDF gives the same sample"
-        input: "Upload invoice.pdf (application/pdf)"
-        output: "After ~2.5s: '[EXTRACTED CONTENT FROM PDF] Document Title: Annual Financial Report 2025 ...' — identical for every file."
-      - title: "A second, different PDF"
+      - title: "Born-digital report"
+        input: "Upload report.pdf"
+        output: "The document text with line breaks, page count, word and character counts, ready to copy or download as .txt."
+      - title: "Scanned contract"
         input: "Upload scanned-contract.pdf"
-        output: "The same Annual Financial Report 2025 sample again; nothing from the contract appears."
+        output: "A clear no-text-layer message explaining the file needs OCR, instead of fabricated output."
     edgeCases:
-      - "There is no PDF parser or OCR in the component: no PDF.js, no FileReader, no text layer reading. The Download button also has no handler and does nothing."
-      - "Only files whose browser-reported type is exactly application/pdf are accepted; other files are silently ignored with no error message."
-      - "Because the file is never read, nothing is uploaded — but that privacy property comes from the tool not working yet, not from local extraction."
-    sources: ["ISO 32000 PDF specification", "Mozilla PDF.js documentation (not used by this component)"]
+      - "Encrypted/password-protected PDFs cannot be read until protection is removed."
+      - "Columns, tables and hyphenation are approximated: reading order in complex layouts may interleave."
+      - "Files over 25 MB are refused; processing happens entirely on your device."
+    sources: ["ISO 32000 PDF specification", "Mozilla PDF.js documentation"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: text-to-speech-pro
     contractComplete: true
     type: converter
@@ -3983,29 +3977,28 @@ contracts:
     contractComplete: true
     type: validator
     intentQueries: [http headers inspector, check http response headers, security headers checker]
-    leadAnswer: "Demo placeholder only: this page never fetches the URL you enter and does not parse pasted headers. Any input returns the same hard-coded example header set (Vercel, Next.js, HSTS, CSP, ETag) after a delay, so it cannot tell you anything about a real site's headers, caching or security posture."
+    leadAnswer: "Live header inspection: our server fetches the URL and shows the real response headers — status, redirect chain, server, content type, encoding and cache rules — plus a security audit of HSTS, CSP, X-Content-Type-Options, frame protection, referrer and permissions policies with fix advice for each missing header."
     io:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [api-endpoint-verifier, redirect-checker]
     related: [api-endpoint-verifier, redirect-checker, ssl-checker, csp-builder]
     examples:
-      - title: "Any URL, same headers"
-        input: "https://example.com, Fetch Headers"
-        output: "After ~1.5s: 200 OK with server: Vercel, x-powered-by: Next.js, strict-transport-security max-age=63072000, etag W/\"123456789\" and last-modified Wed, 21 Oct 2026 — the fixed sample."
+      - title: "Inspect a homepage"
+        input: "https://example.com"
+        output: "Status and final URL after redirects, the full header list, and pass/warn rows for six security headers with their actual values."
       - title: "Bulk mode"
-        input: "Bulk on, two URLs on separate lines"
-        output: "Two cards, both '200 OK', server Vercel, content-type text/html, powered-by Next.js, regardless of the sites entered."
+        input: "Two URLs on separate lines"
+        output: "A summary row per URL: status, server, encoding and how many of the six security headers are present."
     edgeCases:
-      - "No network request is made and the entered URL is not even validated; a nonsense string gets the same 200 OK sample, including green security-header indicators that say nothing about your site."
-      - "The cache/security analysis panels only read the hard-coded sample object, so their 'insight' text is fixed copy, not an audit."
-      - "Use the API Endpoint Verifier (real proxied request) or your browser DevTools Network tab for actual response headers until this tool is wired to a fetcher."
+      - "Only public hosts on ports 80/443 are fetched, and no cookies or credentials are sent, so authenticated responses cannot be inspected."
+      - "Headers can vary by geography, user agent and cache state; results show what our server received."
+      - "The body is capped at 64 KB because only headers are needed."
     sources: ["RFC 9110 HTTP Semantics (header fields)", "OWASP HTTP Headers Cheat Sheet"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: responsive-checker-pro
     contractComplete: true
     type: validator
@@ -4089,31 +4082,30 @@ contracts:
 
   - slug: authority-simulator
     contractComplete: true
-    type: calculator
-    intentQueries: [domain authority checker, domain authority simulator, backlink impact calculator]
-    leadAnswer: "Placeholder demo only: every domain entered returns the same hard-coded sample (authority score 68, 12.4K backlinks, 45K traffic, github.com/stackoverflow.com/npm.js competitors). Nothing is looked up, no backlink inputs exist, and the numbers are not Moz DA, Ahrefs DR or any real metric for your domain."
+    type: validator
+    intentQueries: [domain health checker, domain signal score, check domain dns https]
+    leadAnswer: "Transparent domain signal score, not Domain Authority: our server checks DNS records, MX/SPF/DMARC email authentication, certificate validity and TLS 1.3, homepage reachability, title and content depth, HSTS, robots.txt and sitemap.xml, then itemises every point in a 0–100 score. Moz DA and Ahrefs DR need proprietary backlink indexes and are not estimated here."
     io:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [domain-age-checker, whois-lookup]
     related: [domain-age-checker, whois-lookup, dns-propagation, keyword-density]
     examples:
-      - title: "Any domain, same score"
-        input: "example.com, Calculate Authority"
-        output: "After ~2s: Authority Score 68, Total Backlinks 12.4K, Est. Traffic 45K, Trust Flow 54, growth chart 40-45-42-55-60-68."
-      - title: "A different domain"
-        input: "a-brand-new-site.example, Calculate Authority"
-        output: "Identical 68 / 12.4K / 45K / 54 sample with the same three competitors; the entered domain is never used."
+      - title: "Check an established domain"
+        input: "example.com"
+        output: "Signal score with pass/warn/fail rows for DNS, email authentication, certificate, homepage, robots.txt and sitemap, plus the underlying records."
+      - title: "Check a bare domain"
+        input: "a-brand-new-site.example"
+        output: "A low score naming exactly what is missing — no MX, no SPF/DMARC, no sitemap — instead of an invented authority number."
     edgeCases:
-      - "There is no data source, logarithmic model or link simulation in the component — the result object is a literal, and referring domains (1.2K), ranking keywords (4.5K) and growth (+12.5%) are set but not even displayed."
-      - "Domain Authority (Moz) and Domain Rating (Ahrefs) are proprietary third-party metrics; Google does not publish or use a domain authority score, and this page cannot estimate either."
-      - "Do not quote these numbers in reports or outreach; use Search Console, server logs and a real backlink index for link-profile decisions."
+      - "The score measures technical setup, not popularity: a new domain can score 100 and a famous one can lose points for missing DMARC."
+      - "sitemap.xml is only probed at the root path; sitemaps declared elsewhere in robots.txt are not followed."
+      - "Backlink and traffic data are not included; use Search Console or a backlink index for link-profile decisions."
     sources: ["Google Search Central: ranking systems guide", "Moz Domain Authority documentation (proprietary metric, not reproduced here)"]
     author: abu-sufyan
     lastReviewed: "2026-12-22"
     index: true
     status: live
-
   - slug: browser-compat-checker
     contractComplete: true
     type: validator

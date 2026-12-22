@@ -4789,7 +4789,7 @@ tools:
         answer: Yes. Developers frequently change their UA string using browser DevTools to simulate how a website looks on a mobile device.
       - question: Is User-Agent parsing reliable?
         answer: For basic analytics, yes. However, modern browsers are pushing towards "User-Agent Client Hints" as a more structured and privacy-friendly alternative to raw UA strings.
-  - name: JS Execution Time Audit (Sim)
+  - name: "JavaScript Script Audit"
     slug: js-execution-audit
     category: Network & Performance
     icon: Activity
@@ -4803,46 +4803,46 @@ tools:
     priority: 7
     releaseDate: '2026-05-15'
     function:
-      primary: Simulate and audit JavaScript execution costs
-      secondary: Identify main-thread blocking segments and TBT impact
+      primary: "Inventory page scripts, sizes and loading behaviour"
+      secondary: "Identify render-blocking and third-party scripts"
     technical:
       input_formats:
         - none
       output_formats:
         - visual-timeline
-      processing: client-side
+      processing: server-side
     meta:
-      title: "JavaScript Execution Audit — Simulated Audit, Not a Real Measurement"
-      description: Estimate and visualize the cost of JavaScript execution on the main thread. Identify potential Total Blocking Time (TBT) issues and optimize your script loading for better Core Web Vitals.
+      title: "JavaScript Audit — Script Size, Blocking & Third-Party Analysis"
+      description: "Inventory every script on a page: external and inline counts, render-blocking vs async/defer/module, third-party hosts and measured transfer sizes."
     content:
-      title: JS Execution Auditor — Optimize Your Script Performance
-      description: Estimate and visualize the cost of JavaScript execution on the main thread. Identify potential Total Blocking Time (TBT) issues and optimize your script loading for better Core Web Vitals.
+      title: "JavaScript Audit — Scripts, Size & Blocking"
+      description: "Inventory every script on a page: external and inline counts, render-blocking vs async/defer/module, third-party hosts and measured transfer sizes."
       keywords:
-        - estimate js execution cost
-        - visualize script processing delay
-        - audit main thread blocking js
-        - optimize total blocking time online
-        - js performance simulation tool
-        - improve fid and inp metrics
-      tldr: Understand the hidden performance cost of your JavaScript and optimize your site's interactivity.
-      entity_definition: JS Execution Time Audit (Sim) is a performance utility focused on the 'Interactivity' pillar of Core Web Vitals. It simulates how different script sizes and execution patterns block the browser's main thread, helping developers understand the relationship between JS weight and metrics like First Input Delay (FID) and Interaction to Next Paint (INP).
-      how_it_works: The tool uses a timing-model based on average CPU speeds to visualize 'Long Tasks' and their impact on a theoretical user interaction timeline.
+        - "javascript audit tool"
+        - "render blocking scripts checker"
+        - "third party scripts checker"
+        - "script size checker"
+      tldr: "See every script a page loads, which ones block rendering, which are third-party, and how many bytes they transfer."
+      entity_definition: "JavaScript Script Audit is a static analysis utility that fetches a page server-side, inventories its external and inline scripts, classifies loading behaviour (blocking, async, defer, module), identifies third-party hosts and measures transfer sizes. It does not execute the page, so it reports no execution time or Total Blocking Time."
+      how_it_works: "Our server fetches the raw HTML, extracts script tags, then downloads up to 12 external script files to measure their compressed transfer size."
       use_cases:
         - Planning JS budgets for heavy frameworks
         - Identifying the cost of third-party tracking scripts
         - Optimizing hydration times for SSR apps
       features:
-        - Main-thread blocking visualization
-        - Preset CPU throttling levels (Mobile vs Desktop)
-        - Calculation of theoretical Total Blocking Time (TBT)
-        - Recommendations for code splitting and deferring
+        - "External and inline script inventory"
+        - "Render-blocking vs async/defer/module classification"
+        - "Third-party host detection"
+        - "Measured transfer sizes for up to 12 files"
       faq:
-        - question: What is a 'Long Task'?
-          answer: In browser performance, any task that takes longer than 50ms is considered a long task because it blocks the user from interacting with the page.
-        - question: Does script size equal execution time?
-          answer: Not necessarily. A small script with a complex loop can block the thread longer than a large script with simple logic.
+        - question: "What is a long task?"
+          answer: "In browser performance, any main-thread task longer than 50 ms is a long task because it blocks interaction. This tool does not execute the page, so it cannot list long tasks; it shows the script weight and loading patterns that usually cause them. Use Lighthouse or a DevTools trace for timings."
+        - question: "Does script size equal execution time?"
+          answer: "Not necessarily. A small script with a complex loop can block the thread longer than a large script with simple logic. Size still matters: every kilobyte must be downloaded, parsed and compiled before it can run, and render-blocking scripts delay first paint."
         - question: "Does this audit actually measure my site's JavaScript?"
-          answer: "No. It is a simulated sample: after a two-second pause it shows the same hardcoded scores (overall 84, Performance 78) for any input, without loading the page or executing any script. For real main-thread and Total Blocking Time figures, run Lighthouse or record a DevTools performance trace."
+          answer: "It measures the real inventory: our server fetches the page, lists every script in the raw HTML, classifies loading (blocking, async, defer, module), identifies third-party hosts and downloads up to 12 external files to measure transfer size. It does not run the scripts, so there is no execution-time or Total Blocking Time figure."
+        - question: "How do I fix render-blocking scripts?"
+          answer: "Add defer to scripts that do not need to run before parsing finishes, use async for independent scripts like analytics, split bundles so routes only load what they use, and remove third-party tags that no longer earn their weight."
       practical_application: Heavy JavaScript execution is the leading cause of poor Interaction to Next Paint (INP) and Total Blocking Time (TBT). Auditing execution chains helps pinpoint long tasks (>50ms) occupying the main thread. Deferring non-critical scripts ensures that user inputs (like clicks) are processed instantly.
       code_blueprints:
         - language: javascript
@@ -4860,8 +4860,8 @@ tools:
               }
             }
     seo:
-      title: JavaScript Execution Auditor — Analyze Main Thread Blocking
-      description: Audit and analyze JavaScript execution times. Identify long tasks that block the main thread, causing poor Interaction to Next Paint (INP) and sluggish web experiences.
+      title: "JavaScript Audit — Script Size & Blocking Analysis"
+      description: "Inventory every script on a page with loading behaviour, third-party hosts and measured transfer sizes."
       keywords:
         - js execution auditor
         - analyze javascript performance
@@ -5573,13 +5573,13 @@ tools:
         - domain
       output_formats:
         - audit-report
-      processing: client-side
+      processing: server-side
     meta:
-      title: "SSL Checker (Simulated) — Sample Certificate Result, Not a Real Check"
-      description: Verify your SSL/TLS certificate's expiration date, issuer, and security strength. Ensure your website's encryption is up to date and trusted by all modern browsers.
+      title: "SSL Checker — Certificate Expiry, Issuer & TLS Version"
+      description: "Check any domain's real SSL/TLS certificate: issuer, expiry countdown, hostname match, chain, key size and TLS 1.2/1.3 support, via a live handshake."
     content:
-      title: SSL Checker — Audit Your HTTPS Security
-      description: Verify your SSL/TLS certificate's expiration date, issuer, and security strength. Ensure your website's encryption is up to date and trusted by all modern browsers.
+      title: "SSL Checker — Audit Your HTTPS Security"
+      description: "Check any domain's real SSL/TLS certificate: issuer, expiry countdown, hostname match, chain, key size and TLS 1.2/1.3 support, via a live handshake."
       keywords:
         - verify ssl certificate expiration online
         - check tls version support
@@ -5600,12 +5600,14 @@ tools:
         - Supported TLS protocol identification
         - Certificate chain validation
       faq:
-        - question: Why is my SSL certificate invalid?
-          answer: "Common real-world causes are expiry, a hostname that does not match the certificate, an incomplete chain, or an untrusted issuer. This page cannot diagnose any of them: it is a simulation that shows the same sample certificate for every domain without connecting to it. Check the certificate in your browser or with a real TLS scanner."
-        - question: What is the difference between SSL and TLS?
-          answer: TLS is the modern, more secure successor to SSL, though the term 'SSL' is still commonly used to refer to both.
+        - question: "Why is my SSL certificate invalid?"
+          answer: "Common causes are expiry, a hostname that does not match the certificate, an incomplete chain, or an untrusted issuer. This checker performs a real TLS handshake and reports which of those applies: expiry countdown, hostname match, chain contents and whether the chain verifies."
+        - question: "What is the difference between SSL and TLS?"
+          answer: "TLS is the modern, more secure successor to SSL, though the term 'SSL' is still commonly used to refer to both. This tool reports the negotiated TLS version and separately probes TLS 1.2 and TLS 1.3 support."
         - question: "Does this checker connect to my domain and read its certificate?"
-          answer: "No. It is a simulation: a single check always shows the same sample certificate (Let's Encrypt R3, 82 days remaining, fixed dates and serial) and bulk mode invents random days-left values. Use your browser's certificate viewer or a real TLS scanner for actual expiry and issuer data."
+          answer: "Yes. Our server opens a TLS connection to port 443 of the domain you enter and reads the certificate it presents, including issuer, validity dates, subject alternative names, serial and SHA-256 fingerprint. Bulk mode checks up to 10 domains, one live handshake each."
+        - question: "Does it check certificate revocation?"
+          answer: "No. OCSP and CRL revocation status are not tested, and only port 443 is checked. For a full configuration grade including cipher suites and known vulnerabilities, use a dedicated TLS scanner."
       practical_application: SSL/TLS certificates enforce data encryption in transit. A lapsed SSL certificate instantly blocks user access via browser 'Your connection is not private' warnings and severely demotes the site in Google rankings. Automated checking ensures Certificate Authorities (like Let's Encrypt) successfully renewed the certificate before the 90-day expiration window.
       code_blueprints:
         - language: bash
@@ -5652,13 +5654,13 @@ tools:
         - url
       output_formats:
         - data-report
-      processing: client-side
+      processing: server-side
     meta:
-      title: "Gzip & Brotli Compression Test — Simulated Result, Not Measured"
-      description: Verify if your website is using Gzip or Brotli compression. Measure the exact file size reduction and ensure your server is optimized for high-performance content delivery.
+      title: "Gzip & Brotli Compression Test — Check Content-Encoding"
+      description: "Fetch any URL twice to verify Brotli or Gzip compression and measure the exact HTML size saving."
     content:
-      title: Compression Tester — Audit Your Content Delivery
-      description: Verify if your website is using Gzip or Brotli compression. Measure the exact file size reduction and ensure your server is optimized for high-performance content delivery.
+      title: "Compression Test — Gzip & Brotli Checker"
+      description: "Fetch any URL twice to verify Brotli or Gzip compression and measure the exact HTML size saving."
       keywords:
         - check if compression is enabled on website
         - test brotli compression online
@@ -5666,9 +5668,9 @@ tools:
         - measure website compression savings
         - optimize content delivery speed
         - check server compression support
-      tldr: Identify if your website is taking advantage of modern compression algorithms to deliver content faster.
-      entity_definition: Gzip & Brotli Compression Tester is a performance utility that identifies whether a web server is compressing assets before sending them to the client. Modern algorithms like Brotli can reduce text-based files (HTML, CSS, JS) by up to 80%, significantly improving Time to Interactive (TTI) and overall page speed.
-      how_it_works: The tool requests a target URL with 'Accept-Encoding' headers and checks the 'Content-Encoding' header in the response to verify compression.
+      tldr: "Verify Brotli or Gzip is actually enabled and see the measured HTML size saving."
+      entity_definition: "Gzip & Brotli Compression Tester fetches a URL twice from the server — once refusing compression, once accepting Brotli and Gzip — then compares the HTML document sizes to measure the real saving and identify the format in use."
+      how_it_works: "Two live fetches with different Accept-Encoding headers; the Content-Encoding header and wire sizes are compared."
       use_cases:
         - Verifying CDN compression settings
         - Optimizing LCP by reducing asset weight
@@ -5679,12 +5681,12 @@ tools:
         - Comparison of compressed vs uncompressed payloads
         - Visual performance optimization tips
       faq:
-        - question: 'Brotli vs Gzip: which is better?'
-          answer: Brotli generally offers better compression ratios for text files, leading to smaller files and faster loads than Gzip.
-        - question: How do I enable compression?
-          answer: "Compression is normally enabled in server configuration (for example nginx gzip/brotli directives or Apache mod_deflate) or in CDN settings. This page cannot verify your setup, because it shows a simulated sample audit and never reads your Content-Encoding header; use the CDN Readiness Tester here, which does inspect that header, or your browser's network panel."
+        - question: "Brotli vs Gzip: which is better?"
+          answer: "Brotli generally achieves better compression ratios for text at comparable CPU cost, especially for static assets compressed once at build time. Gzip is universally supported; Brotli is supported by all modern browsers over HTTPS."
+        - question: "How do I enable compression?"
+          answer: "Compression is enabled in server configuration (nginx gzip/brotli directives, Apache mod_deflate) or CDN settings. After enabling it, run this test: it fetches the URL refusing compression, then accepting Brotli/Gzip, and compares the HTML sizes."
         - question: "Does this test detect Gzip or Brotli on my site?"
-          answer: "No. It displays a simulated sample audit with fixed scores for any URL and never fetches your headers or measures file sizes, so it cannot confirm compression. Check the Content-Encoding response header in DevTools, or use the CDN Readiness Tester on this site, which reads that header."
+          answer: "Yes. It reads the real Content-Encoding header from a live fetch and measures wire size against the uncompressed document, so the saving percentage is measured, not estimated. Only the HTML document is measured — CSS, JS and images need their own check in DevTools."
       practical_application: Gzip and Brotli compression massively reduce the payload size of text-based assets (HTML, CSS, JS) over the network. Brotli specifically provides a 20% denser compression ratio than Gzip. A compression test ensures your edge router or CDN is correctly applying the `Content-Encoding` headers rather than serving raw, uncompressed bytes.
       code_blueprints:
         - language: javascript
@@ -9708,11 +9710,11 @@ tools:
         - pdf
       processing: server-side
     meta:
-      title: "Site Audit Demo — Sample SEO and Performance Report (Simulation)"
-      description: Analyze your website's technical SEO, performance, and accessibility instantly. Get actionable insights to improve Google rankings and Core Web Vitals with our professional auditor.
+      title: "Website Audit — SEO, Performance & Security Score"
+      description: "Audit any URL's raw HTML and response headers: title, meta description, headings, compression, render-blocking scripts, security headers and accessibility basics, scored item by item."
     content:
-      title: "Site Audit Pro (Simulation Demo)"
-      description: Analyze your website's technical SEO, performance, and accessibility instantly. Get actionable insights to improve Google rankings and Core Web Vitals with our professional auditor.
+      title: "Site Audit — SEO, Performance & Security"
+      description: "Audit any URL's raw HTML and response headers: title, meta description, headings, compression, render-blocking scripts, security headers and accessibility basics, scored item by item."
       keywords:
         - site audit pro
         - technical seo audit
@@ -9733,12 +9735,14 @@ tools:
         - Accessibility and Best Practices audit
         - Detailed actionable optimization recommendations
       faq:
-        - question: What are Core Web Vitals?
-          answer: Core Web Vitals are a set of specific factors that Google considers important in a webpage's overall user experience, including loading speed, interactivity, and visual stability.
-        - question: Is this audit as detailed as PageSpeed Insights?
-          answer: "No — this page is a simulation. It fetches nothing and returns the same sample report (score 84) for every input, so none of its figures measure your site. For a real audit use PageSpeed Insights or Lighthouse, and use this site's individual checkers (canonical, headings, DOM, redirects) for the specific items they genuinely fetch or parse."
-        - question: "Why does every site get the same score?"
-          answer: "Because the report is a hardcoded sample: score 84 with the same category scores and pass/warn/fail items for any non-empty input, shown after a two-second pause. The URL is never fetched. Use PageSpeed Insights for measured performance and this site's canonical, heading and DOM checkers for real per-item results."
+        - question: "What are Core Web Vitals?"
+          answer: "Core Web Vitals are Google's user-experience metrics for loading (LCP), interactivity (INP) and visual stability (CLS). This audit does not measure them because it never renders the page; use PageSpeed Insights or Lighthouse for lab and field vitals."
+        - question: "Is this audit as detailed as PageSpeed Insights?"
+          answer: "No, and it does not try to be. It fetches the raw HTML and headers server-side and scores 24 verifiable checks across SEO/meta, performance signals, security headers and accessibility basics, with every point itemised. PageSpeed Insights renders the page and measures real timing."
+        - question: "How is the score calculated?"
+          answer: "Each check earns full points for pass, half for warn and zero for fail; category and overall scores are the percentage of available points. The checklist and points are shown with the results, so the score is fully reproducible from the same HTML."
+        - question: "Why does my JavaScript-heavy page score low on content?"
+          answer: "Word count and headings are read from the raw HTML a crawler receives first. Text that only appears after JavaScript runs is not counted, which is itself a useful signal: if the raw HTML is nearly empty, so is the first impression for crawlers and slow connections."
       practical_application: A comprehensive SEO Site Audit goes beyond meta tags. It involves crawling the DOM to identify broken 404 internal links, missing `alt` attributes on images, and analyzing the text-to-HTML ratio. Fixing these technical debt issues clears the path for Googlebot to allocate maximum crawl budget to your money pages.
       code_blueprints:
         - language: javascript
@@ -10248,8 +10252,8 @@ tools:
         - txt
       processing: server-side
     content:
-      title: "Broken Link Checker (Simulation)"
-      description: Scan your website for dead links and 404 errors. Improve your search rankings and user experience by identifying broken paths instantly.
+      title: "Broken Link Checker"
+      description: "Fetch a page, extract its links and check up to 50 for 404s, connection errors and redirects — or paste up to 25 URLs to check directly."
       entity_definition: |
         The Broken Link Checker is a foundational Technical SEO utility designed for webmasters, content marketers, and SEO specialists. Dead links (404 errors) severely degrade user experience, interrupt the flow of PageRank (link equity), and signal to search engines like Google that a website is poorly maintained. This tool acts as an automated auditor, rapidly scanning a given webpage to extract every internal and external hyperlink, verifying their HTTP status codes to ensure your website architecture remains pristine.
       how_it_works: |
@@ -10265,14 +10269,14 @@ tools:
         - Differentiation between Internal (same domain) and External (off-site) links.
         - Exportable reports for integration into broader SEO audit workflows.
       faq:
-        - question: Why are broken links bad for SEO?
-          answer: "Broken links waste crawl budget, strand visitors on 404 pages and signal poor maintenance, which is why they are worth fixing. Note this page is a simulation: it does not crawl your site or fetch any link, so its 404/503 rows are invented examples, not findings about your pages."
-        - question: What is the difference between a 301 and a 302 redirect?
-          answer: "A 301 is permanent: search engines eventually index the target URL instead of the old one. A 302 is temporary: the old URL stays indexed. Using a 302 for a permanent move can delay or prevent the new URL taking over in the index, so match the status to your intent — the 301 row in this tool's sample results is illustrative only, since no links are actually checked here."
-        - question: Can this tool crawl my entire website at once?
-          answer: "It does not crawl at all: single mode returns the same six invented rows for any input, and bulk mode assigns random statuses to the URLs you paste. To audit a whole site, use a desktop crawler such as Screaming Frog or Sitebulb, or check individual URLs with this site's redirect chain checker, which does fetch server-side."
-        - question: "Why do the results change or always show broken links?"
-          answer: "Because they are simulated. Single mode always lists the same six invented rows (including a 404 and a 503) built from your input, and bulk mode randomises each status, so re-running gives different answers. No URL is fetched; use a real crawler or the redirect chain checker for actual link status."
+        - question: "Why are broken links bad for SEO?"
+          answer: "Broken links waste crawl budget, strand visitors on 404 pages and signal poor maintenance. This checker fetches the page you enter, extracts its links and tests each one live, so the 404 and error rows are real findings about that page."
+        - question: "What is the difference between a 301 and a 302 redirect?"
+          answer: "A 301 is permanent: search engines eventually index the target URL instead of the old one. A 302 is temporary: the old URL stays indexed. Results here flag redirected links with their final destination so you can update the href and skip the hop."
+        - question: "Can this tool crawl my entire website at once?"
+          answer: "It checks one page at a time — up to 50 links per page, or 25 pasted URLs in bulk mode. For a full-site crawl use a desktop spider such as Screaming Frog or Sitebulb; for spot-checking a page after a redesign, this is faster."
+        - question: "Why does a working link show 403?"
+          answer: "Some sites block automated requests or require cookies, so our server-side check gets a 403 even though the link works in your browser. Treat 403s on large platforms as \"verify manually\" rather than definitely broken."
       practical_application: A single broken link (404 Not Found) destroys user trust and heavily penalizes a page's SEO ranking. Because modern websites dynamically load content via React or Vue, standard static crawlers fail to see the links. A robust checker must execute JavaScript and trace hrefs recursively.
       code_blueprints:
         - language: javascript
@@ -10288,8 +10292,8 @@ tools:
               }
             }
     meta:
-      title: "Broken Link Checker Demo — Simulated Link Status Results"
-      description: Scan your website for dead links and 404 errors. Improve your search rankings and user experience by identifying broken paths instantly.
+      title: "Broken Link Checker — Find 404s on Any Page"
+      description: "Fetch a page, extract its links and check up to 50 for 404s, connection errors and redirects — or paste up to 25 URLs to check directly."
     seo:
       title: Broken Link Checker — Find 404 Errors
       description: Scan your website for broken links and 404 errors. Improve user experience and SEO rankings by identifying and fixing dead outgoing and internal URLs.
@@ -10416,8 +10420,8 @@ tools:
         - text
       processing: client-side
     content:
-      title: "PDF to Text Extractor (Demo Placeholder)"
-      description: Safely extract text from PDF files without uploading them to a server. Ideal for developers and researchers handling sensitive documents.
+      title: "PDF to Text Extractor"
+      description: "Extract the text layer from born-digital PDFs locally in your browser. No upload and no OCR — scanned PDFs need an OCR tool."
       entity_definition: |
         The PDF to Text Extractor is a privacy-first document parsing utility engineered for developers, researchers, and legal professionals. The Portable Document Format (PDF) is notoriously difficult to scrape because it acts as an absolute-positioned drawing canvas rather than a semantic text document (like HTML). This tool bridges that gap by delving into the PDF's binary stream, algorithmically extracting the raw text primitives, and flattening them into a clean, searchable, and copy-pasteable string—all while keeping your sensitive documents strictly on your local machine.
       how_it_works: |
@@ -10433,14 +10437,14 @@ tools:
         - 100% client-side execution ensures confidential documents (like tax returns) are never uploaded.
         - Clean, raw text export ready for terminal utilities, code editors, or AI prompting.
       faq:
-        - question: Why does the extracted text sometimes look messy?
-          answer: "In this demo placeholder it is not your text at all: the component never reads the PDF and shows the same hard-coded sample report for every file. Real PDF extraction does produce messy ordering because PDFs position glyphs by coordinates rather than paragraphs, but that is not what is happening here — do not use this output as extracted content."
-        - question: Can it extract text from images or scanned documents?
-          answer: "No — and currently it cannot extract text from any PDF, scanned or born-digital. There is no PDF parser or OCR in the component; choosing a file only triggers a delay and a fixed sample. Use a real PDF text extractor (and OCR for scans) until this tool is implemented."
-        - question: Is it safe to extract text from confidential legal documents?
-          answer: "Your file is not uploaded, but only because it is never read: the component checks the file type, waits, and displays a hard-coded sample. That makes this page safe to open with a confidential file selected, but useless for extracting it — and the sample output must never be mistaken for your document's contents."
-        - question: "When will real extraction work?"
-          answer: "Not in the current build: there is no PDF parser, text-layer reader or OCR in the component, and the Download button has no handler. Until it is implemented, treat the page as a UI placeholder and extract text with a desktop tool or a library such as PDF.js in your own code."
+        - question: "Why does the extracted text sometimes look messy?"
+          answer: "PDFs position glyphs by coordinates rather than paragraphs, so columns, tables and hyphenated lines can interleave when flattened to plain text. This extractor preserves line breaks from the content stream, but reading order in complex layouts is approximated."
+        - question: "Can it extract text from images or scanned documents?"
+          answer: "No. It reads the embedded text layer (including ToUnicode-mapped subset fonts) entirely in your browser. Scanned PDFs have no text layer and need OCR; if no text is found the tool says so instead of inventing output."
+        - question: "Is it safe to extract text from confidential documents?"
+          answer: "Yes — the file is parsed locally in your browser and never uploaded. The 25 MB limit and all processing happen on your device."
+        - question: "What PDFs will not work?"
+          answer: "Password-protected/encrypted PDFs, scanned image PDFs, and files whose text is drawn as vector outlines. Most born-digital PDFs from Word, browsers, LaTeX and report generators extract cleanly."
       practical_application: Legal tech and automated accounting software rely heavily on parsing PDFs. However, standard PDFs are binary files that require complex font mapping. Utilizing PDF.js in the browser allows for client-side Optical Character Recognition (OCR) and text extraction without sending sensitive tax documents to a remote server.
       code_blueprints:
         - language: javascript
@@ -10456,8 +10460,8 @@ tools:
               return textContent.items.map(item => item.str).join(' ');
             }
     meta:
-      title: "PDF to Text Extractor — Demo Placeholder (No Extraction Yet)"
-      description: Safely extract text from PDF files without uploading them to a server. Ideal for developers and researchers handling sensitive documents.
+      title: "PDF to Text Extractor — Extract Text in Your Browser"
+      description: "Extract the text layer from born-digital PDFs locally in your browser. No upload and no OCR — scanned PDFs need an OCR tool."
     seo:
       title: PDF to Text Extractor — Parse Documents Online
       description: Extract raw text from PDF documents instantly. A fast, secure client-side tool to parse paragraphs, tables, and words from complex PDF files without uploading.
@@ -11425,13 +11429,13 @@ tools:
         - txt
       output_formats:
         - json
-      processing: client-side
+      processing: server-side
     meta:
-      title: "HTTP Headers Inspector — Demo Placeholder (Sample Headers Only)"
-      description: Parse, inspect, and audit raw HTTP headers. Extract security policies, cache rules, CORS configurations, and cookies instantly inside your browser.
+      title: "HTTP Headers Inspector — Security & Cache Header Checker"
+      description: "Fetch any URL's real response headers and audit HSTS, CSP, X-Content-Type-Options, frame protection, caching and compression."
     content:
-      title: "HTTP Headers Inspector (Demo Placeholder)"
-      description: Parse, inspect, and audit raw HTTP headers. Extract security policies, cache rules, CORS configurations, and cookies instantly inside your browser.
+      title: "HTTP Headers Inspector"
+      description: "Fetch any URL's real response headers and audit HSTS, CSP, X-Content-Type-Options, frame protection, caching and compression."
       keywords:
         - http headers inspector
         - parse http response headers
@@ -11451,12 +11455,12 @@ tools:
         - Decodes Cookie arrays and custom browser parameters
         - 100% free and runs locally in your browser memory
       faq:
-        - question: Why does it say my CSP is missing?
-          answer: "It cannot say that about your site: this is a demo placeholder that never fetches your URL or parses pasted headers, and always shows the same sample header set — which includes a Content-Security-Policy, HSTS and other headers. For a real check, inspect the response in browser DevTools or send the request with the API Endpoint Verifier."
-        - question: Does this tool proxy my requests?
-          answer: "No request is made at all. The entered URL is not validated or fetched; after a delay the page displays hard-coded sample headers (Vercel/Next.js, fixed ETag and dates) in both single and bulk mode. Nothing about the result describes the site you entered."
+        - question: "Why does it say my CSP is missing?"
+          answer: "Because the live response had no Content-Security-Policy header. The inspector fetches the URL from our server and audits the actual headers, flagging missing HSTS, CSP, nosniff, frame protection, referrer and permissions policies with fix advice for each."
+        - question: "Does this tool proxy my requests?"
+          answer: "Yes — the URL you enter is fetched by our server (public hosts, ports 80/443 only) so the headers shown are the real response headers, including the redirect chain. No cookies or credentials are sent."
         - question: "How can I check a site's real headers today?"
-          answer: "Use your browser DevTools Network tab (select the document request, read Response Headers), curl -I from a terminal, or this site's API Endpoint Verifier, which makes a real proxied request and lists response headers. This inspector page currently shows a fixed sample for every input."
+          answer: "Enter the URL here for the full header list plus security audit, or use browser DevTools (Network tab, document request) and curl -I from a terminal. Bulk mode checks up to 10 URLs and summarises status, server, encoding and security-header coverage."
       practical_application: 'Inspecting HTTP response headers is crucial for debugging caching issues (like stale Cloudflare responses) and verifying security policies. For example, ensuring `X-Frame-Options: DENY` is present protects against Clickjacking attacks, while checking `Strict-Transport-Security` guarantees HSTS enforcement.'
       code_blueprints:
         - language: bash
@@ -11741,7 +11745,7 @@ tools:
         answer: 'If an image adds no informational value (like a background swoosh or a generic divider), you MUST still include the alt attribute, but leave it completely empty: `alt=""`. This explicitly tells the screen reader to skip it.'
       - question: Can bad alt text hurt my SEO?
         answer: Yes. If you "keyword stuff" your alt text (e.g., `alt="cheap shoes buy shoes online discount shoes"`), Google's algorithm will flag it as spam and potentially penalize your page rankings.
-  - name: Domain Authority & Rank Simulator
+  - name: "Domain Signal Checker"
     slug: authority-simulator
     category: SEO Tools
     icon: Sparkles
@@ -11755,45 +11759,45 @@ tools:
     priority: 5
     releaseDate: '2026-05-15'
     function:
-      primary: Simulate how domain authority impacts search rankings
-      secondary: Model link building scenarios for technical SEO campaigns
+      primary: "Score a domain on verifiable technical signals"
+      secondary: "Check DNS, email authentication, certificate and homepage health"
     technical:
       input_formats:
         - txt
       output_formats:
         - json
-      processing: client-side
+      processing: server-side
     meta:
-      title: "Domain Authority Simulator — Demo Placeholder (Sample Numbers Only)"
-      description: Model how adding new backlinks increases your Domain Rating (DR/DA) and search footprint. Simulate competitive link strategies securely online.
+      title: "Domain Signal Checker — DNS, HTTPS & Homepage Health Score"
+      description: "Score a domain on verifiable signals: DNS, SPF/DMARC, certificate health, homepage basics, robots.txt and sitemap. Not Moz DA or Ahrefs DR."
     content:
-      title: "Domain Authority Simulator (Demo Placeholder)"
-      description: Model how adding new backlinks increases your Domain Rating (DR/DA) and search footprint. Simulate competitive link strategies securely online.
+      title: "Domain Signal Checker — Real Signals, Not DA/DR"
+      description: "Score a domain on verifiable signals: DNS, SPF/DMARC, certificate health, homepage basics, robots.txt and sitemap. Not Moz DA or Ahrefs DR."
       keywords:
-        - domain authority simulator
-        - backlink impact calculator
-        - seo rank estimator online
-        - domain rating forecaster
-        - seo authority modeller
-      tldr: Simulate how incoming backlink acquisitions impact overall domain ranking metrics and search visibility.
-      entity_definition: Domain Authority & Rank Simulator is a forecasting SEO utility designed to model the logarithmic curves of domain metrics (like DR and DA). It helps digital marketers estimate how many high-authority referring domains are required to increase authority ratings and successfully compete in high-intent keyword spaces.
-      how_it_works: The tool uses standard SEO logarithmic algorithms to simulate link profile weight distributions, calculating anticipated metric changes based on incoming backlink inputs.
+        - "domain health checker"
+        - "domain signal score"
+        - "dns https checker"
+        - "domain technical audit"
+      tldr: "A transparent domain health score from signals anyone can verify — not Moz DA or Ahrefs DR."
+      entity_definition: "Domain Signal Checker scores a domain out of 100 using only verifiable signals: DNS records, MX/SPF/DMARC email authentication, TLS certificate validity and TLS 1.3 support, homepage reachability and metadata, HSTS, robots.txt and sitemap.xml. It is not Domain Authority (Moz) or Domain Rating (Ahrefs), which require proprietary backlink indexes."
+      how_it_works: "Our server queries DNS, performs a TLS handshake and fetches the homepage, robots.txt and sitemap.xml, then itemises every point in the score."
       use_cases:
         - Estimating the link budget needed to compete with top ranking sites
         - Modeling logarithmic metric growths to set realistic team KPIs
         - Explaining link equity curves to corporate stakeholders
       features:
-        - Logarithmic metrics simulation (DR/DA ranges 0-100)
-        - Adjustable competitor baseline variables
-        - Generates clear visual prediction outputs
-        - Runs instantly with no registrations or credits needed
+        - "DNS, MX, SPF and DMARC checks"
+        - "Certificate expiry and TLS 1.3 verification"
+        - "Homepage title, content and HSTS signals"
+        - "robots.txt and sitemap.xml presence"
+        - "Itemised 0-100 score"
       faq:
-        - question: Is Domain Authority a Google ranking factor?
-          answer: "Correct that Google does not use Moz DA or Ahrefs DR, and this demo does not measure either: the numbers shown are a fixed sample, identical for a brand-new domain and an established one. Do not use them for outreach, valuation or reporting; check Search Console and a real backlink index instead."
-        - question: How is domain rating calculated?
-          answer: "Not by this page: it returns the same hard-coded sample (score 68, 12.4K backlinks, 45K traffic) for every domain, with no lookup and no backlink inputs. Real Domain Rating (Ahrefs) and Domain Authority (Moz) are proprietary scores computed from those companies' link indexes on logarithmic-style scales; neither can be reproduced from a domain name alone here."
+        - question: "Is Domain Authority a Google ranking factor?"
+          answer: "No. Google does not use Moz Domain Authority or Ahrefs Domain Rating; both are proprietary third-party scores from those companies' link indexes. This checker does not estimate either — it scores only signals anyone can verify, itemised point by point."
+        - question: "How is the signal score calculated?"
+          answer: "Checks cover DNS records, MX/SPF/DMARC email authentication, certificate validity and TLS 1.3, homepage reachability, title/description, content depth, HSTS, robots.txt and sitemap.xml. Pass earns full points, warn half, fail zero; the score is the percentage earned."
         - question: "What should I use instead for link-profile data?"
-          answer: "Google Search Console for your own site's links and queries, plus a real backlink index (Ahrefs, Moz, Semrush) for competitor referring domains. This page's score, backlinks, traffic and competitors are a fixed sample and must not be quoted as measurements."
+          answer: "Google Search Console for your own site's links and queries, plus a real backlink index (Ahrefs, Moz, Semrush) for competitor referring domains. Use this score as a technical health baseline, not a link metric."
       practical_application: Domain Authority (DA) is an aggregated metric predicting how well a website will rank. While Google doesn't use DA directly, calculating your backlink profile (DoFollow vs NoFollow) and referring domains against a competitor helps SEO strategists understand the 'link gap' required to overtake them in the SERPs.
       code_blueprints:
         - language: html
@@ -11805,16 +11809,16 @@ tools:
             <!-- Do not pass PageRank (User Generated Content / Ads) -->
             <a href="https://spammy-site.com" rel="nofollow ugc">User Comment</a>
     seo:
-      title: Domain Authority Simulator — Forecast SEO Metrics
-      description: Simulate changes to your Moz Domain Authority (DA). Forecast how acquiring high-quality backlinks will mathematically increase your overall SEO website authority.
+      title: "Domain Signal Checker — DNS, HTTPS & Health Score"
+      description: "Score any domain on verifiable technical signals: DNS, SPF/DMARC, certificate health, homepage basics, robots.txt and sitemap."
       keywords:
         - domain authority simulator
         - calculate moz da
         - forecast domain rating
         - backlink authority calculator
         - seo authority predictor
-      tldr: Simulate the mathematical impact of acquiring new backlinks on your Domain Authority score.
-      entity_definition: The Domain Authority Simulator is a predictive SEO analytics utility. Metrics like Moz's Domain Authority (DA) or Ahrefs' Domain Rating (DR) calculate a website's overall ranking strength on a logarithmic scale from 1 to 100. Because the scale is logarithmic, growing from DA 20 to 30 is significantly easier than growing from DA 70 to 80. This tool allows SEO professionals to input their current authority score and simulate the algorithmic impact of acquiring hypothetical inbound links from various authority tiers.
+      tldr: "Verifiable domain health signals, itemised — not a DA/DR estimate."
+      entity_definition: "Domain Signal Checker is a technical domain health utility. It does not reproduce Moz Domain Authority or Ahrefs Domain Rating."
     faqs:
       - question: Does Google use Domain Authority?
         answer: No. Domain Authority is a proprietary metric invented by third-party software companies (like Moz). Google relies on their own internal algorithms (like PageRank). However, DA remains the most accurate industry proxy for estimating a site's ranking power.
