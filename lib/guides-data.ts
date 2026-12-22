@@ -617,5 +617,136 @@ export const GUIDES_DATA: GuideCluster[] = [
       { q: 'Does .htaccess work on Nginx?', a: 'No. Nginx ignores .htaccess entirely; redirects and headers go in the server block configuration, and changes require a config reload.' },
       { q: 'How do I force HTTPS in .htaccess without a redirect loop?', a: 'Check RewriteCond %{HTTPS} off before redirecting, and behind a CDN or proxy check X-Forwarded-Proto instead, because Apache may see plain HTTP from the proxy even for HTTPS visitors.' }
     ]
+  },
+  {
+    slug: 'performance',
+    title: 'Complete Guide to Web Performance',
+    description: 'Core Web Vitals, TTFB, compression, caching, and API latency: how to measure what users actually feel and fix the slowest part first.',
+    metaTitle: 'Web Performance Guide — Core Web Vitals, TTFB & Compression',
+    metaDescription: 'Fix LCP, CLS, and INP, cut TTFB, enable Brotli, and measure API latency. A practical web performance guide with thresholds and tools.',
+    lastUpdated: '2026-12-22',
+    icon: 'Gauge',
+    whatYouWillLearn: [
+      'Core Web Vitals thresholds: LCP, CLS, and INP at the 75th percentile',
+      'TTFB: what it measures, what is fast, and what inflates it',
+      'Brotli vs gzip and the caching headers that matter',
+      'API and LLM latency: budgets, streaming, and perceived speed',
+      'How to measure with field data instead of one Lighthouse run'
+    ],
+    articleSlugs: [
+      'core-web-vitals-guide',
+      'gzip-brotli-compression-web-performance'
+    ],
+    toolSlugs: [
+      'compression-test',
+      'site-audit-pro',
+      'load-time-estimator',
+      'api-latency-calculator',
+      'critical-css-gen'
+    ],
+    leadAnswer: 'Web performance is three user-felt numbers: LCP (largest content painted, good under 2.5s), CLS (layout shift, good under 0.1), and INP (interaction response, good under 200ms), all judged at the 75th percentile of real visits. Fix them in order of user impact: server response (TTFB) gates LCP, reserved space prevents CLS, and less main-thread JavaScript fixes INP.',
+    author: 'Abu Sufyan',
+    sources: ['web.dev: Core Web Vitals', 'web.dev: Time to First Byte', 'MDN Web Docs: Compression'],
+    sections: [
+      { heading: 'Core Web Vitals: LCP, CLS, INP', body: [
+        'Largest Contentful Paint is usually the hero image or headline. The common fixes are boring and effective: serve the hero in a modern format at the right size, preload it, never lazy-load it, and cut render-blocking CSS and fonts. In Next.js that means next/image with priority on the LCP element and font display swap.',
+        'Cumulative Layout Shift comes from content arriving without reserved space: images without width and height, ads and embeds, web fonts swapping, and banners injected above existing content. Reserve aspect-ratio boxes for media and slots for anything injected.',
+        'Interaction to Next Paint measures how fast the page responds to taps and clicks. Long JavaScript tasks on the main thread are the usual cause; break work up, defer non-critical scripts, and move heavy computation off the interaction path. A perfect lab score with bad field INP still fails users.',
+      ]},
+      { heading: 'TTFB: the server gate', body: [
+        'Time to First Byte is DNS plus connection plus server processing plus first byte transfer. Under 200ms is excellent, under 800ms is the web.dev good threshold. A 3ms TTFB is only possible on a warm edge cache or localhost; real users add network distance, so judge TTFB from field data by region, not one curl from your desk.',
+        'Inflators: uncached database queries per request, redirect chains before the document, cold serverless starts, and no CDN. Fixes: cache HTML at the edge where content allows, keep redirects to one hop, and put static assets on long-lived immutable cache headers.',
+      ]},
+      { heading: 'Compression and caching', body: [
+        'Brotli typically beats gzip by 15 to 25 percent on text at comparable settings, and every modern browser supports it over HTTPS. Enable Brotli first, gzip as fallback, and verify the Content-Encoding header on HTML, CSS, and JS — compression configured but not applied to HTML is a common miss.',
+        'Pair compression with caching: hashed static assets get Cache-Control public, max-age=31536000, immutable; HTML gets short or revalidated caching (ETag or stale-while-revalidate) so deploys are not stuck behind stale pages.',
+      ]},
+      { heading: 'API and LLM latency, and measuring honestly', body: [
+        'For APIs, budget latency per hop and measure p50 and p95, not averages: one slow query or third-party call dominates the tail. Parallelize independent calls, cache idempotent GETs, and set timeouts so a hung dependency cannot hang the page.',
+        'LLM responses are latency-bound by generation: stream tokens so first output appears in hundreds of milliseconds, show progress honestly, and cache deterministic answers. Perceived speed is time to first useful output, not total completion.',
+        'Measure with field data (CrUX, analytics RUM) at the 75th percentile over 28 days for Core Web Vitals, and use lab tools like Lighthouse to debug, not to declare victory. One fast run on office Wi-Fi proves almost nothing about a mid-range phone on 4G.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Performance Thresholds',
+      rows: [
+        { key: 'LCP', value: 'Good under 2.5s (75th percentile)' },
+        { key: 'CLS', value: 'Good under 0.1' },
+        { key: 'INP', value: 'Good under 200ms' },
+        { key: 'TTFB', value: 'Good under 800ms, excellent under 200ms' },
+        { key: 'Compression', value: 'Brotli first, gzip fallback, verify headers' }
+      ]
+    },
+    faqs: [
+      { q: 'What is a good LCP score?', a: 'Under 2.5 seconds at the 75th percentile of real visits is good, 2.5 to 4 seconds needs improvement, and over 4 seconds is poor. Field data counts for rankings, not a single Lighthouse run.' },
+      { q: 'What is a good TTFB?', a: 'Under 800ms is the good threshold and under 200ms is excellent. Judge it from real-user data by region; localhost or warm-cache numbers like 3ms do not represent distant users.' },
+      { q: 'Brotli or gzip?', a: 'Brotli where supported — usually 15 to 25 percent smaller than gzip on text — with gzip as the fallback for older clients. Verify Content-Encoding on the actual HTML response.' },
+      { q: 'Why is my Lighthouse score 100 but rankings and users still suffer?', a: 'Lighthouse is one lab run on fast hardware. Rankings and users use field data across real devices and networks, including INP from real interactions. Check CrUX or RUM at the 75th percentile.' }
+    ]
+  },
+  {
+    slug: 'css',
+    title: 'Complete Guide to Modern CSS',
+    description: 'CSS units (px, rem, em, vw, ch), gradients, architecture that scales, and animation performance — the parts of CSS that decide whether a UI holds together.',
+    metaTitle: 'CSS Guide — Units, Gradients, Architecture & Animation',
+    metaDescription: 'px vs rem vs em, fluid units with clamp, gradient syntax, scalable CSS architecture, and animating without jank. A practical modern CSS guide.',
+    lastUpdated: '2026-12-22',
+    icon: 'Palette',
+    whatYouWillLearn: [
+      'px, rem, em, %, vw/vh, and ch: which unit for which job',
+      'Fluid type and spacing with clamp() instead of breakpoint jumps',
+      'Linear, radial, and conic gradients, and animating them cheaply',
+      'CSS architecture: layers, custom properties, and naming that scales',
+      'Animation performance: transform and opacity vs layout properties'
+    ],
+    articleSlugs: [
+      'px-to-rem-css-accessibility-guide'
+    ],
+    toolSlugs: [
+      'css-generators',
+      'css-formatter-minifier',
+      'css-unit-converter',
+      'px-rem-converter',
+      'color-converter'
+    ],
+    leadAnswer: 'Use rem for font sizes and spacing that should respect the user font-size setting (1rem is 16px by default, so 16px = 1rem and 24px = 1.5rem), px for borders and hairlines, em when a component should scale with its own font size, and clamp() with vw for fluid sizing between a floor and a ceiling. Architecture-wise, cascade layers plus custom properties beat specificity wars.',
+    author: 'Abu Sufyan',
+    sources: ['MDN Web Docs: CSS values and units', 'MDN Web Docs: Using CSS gradients', 'web.dev: Learn CSS'],
+    sections: [
+      { heading: 'Units: px, rem, em, and viewport units', body: [
+        'rem is relative to the root font size, so layouts in rem scale when a user raises their browser font size — that is the accessibility argument for rem typography. em is relative to the element own font size, which compounds when nested; it suits component-internal spacing like button padding tied to button text.',
+        'Viewport units size against the window: vw and vh, with svh, lvh, and dvh variants that account for mobile browser chrome showing and hiding. The ch unit is the width of the 0 glyph, handy for readable line length around 60 to 75ch. Percentages resolve against the containing block, except transforms, which use the element itself.',
+        'Fluid sizing with clamp(min, preferred, max) — for example clamp(1rem, 0.5rem + 2vw, 2rem) — scales smoothly and removes most font-size media queries.',
+      ]},
+      { heading: 'Gradients and animating them', body: [
+        'linear-gradient takes a direction and color stops; radial-gradient spreads from a center point; conic-gradient sweeps around a point, which is how pie charts and color wheels are drawn in pure CSS. Hard stops (two stops at the same position) make stripes and checkerboards.',
+        'Animating background-position on an oversized gradient is cheap; animating the gradient stops themselves forces repaint every frame. For smooth motion, animate transform and opacity, which the compositor handles without layout or paint, and respect prefers-reduced-motion.',
+      ]},
+      { heading: 'Architecture that scales', body: [
+        'Modern CSS architecture is mostly about controlling the cascade: @layer orders reset, base, components, and utilities so later layers win without specificity escalation. Custom properties carry design tokens (color, spacing, radius) and enable theming by redefining variables under a data-theme attribute.',
+        'Naming still matters: a light convention like BEM or utility classes keeps selectors flat and predictable. The failure mode to avoid is deep descendant selectors and !important patches, which make every later change a negotiation with earlier CSS.',
+        'Container queries size components by their container instead of the viewport, which is what component-based design actually wanted from media queries. Use media queries for page layout, container queries for reusable components.',
+      ]},
+      { heading: 'Performance rules', body: [
+        'Animate transform and opacity only; width, height, top, and left trigger layout on every frame. will-change is a hint for known-heavy animations, not a default — overuse costs memory.',
+        'Ship less CSS: remove unused rules, minify, and inline only critical above-the-fold styles. A formatter/minifier pass plus compression usually cuts CSS transfer by well over half.',
+      ]},
+    ],
+    quickReference: {
+      title: 'CSS Units at a Glance',
+      rows: [
+        { key: 'rem', value: 'Root-relative; type and spacing, respects user font size' },
+        { key: 'em', value: 'Element font-relative; component-internal spacing' },
+        { key: 'px', value: 'Borders, hairlines, fixed details' },
+        { key: 'vw / svh / dvh', value: 'Viewport-relative; fluid and full-height layouts' },
+        { key: 'clamp()', value: 'Fluid sizing between floor and ceiling' }
+      ]
+    },
+    faqs: [
+      { q: 'How many px is 1rem?', a: '16px at the default root font size. So 24px = 1.5rem, 32px = 2rem, and 14px = 0.875rem. If the root font size changes, rem values scale with it.' },
+      { q: 'rem or em for font size?', a: 'rem for predictable, accessible sizing that follows the user root setting. em compounds through nesting, so reserve it for spacing inside a component that should scale with that component text.' },
+      { q: 'Why is my gradient animation janky?', a: 'Animating gradient stops or background size repaints every frame. Animate background-position on an oversized gradient, or better, transform and opacity, which run on the compositor.' },
+      { q: 'Do I still need BEM with cascade layers?', a: 'Layers control cascade order; naming controls predictability. Flat, single-class selectors (BEM or utilities) plus layers is the combination that scales without specificity wars.' }
+    ]
   }
 ]

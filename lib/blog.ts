@@ -52,7 +52,7 @@ const INTERNAL_LINKS = [
   { keyword: 'RFC 8259', url: '/guides/json/' },
   { keyword: 'JSON-LD', url: '/tools/schema-markup-generator/' },
   { keyword: 'Edge Runtime', url: '/blog/edge-computing-guide/' },
-  { keyword: 'TTFB', url: '/blog/3ms-ttfb-performance-study/' },
+  { keyword: 'TTFB', url: '/guides/performance/' },
   
   // External Authored
 

@@ -148,12 +148,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
     emoji: '📐',
     badge: 'Instant',
   },
-  'modern-css-architecture': {
-    slug: 'css-formatter-minifier',
-    name: 'CSS Formatter & Minifier',
-    description: 'Beautify or minify your CSS — removes unused whitespace and comments.',
-    emoji: '✨',
-  },
   'wcag-color-contrast-requirements-2026': {
     slug: 'color-contrast',
     name: 'Color Contrast Checker',
@@ -265,12 +259,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── PERFORMANCE & WEB ──────────────────────────────────────────────────────
-  '3ms-ttfb-performance-study': {
-    slug: 'api-latency-calculator',
-    name: 'API Latency Calculator',
-    description: 'Calculate real-world API response time budgets and TTFB targets.',
-    emoji: '📊',
-  },
   'gzip-brotli-compression-web-performance': {
     slug: 'site-audit-pro',
     name: 'Site Audit Pro',

@@ -111,7 +111,7 @@ export function getMainUrls(): SitemapUrl[] {
     priority: 0.85,
   }))
 
-  const REDIRECTED_COMPARE = new Set(['json-formatter-vs-jq', 'jwt-vs-session-cookies', '301-vs-302-vs-307', 'bcrypt-vs-argon2'])
+  const REDIRECTED_COMPARE = new Set(['json-formatter-vs-jq', 'jwt-vs-session-cookies', '301-vs-302-vs-307', 'bcrypt-vs-argon2', 'gzip-vs-brotli', 'px-vs-rem-vs-em'])
   const compareUrls: SitemapUrl[] = COMPARE_DATA.filter((comp) => !REDIRECTED_COMPARE.has(comp.slug)).map((comp) => ({
     url: `${BASE_URL}/compare/${comp.slug}`,
     changeFrequency: 'monthly' as const,
