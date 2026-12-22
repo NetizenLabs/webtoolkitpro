@@ -406,3 +406,17 @@ Built on absolute privacy principles:
 ### About The Author
 
 **Abu Sufyan** is an enterprise systems engineer, web performance architect, and developer tooling designer based in Lahore, Punjab. He specializes in V8 execution benchmarking, React hook design, and semantic SEO architectures. You can review his open-source work on [Github](https://github.com/abusufyan-netizen) or check his personal portfolio website at [abusufyan.xyz](https://abusufyan.xyz).
+
+
+## llms.txt vs robots.txt
+
+They solve opposite problems. **robots.txt** is an access-control file: it tells crawlers what they may not fetch, per user-agent, and every major search and AI crawler honors it. **llms.txt** is a reading guide: a curated, Markdown-formatted map of your most important pages for AI systems, with no enforcement mechanism and no guarantee any crawler uses it.
+
+| | robots.txt | llms.txt |
+|---|---|---|
+| Purpose | Block/allow crawling | Point AI systems at key content |
+| Format | User-agent rules | Markdown links + summaries |
+| Honored by | Search + AI crawlers | Proposal; adoption varies |
+| Effect on indexing | Controls crawl, not index | None directly |
+
+Publish both: robots.txt for control (build it with the [Robots.txt Toolkit](/tools/robots-txt-toolkit/)), llms.txt for discoverability (generate it with the [llms.txt Generator](/tools/llms-txt-generator/)).
