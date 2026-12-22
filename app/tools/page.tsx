@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import ToolsClient from './ToolsClient'
 import { getTools } from '@/lib/tools'
 import { TOOL_COUNT } from '@/lib/constants'
+import PersonalizationDashboard from '@/components/tools/PersonalizationDashboard'
 
 export const metadata: Metadata = {
   title: 'Developer Tools Directory | WebToolkit Pro',
@@ -57,6 +58,9 @@ export default function ToolsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <div className="max-w-[1200px] mx-auto px-6">
+        <PersonalizationDashboard allTools={tools.map((t) => ({ slug: t.slug, name: t.name }))} />
+      </div>
       <Suspense>
         <ToolsClient initialTools={tools} />
       </Suspense>

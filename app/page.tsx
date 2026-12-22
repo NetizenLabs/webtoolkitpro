@@ -4,6 +4,7 @@ import { Metadata } from 'next'
 import { getTools } from '@/lib/tools'
 import { CATEGORY_MAP } from '@/lib/categories'
 import { TOOL_COUNT } from '@/lib/constants'
+import PersonalizationDashboard from '@/components/tools/PersonalizationDashboard'
 
 export const dynamic = 'force-static'
 
@@ -59,7 +60,7 @@ export default function Home() {
         </h1>
         <p className="text-[17px] leading-relaxed text-muted-foreground mb-7 max-w-[640px]">
           Formatters, converters, validators and generators for everyday development
-          work. Input is processed on your device and is not uploaded.
+          work. Most tools process input on your device; server-check tools say so on the page.
         </p>
         <form action="/tools/" method="get" role="search" className="max-w-[560px]">
           <label htmlFor="home-search" className="sr-only">Search tools</label>
@@ -87,6 +88,8 @@ export default function Home() {
           ))}
         </p>
       </section>
+
+      <PersonalizationDashboard allTools={tools.map((t) => ({ slug: t.slug, name: t.name }))} />
 
       {/* Frequently used: query-cluster tools */}
       <section className="py-10 border-t border-[var(--border)]" aria-labelledby="frequently-used">
@@ -163,6 +166,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Guides: pillar internal links */}
+      <section className="py-10 border-t border-[var(--border)]" aria-labelledby="guides-h">
+        <div className="flex items-baseline justify-between mb-5">
+          <h2 id="guides-h" className="text-xl font-semibold tracking-[-0.02em]">Guides</h2>
+          <Link href="/guides/" prefetch={false} className="text-[13px] text-muted-foreground hover:text-foreground">
+            All guides →
+          </Link>
+        </div>
+        <div className="hairline-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ['JSON', '/guides/json/', 'Formatting, validation and conversion'],
+            ['JWT', '/guides/jwt/', 'Structure, decoding vs verification, expiry'],
+            ['Regex', '/guides/regex/', 'Flags, multiline matching and debugging'],
+            ['SEO', '/guides/seo/', 'Meta tags, sitemaps and structured data'],
+            ['Cron', '/guides/cron/', 'Schedules, dialects and silent failures'],
+            ['Favicon', '/guides/favicon/', 'Sizes, formats and cache traps'],
+          ].map(([name, href, desc]) => (
+            <Link key={href} href={href} className="block p-[18px] min-h-[96px]">
+              <h3 className="text-sm font-medium tracking-[-0.01em] mb-1.5">{name} guide</h3>
+              <p className="text-[13px] leading-normal text-muted-foreground">{desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Plain-language SEO copy, kept honest */}
       <section className="py-10 border-t border-[var(--border)]" aria-labelledby="about-wtk">
         <h2 id="about-wtk" className="text-xl font-semibold tracking-[-0.02em] mb-4">What is WebToolkit Pro?</h2>
@@ -202,7 +230,7 @@ export default function Home() {
                 name: 'Is my data uploaded when I use a tool?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'No. Tools process input locally in your browser; pasted data is not sent to a server.',
+                  text: 'Most tools process input locally in your browser. Tools that must check a live URL or domain say so on the page before you run them.',
                 },
               },
             ],

@@ -6,7 +6,7 @@ import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 
 export const metadata: Metadata = {
   title: 'Pricing — Everything Free | WebToolkit Pro',
-  description: `All ${TOOL_COUNT} developer tools on WebToolkit Pro are free — no signup, no upload, no payment, nothing gated. Every tool runs client-side in your browser, free forever.`,
+  description: `All ${TOOL_COUNT} developer tools on WebToolkit Pro are free — no signup, no payment, nothing gated. Most tools run client-side in your browser, free forever.`,
   alternates: {
     canonical: 'https://wtkpro.site/pricing/',
   },
@@ -24,7 +24,7 @@ const structuredData = {
   "name": "WebToolkit Pro",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Any",
-  "description": `All ${TOOL_COUNT} developer tools free — no signup, no upload, no payment. Every tool runs client-side in your browser.`,
+  "description": `All ${TOOL_COUNT} developer tools free — no signup, no payment. Most tools run client-side in your browser.`,
   "url": "https://wtkpro.site/",
   "offers": {
     "@type": "Offer",
@@ -68,7 +68,7 @@ export default function PricingPage() {
             <Lock className="w-8 h-8 text-rose-500 mb-4" />
             <h3 className="text-lg font-bold mb-3 text-foreground">Zero Cloud Leakage</h3>
             <p className="text-sm text-muted-foreground">
-              Browser extensions and online JSON formatters are notorious for leaking proprietary DB strings and JWT tokens. Every WebToolkit Pro tool processes everything 100% locally in your browser. Your data never hits a server.
+              Browser extensions and online JSON formatters are notorious for leaking proprietary DB strings and JWT tokens. Most WebToolkit Pro tools process everything locally in your browser. Tools that check a live URL or domain say so on the page.
             </p>
           </div>
 

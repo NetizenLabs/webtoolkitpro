@@ -2,6 +2,8 @@ import React from 'react'
 import Link from '@/components/ui/NativeLink'
 import ToolRenderer from '@/components/tools/ToolRenderer'
 import PilotPipelineBar from '@/components/tools/PilotPipelineBar'
+import ToolPersonalizationClient from '@/components/tools/ToolPersonalizationClient'
+import ShareToolButton from '@/components/tools/ShareToolButton'
 import type { PipelineTarget } from '@/components/tools/PilotPipelineBar'
 import type { ToolContract, ToolFAQ } from '@/types/tool'
 
@@ -268,6 +270,10 @@ export default function PilotToolLayout({
         <p className="text-[15px] m-0" style={muted}>
           {contract.leadAnswer}
         </p>
+        <div className="flex flex-wrap items-center gap-2 mt-4">
+          <ToolPersonalizationClient slug={slug} name={name} />
+          <ShareToolButton slug={slug} name={name} />
+        </div>
       </div>
 
       {/* Tool UI above the fold. data-pilot-tool scopes pipeline capture and
@@ -370,6 +376,20 @@ export default function PilotToolLayout({
         {contract.sources.length > 0 && (
           <p className="m-0 mb-2">Sources: {contract.sources.join(' · ')}</p>
         )}
+        <p className="m-0 mb-2">
+          More in{' '}
+          <Link href={`/tools/hub/${categorySlug}/`} className="hover:underline" style={{ color: 'var(--foreground)' }}>
+            {category}
+          </Link>{' '}
+          ·{' '}
+          <Link href="/guides/" className="hover:underline" style={{ color: 'var(--foreground)' }}>
+            Guides
+          </Link>{' '}
+          ·{' '}
+          <Link href="/blog/" className="hover:underline" style={{ color: 'var(--foreground)' }}>
+            Blog
+          </Link>
+        </p>
         <p className="m-0">
           Written/reviewed by{' '}
           <Link href="/author/" className="hover:underline" style={{ color: 'var(--foreground)' }}>
