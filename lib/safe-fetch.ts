@@ -404,7 +404,7 @@ async function probeTlsVersion(hostname: string, ip: string, version: tls.Secure
 function nameToRecord(name: tls.Certificate | undefined): Record<string, string> {
   const out: Record<string, string> = {}
   if (!name) return out
-  for (const [key, value] of Object.entries(name as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(name as unknown as Record<string, unknown>)) {
     if (typeof value === 'string') out[key] = value
     else if (Array.isArray(value)) out[key] = value.filter((v) => typeof v === 'string').join(', ')
   }
