@@ -64,3 +64,22 @@ By contributing, you not only help the open-source community but also gain expos
 <div align="center">
   <i>Engineered with precision by <a href="https://abusufyan.xyz/">Abu Sufyan</a>.</i>
 </div>
+
+---
+
+## 🔎 IndexNow (Bing / Yandex / Naver / Seznam)
+
+This site notifies [IndexNow](https://www.indexnow.org/) participating search engines when pages change. Google does not participate; submission is a crawl hint, not an indexing guarantee.
+
+- **Key file:** `public/6d189025483f441e958ab690ecd9d797.txt` — Next.js serves `public/` at the site root, so it is reachable at `https://wtkpro.site/6d189025483f441e958ab690ecd9d797.txt` and contains only the key. The key is public by design (not a secret), but **the file must stay in place**: if it disappears or its contents change, IndexNow submissions are rejected.
+- **Ping script:** `scripts/indexnow-ping.mjs` (Node 18+, no dependencies). It fetches the live `https://wtkpro.site/sitemap.xml`, parses URLs and `<lastmod>` values, and POSTs them to `https://api.indexnow.org/indexnow`, which relays to all participating engines — notify one endpoint only.
+- **When to run:** after a deploy is live, never during the build, so the key file and submitted URLs are reachable. Run manually, or from a Vercel deploy hook / post-deploy step outside this repo (no GitHub workflow is used):
+
+  ```bash
+  node scripts/indexnow-ping.mjs --dry-run           # preview only, submits nothing
+  node scripts/indexnow-ping.mjs                     # submit all sitemap URLs
+  node scripts/indexnow-ping.mjs --since 2026-12-22  # only URLs with <lastmod> on/after that date
+  ```
+
+- **Verify:** confirm the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/) (it can import verified properties from Google Search Console), then check the IndexNow report there for submission receipts. Data typically appears ~48 hours after adding a site.
+- **Note:** `scripts/submit-indexnow.js` is the older local-URL-list submitter; prefer `indexnow-ping.mjs` (sitemap-driven, `--dry-run`, single shared endpoint) and do not run both for the same deploy.
