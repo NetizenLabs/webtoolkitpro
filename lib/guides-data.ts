@@ -494,7 +494,6 @@ export const GUIDES_DATA: GuideCluster[] = [
         a: 'The system timezone of the machine (often UTC on servers). Kubernetes CronJobs default to the controller timezone unless timeZone is set. Always confirm before scheduling around business hours.'
       }
     ]
-  }
   },
   {
     slug: 'favicon',
