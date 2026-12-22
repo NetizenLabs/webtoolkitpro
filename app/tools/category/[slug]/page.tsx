@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getToolsByCategory } from '@/lib/tools'
@@ -44,11 +44,16 @@ export default function CategoryPillarPage({ params }: Props) {
         </p>
       </div>
 
-      <ToolsClient 
-        initialTools={tools} 
-        isSubPage={true} 
-        title={`${categoryName} Suite`} 
-      />
+      {/* ToolsClient reads useSearchParams (Phase 2 ?q= search); without a
+          Suspense boundary, static generation of category pages fails with
+          missing-suspense-with-csr-bailout and the whole deploy breaks. */}
+      <Suspense>
+        <ToolsClient
+          initialTools={tools}
+          isSubPage={true}
+          title={`${categoryName} Suite`}
+        />
+      </Suspense>
     </main>
   )
 }
