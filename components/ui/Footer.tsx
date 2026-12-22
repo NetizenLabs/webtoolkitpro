@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from '@/components/ui/NativeLink'
 import Logo from './Logo'
+import CookieSettingsButton from './CookieSettingsButton'
 
 const COLUMNS: { title: string; links: { name: string; href: string; external?: boolean }[] }[] = [
   {
@@ -23,6 +24,17 @@ const COLUMNS: { title: string; links: { name: string; href: string; external?: 
       { name: 'Generators', href: '/tools/hub/generators/' },
       { name: 'Network & Performance', href: '/tools/hub/network-performance/' },
       { name: 'Content Utilities', href: '/tools/hub/content-utilities/' },
+    ],
+  },
+  {
+    title: 'Guides',
+    links: [
+      { name: 'JSON Guide', href: '/guides/json/' },
+      { name: 'JWT Guide', href: '/guides/jwt/' },
+      { name: 'Regex Guide', href: '/guides/regex/' },
+      { name: 'SEO Guide', href: '/guides/seo/' },
+      { name: 'Cron Guide', href: '/guides/cron/' },
+      { name: 'All guides', href: '/guides/' },
     ],
   },
   {
@@ -55,7 +67,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-[var(--border)] mt-6">
       <div className="max-w-[1200px] mx-auto px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-7 gap-8">
           <div className="col-span-2">
             <Link href="/" aria-label="WebToolkit Pro home" className="inline-block rounded-md">
               <Logo />
@@ -100,6 +112,7 @@ export default function Footer() {
           <a href="/privacy/" className="hover:text-foreground">Privacy</a>
           <a href="/terms/" className="hover:text-foreground">Terms</a>
           <a href="/disclaimer/" className="hover:text-foreground">Disclaimer</a>
+          <CookieSettingsButton />
           <a href="/feed.xml" className="hover:text-foreground">RSS</a>
           <a href="https://github.com/NetizenLabs/webtoolkitpro" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">GitHub</a>
           <a href="mailto:hello@wtkpro.site" className="hover:text-foreground">hello@wtkpro.site</a>

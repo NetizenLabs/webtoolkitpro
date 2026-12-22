@@ -111,7 +111,7 @@ export default function SubmitToolPage() {
           {[
             { title: 'Community Driven', desc: 'We prioritize tools based on your feedback and real-world needs.', icon: MessageSquare, color: 'text-blue-500' },
             { title: 'Open Spec', desc: 'Every tool we build follows strict RFC and NIST security standards.', icon: Code2, color: 'text-indigo-500' },
-            { title: 'Security First', desc: 'We only build zero-knowledge, 100% client-side utilities.', icon: ShieldCheck, color: 'text-[#00D4B4]' },
+            { title: 'Security First', desc: 'We build client-side utilities first, and label server checks honestly.', icon: ShieldCheck, color: 'text-[#00D4B4]' },
           ].map((item, i) => (
             <div key={i} className="bg-white dark:bg-[#0D1526] p-8 rounded-[12px] border border-gray-100 dark:border-[#1E2D47] hover:border-[#00D4B4]/30 transition-all duration-300 flex flex-col items-center text-center shadow-sm">
               <div className="w-12 h-12 bg-gray-50 dark:bg-[#0B1120] rounded-[10px] flex items-center justify-center mb-6 shadow-lg border border-gray-100 dark:border-[#1E2D47]">
@@ -185,7 +185,7 @@ export default function SubmitToolPage() {
               When you submit a tool concept through this form, your proposal is directly routed to our core engineering lab. We evaluate every single submission against three critical criteria: <strong>Utility</strong> (Does this solve a genuine pain point?), <strong>Client-Side Feasibility</strong> (Can this be executed entirely in the browser using WebAssembly or Web Workers without server latency?), and <strong>Security</strong> (Can we process the inputs without storing any sensitive user data?).
             </p>
             <p>
-              If your tool concept passes our evaluation matrix, it will be added to our public development roadmap. All of our accepted tools are built to strict ISO/IEC and SOC-2 guidelines to guarantee zero-logging data privacy. We never monetize through gated features or subscriptions, ensuring the global developer community retains 100% free access to high-performance enterprise-grade utilities.
+              If your tool concept passes our evaluation matrix, it will be added to our public development roadmap. Accepted tools run client-side where possible, and any tool that needs a server check says so plainly on its page. The suite stays free with no gated features.
             </p>
             <p>
               By contributing your ideas, you are actively helping us map the future landscape of accessible, high-speed engineering tools. If your suggestion gets implemented, we typically reach out via email to notify you before launch, and we are happy to offer contributor credit for your visionary insight.

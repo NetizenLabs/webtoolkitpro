@@ -10,28 +10,17 @@ import { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/react'
 // @ts-ignore
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { getLatestTool } from '@/lib/tools'
-import dynamic from 'next/dynamic'
-import { cache } from 'react'
 import { PipelineProvider } from '@/contexts/PipelineContext'
 import { AuditLoggerProvider } from '@/contexts/AuditLoggerContext'
 import { SubscriptionProvider } from '@/contexts/SubscriptionContext'
 import CommandBar from '@/components/ui/CommandBar'
+import KeyboardShortcuts from '@/components/ui/KeyboardShortcuts'
+import ServiceWorkerRegister from '@/components/ui/ServiceWorkerRegister'
 import { getTools } from '@/lib/tools'
 import WebMCPProvider from '@/components/tools/WebMCPProvider'
 import DesktopLicenseGuard from '@/components/auth/DesktopLicenseGuard'
 import { generateOrganizationSchema, generateWebSiteSchema } from '@/lib/seo/schema'
 import { TOOL_COUNT } from '@/lib/constants'
-
-// Lazy-load non-critical UI so it doesn't block the initial render / LCP
-const NewContentNotification = dynamic(
-  () => import('@/components/ui/NewContentNotification'),
-  { ssr: false }
-)
-
-// cache() memoizes getLatestTool per request so calling it in layout
-// doesn't re-parse the tools catalog multiple times per render tree
-const getLatestToolCached = cache(getLatestTool)
 
 const inter = Inter({ 
   subsets: ['latin'], 
@@ -121,7 +110,7 @@ export const metadata: Metadata = {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
     'apple-mobile-web-app-title': 'WebToolkit Pro',
-    'theme-color': '#0D1117',
+    'theme-color': '#08090a',
     'color-scheme': 'light dark',
   },
   manifest: '/manifest.json',
@@ -142,14 +131,6 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
-  const latestTool = getLatestToolCached()
-  const latestItem = latestTool ? {
-    name: latestTool.name,
-    slug: latestTool.slug,
-    type: 'tool' as const,
-    date: latestTool.releaseDate || ''
-  } : null
-
   // Map minimal tools for the client-side CommandBar to prevent huge hydration payload
   const allTools = getTools().map(t => ({
     slug: t.slug,
@@ -210,26 +191,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
             __html: JSON.stringify(generateWebSiteSchema()),
           }}
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                  for(let registration of registrations) {
-                    registration.unregister().then(function(boolean) {
-                      console.log('Successfully unregistered corrupted Service Worker!');
-                    });
-                  }
-                });
-              }
-            `,
-          }}
-        />
       </head>
       <body className="font-sans bg-background text-foreground antialiased transition-colors duration-300">
         <a 
           href="#main-content" 
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-[#00D4B4] text-[#0B1120] px-4 py-2 rounded-md font-bold z-[300] outline-none"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-[var(--primary)] text-[var(--primary-foreground)] px-4 py-2 rounded-md font-bold z-[300] outline-none"
         >
           Skip to main content
         </a>
@@ -245,7 +211,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
               <CommandBar tools={allTools} />
               <CookieConsent />
-              <NewContentNotification latestItem={latestItem} />
+              <KeyboardShortcuts />
+              <ServiceWorkerRegister />
               <WebMCPProvider />
             </PipelineProvider>
           </AuditLoggerProvider>

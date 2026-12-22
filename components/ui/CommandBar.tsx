@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Command, X, Zap } from 'lucide-react'
-import DynamicIcon from './DynamicIcon'
+import { Search, X } from 'lucide-react'
 import { TOOL_COUNT } from '@/lib/constants'
+import { usePersonalization } from '@/hooks/usePersonalization'
 
 interface MinimalTool {
   slug: string
@@ -15,29 +15,30 @@ interface MinimalTool {
   tags: string[]
 }
 
-interface CommandBarProps {
-  tools: MinimalTool[]
-}
-
-export default function CommandBar({ tools }: CommandBarProps) {
+/** Ctrl/⌘K tool search (v2): multi-term ranked, favorites/recents when empty. */
+export default function CommandBar({ tools }: { tools: MinimalTool[] }) {
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
+  const { favorites, recents } = usePersonalization()
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setIsOpen((prev) => !prev)
       }
-      if (e.key === 'Escape') {
-        setIsOpen(false)
-      }
+      if (e.key === 'Escape') setIsOpen(false)
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    const onOpen = () => setIsOpen(true)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('wtk:open-search', onOpen)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('wtk:open-search', onOpen)
+    }
   }, [])
 
   useEffect(() => {
@@ -48,136 +49,121 @@ export default function CommandBar({ tools }: CommandBarProps) {
     }
   }, [isOpen])
 
-  // Simple heuristic/keyword routing engine
-  const filteredTools = search.trim() === '' ? [] : tools.filter(tool => {
-    const term = search.toLowerCase()
-    if (tool.name.toLowerCase().includes(term)) return true
-    if (tool.description.toLowerCase().includes(term)) return true
-    if (tool.category.toLowerCase().includes(term)) return true
-    if (tool.tags.some(tag => tag.toLowerCase().includes(term))) return true
-    return false
-  }).slice(0, 5)
+  const bySlug = new Map(tools.map((t) => [t.slug, t]))
+  const emptyList = [...favorites, ...recents.filter((s) => !favorites.includes(s))]
+    .map((s) => bySlug.get(s))
+    .filter(Boolean)
+    .slice(0, 8) as MinimalTool[]
 
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [search])
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const filteredTools =
+    terms.length === 0
+      ? emptyList
+      : tools
+          .filter((tool) => {
+            const haystack = `${tool.name} ${tool.slug} ${tool.category} ${tool.description} ${tool.tags.join(' ')}`.toLowerCase()
+            return terms.every((term) => haystack.includes(term))
+          })
+          .sort((a, b) => {
+            const score = (t: MinimalTool) =>
+              terms.reduce(
+                (n, term) =>
+                  n + (t.name.toLowerCase().startsWith(term) || t.slug.startsWith(term) ? 4 : t.name.toLowerCase().includes(term) ? 3 : 1),
+                0
+              )
+            return score(b) - score(a) || a.name.localeCompare(b.name)
+          })
+          .slice(0, 8)
+
+  useEffect(() => setActiveIndex(0), [search])
+
+  const openTool = (slug: string) => {
+    setIsOpen(false)
+    router.push(`/tools/${slug}/`)
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setActiveIndex(prev => (prev < filteredTools.length - 1 ? prev + 1 : prev))
+      setActiveIndex((prev) => Math.min(prev + 1, filteredTools.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActiveIndex(prev => (prev > 0 ? prev - 1 : prev))
-    } else if (e.key === 'Enter') {
+      setActiveIndex((prev) => Math.max(prev - 1, 0))
+    } else if (e.key === 'Enter' && filteredTools[activeIndex]) {
       e.preventDefault()
-      if (filteredTools.length > 0) {
-        const selected = filteredTools[activeIndex]
-        setIsOpen(false)
-        router.push(`/tools/${selected.slug}/`)
-      }
+      openTool(filteredTools[activeIndex].slug)
     }
   }
 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] sm:pt-[20vh] px-4 backdrop-blur-sm bg-background/80">
-      {/* Overlay click to close */}
-      <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
-      
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#0D1526] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#1E2D47] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200">
-        
-        <div className="flex items-center px-4 py-4 border-b border-gray-100 dark:border-[#1E2D47]">
-          <Search className="w-5 h-5 text-gray-400 dark:text-[#8A9BBE] mr-3 shrink-0" />
+    <div className="fixed inset-0 z-[200] flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="Search tools">
+      <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={() => setIsOpen(false)} />
+      <div
+        className="relative w-full max-w-2xl rounded-[10px] overflow-hidden flex flex-col"
+        style={{ background: 'var(--panel)', border: '1px solid var(--border-strong)' }}
+      >
+        <div className="flex items-center gap-3 px-4 h-14" style={{ borderBottom: '1px solid var(--border)' }}>
+          <Search className="w-5 h-5 shrink-0" strokeWidth={1.5} style={{ color: 'var(--muted-foreground)' }} />
           <input
             ref={inputRef}
             type="text"
-            className="flex-1 bg-transparent outline-none text-lg text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-[#8A9BBE]"
-            placeholder="Type a command or search for a tool..."
+            className="flex-1 min-w-0 bg-transparent outline-none text-base"
+            placeholder={`Search ${TOOL_COUNT} tools — try “json format”`}
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             onKeyDown={handleKeyDown}
-            aria-label="Search tools and commands"
+            aria-label="Search tools"
           />
-          <button 
-            onClick={() => setIsOpen(false)}
-            className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1E2D47] transition-colors"
-          >
-            <X className="w-5 h-5" />
+          <button type="button" onClick={() => setIsOpen(false)} className="btn min-h-9 px-2.5" aria-label="Close search">
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto">
-          {search.trim() === '' ? (
-            <div className="p-12 text-center text-gray-500 dark:text-[#8A9BBE]">
-              <Command className="w-10 h-10 mx-auto mb-4 opacity-20" />
-              <p className="text-sm">Search across {TOOL_COUNT} developer tools, formats, and generators.</p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-[#1E2D47] rounded-md">Try: &quot;format json&quot;</span>
-                <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-[#1E2D47] rounded-md">Try: &quot;decode jwt&quot;</span>
-                <span className="text-xs px-2 py-1 bg-gray-100 dark:bg-[#1E2D47] rounded-md">Try: &quot;hash sha256&quot;</span>
-              </div>
-            </div>
-          ) : filteredTools.length > 0 ? (
-            <div className="p-2 space-y-1">
-              {filteredTools.map((tool, index) => (
-                <button
-                  key={tool.slug}
-                  onClick={() => {
-                    setIsOpen(false)
-                    router.push(`/tools/${tool.slug}/`)
-                  }}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-colors text-left ${
-                    index === activeIndex 
-                      ? 'bg-blue-50 dark:bg-[#00D4B4]/10 border border-blue-100 dark:border-[#00D4B4]/20' 
-                      : 'hover:bg-gray-50 dark:hover:bg-[#1E2D47]/50 border border-transparent'
-                  }`}
-                >
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                    index === activeIndex 
-                      ? 'bg-blue-100 text-blue-600 dark:bg-[#00D4B4]/20 dark:text-[#00D4B4]' 
-                      : 'bg-gray-100 text-gray-500 dark:bg-[#1E2D47] dark:text-[#8A9BBE]'
-                  }`}>
-                    <DynamicIcon name={tool.icon || 'Zap'} className="w-5 h-5" strokeWidth={1.5} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className={`text-sm font-bold truncate ${
-                      index === activeIndex ? 'text-blue-900 dark:text-[#00D4B4]' : 'text-gray-900 dark:text-white'
-                    }`}>
-                      {tool.name}
-                    </h3>
-                    <p className={`text-xs truncate ${
-                      index === activeIndex ? 'text-blue-600/70 dark:text-[#00D4B4]/70' : 'text-gray-500 dark:text-[#8A9BBE]'
-                    }`}>
-                      {tool.description}
-                    </p>
-                  </div>
-                  <div className="shrink-0 text-xs font-mono px-2 py-1 rounded bg-gray-100 dark:bg-[#0B1120] text-gray-500 dark:text-[#5B719E]">
-                    {tool.category}
-                  </div>
-                </button>
-              ))}
-            </div>
+        <div className="max-h-[60vh] overflow-y-auto p-2">
+          {terms.length === 0 && filteredTools.length > 0 && (
+            <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-[0.07em] m-0" style={{ color: 'var(--muted-foreground)' }}>
+              Favorites &amp; recent
+            </p>
+          )}
+          {filteredTools.length > 0 ? (
+            filteredTools.map((tool, index) => (
+              <button
+                key={tool.slug}
+                type="button"
+                onClick={() => openTool(tool.slug)}
+                onMouseEnter={() => setActiveIndex(index)}
+                className="w-full flex items-center gap-4 px-3 py-3 rounded-lg text-left"
+                style={index === activeIndex ? { background: 'var(--accent)' } : undefined}
+              >
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-medium truncate">{tool.name}</span>
+                  <span className="block text-[13px] truncate" style={{ color: 'var(--muted-foreground)' }}>
+                    {tool.description}
+                  </span>
+                </span>
+                <span className="shrink-0 text-[11px] font-mono" style={{ color: 'var(--muted-foreground)' }}>
+                  {tool.category}
+                </span>
+              </button>
+            ))
           ) : (
-            <div className="p-12 text-center text-gray-500 dark:text-[#8A9BBE]">
-              <p className="text-sm">No tools found for &quot;{search}&quot;</p>
-              <p className="text-xs mt-2 opacity-60">We are adding new tools every week.</p>
-            </div>
+            <p className="p-8 text-center text-sm m-0" style={{ color: 'var(--muted-foreground)' }}>
+              {terms.length === 0 ? `Search across ${TOOL_COUNT} developer tools.` : `No tools match “${search}”.`}
+            </p>
           )}
         </div>
-        
-        <div className="px-4 py-3 bg-gray-50 dark:bg-[#0B1120] border-t border-gray-100 dark:border-[#1E2D47] flex items-center justify-between text-xs text-gray-500 dark:text-[#5B719E]">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#1E2D47] text-[10px] font-mono">↑</kbd><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#1E2D47] text-[10px] font-mono">↓</kbd> to navigate</span>
-            <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-[#1E2D47] text-[10px] font-mono">Enter</kbd> to open</span>
-          </div>
-          <div className="flex items-center gap-1 font-mono uppercase tracking-widest text-[9px] font-bold">
-            <Zap className="w-3 h-3 text-[#00D4B4]" /> Client-Side Router
-          </div>
-        </div>
 
+        <div
+          className="px-4 py-2.5 flex items-center gap-4 text-[12px]"
+          style={{ borderTop: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
+        >
+          <span><span className="kbd">↑↓</span> navigate</span>
+          <span><span className="kbd">Enter</span> open</span>
+          <span><span className="kbd">Esc</span> close</span>
+          <span className="ml-auto"><span className="kbd">?</span> shortcuts</span>
+        </div>
       </div>
     </div>
   )

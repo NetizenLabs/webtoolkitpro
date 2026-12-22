@@ -9,29 +9,28 @@ interface Props {
   name: string;
 }
 
+/** Favorite toggle + recently-used tracking (localStorage only). */
 export default function ToolPersonalizationClient({ slug, name }: Props) {
   const { favorites, toggleFavorite, addRecent, isLoaded } = usePersonalization();
 
-  // Track as recently used on mount
   useEffect(() => {
     addRecent(slug);
   }, [slug, addRecent]);
-
-  if (!isLoaded) return <div className="w-8 h-8" />; // placeholder
 
   const isFav = favorites.includes(slug);
 
   return (
     <button
+      type="button"
       onClick={() => toggleFavorite(slug)}
-      title={isFav ? `Remove ${name} from Favorites` : `Add ${name} to Favorites`}
-      className={`p-2 rounded-lg border transition-all ${
-        isFav 
-          ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-700/50 text-yellow-600 dark:text-yellow-500' 
-          : 'bg-white dark:bg-[#0D1526] border-gray-200 dark:border-[#1E2D47] text-gray-400 dark:text-[#5B719E] hover:border-yellow-300 hover:text-yellow-500'
-      }`}
+      aria-pressed={isFav}
+      aria-label={isFav ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
+      title={isFav ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
+      className="btn min-h-11 px-3.5 gap-2"
+      style={isLoaded && isFav ? { background: 'var(--accent)', borderColor: 'var(--border-strong)' } : undefined}
     >
-      <Star className={`w-5 h-5 ${isFav ? 'fill-current' : ''}`} />
+      <Star className="w-4 h-4" strokeWidth={1.5} fill={isLoaded && isFav ? 'currentColor' : 'none'} />
+      {isLoaded && isFav ? 'Favorited' : 'Favorite'}
     </button>
   );
 }

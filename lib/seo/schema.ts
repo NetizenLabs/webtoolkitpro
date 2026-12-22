@@ -9,9 +9,9 @@ export function generateOrganizationSchema() {
     '@graph': [
       {
         '@type': 'Organization',
-        '@id': 'https://netizenlabs.com/#organization',
+        '@id': 'https://netizenlabs.online/#organization',
         'name': 'Netizen Labs',
-        'url': 'https://netizenlabs.com',
+        'url': 'https://netizenlabs.online',
         'logo': {
           '@type': 'ImageObject',
           'url': `${SITE_URL}/logo-optimized.webp`,
@@ -19,7 +19,7 @@ export function generateOrganizationSchema() {
           'height': '512'
         },
         'sameAs': [
-          'https://github.com/WebToolkit-Pro',
+          'https://github.com/NetizenLabs/webtoolkitpro',
           'https://twitter.com/WebToolKitPro',
           'https://producthunt.com/products/webtoolkit-pro',
           'https://severancecalculator.xyz',
@@ -40,7 +40,7 @@ export function generateOrganizationSchema() {
           'sameAs': 'https://github.com/abusufyan-netizen'
         },
         'productionCompany': {
-          '@id': 'https://netizenlabs.com/#organization'
+          '@id': 'https://netizenlabs.online/#organization'
         }
       }
     ]
@@ -55,11 +55,11 @@ export function generateWebSiteSchema() {
     'url': SITE_URL,
     'name': 'WebToolkit Pro',
     'publisher': {
-      '@id': 'https://netizenlabs.com/#organization'
+      '@id': 'https://netizenlabs.online/#organization'
     },
     'potentialAction': {
       '@type': 'SearchAction',
-      'target': `${SITE_URL}/tools?q={search_term_string}`,
+      'target': `${SITE_URL}/tools/?q={search_term_string}`,
       'query-input': 'required name=search_term_string'
     }
   }
@@ -72,12 +72,12 @@ export function generatePersonSchema() {
     '@id': `${AUTHOR_URL}/#person`,
     'name': 'Abu Sufyan',
     'url': AUTHOR_URL,
-    'jobTitle': 'Lead Systems Architect & Performance Engineer',
+    'jobTitle': 'Founder, Netizen Labs',
     'worksFor': {
-      '@id': 'https://netizenlabs.com/#organization'
+      '@id': 'https://netizenlabs.online/#organization'
     },
     'sameAs': [
-      'https://pk.linkedin.com/in/abu-sufyan-b34571410',
+      'https://www.linkedin.com/in/abusufyan-wtkpro',
       'https://github.com/abusufyan-netizen',
       'https://dev.to/abusufyan909'
     ],

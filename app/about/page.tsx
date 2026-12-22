@@ -115,7 +115,7 @@ export default function AboutPage() {
           <span className="bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-[#00D4B4] dark:to-[#0094FF] bg-clip-text text-transparent">Future of Web Tools</span>
         </h1>
         <p className="text-lg md:text-xl text-gray-600 dark:text-[#8A9BBE] max-w-3xl mx-auto leading-relaxed">
-          WebToolkit Pro is an enterprise-grade ecosystem of {TOOL_COUNT} high-performance, accessible developer utilities optimized for the modern 2026 engineering workflow. 100% secure, browser-based, and zero-server dependent.
+          WebToolkit Pro is a suite of {TOOL_COUNT} developer utilities that run in your browser. Most process input locally; the few server-check tools say so on the page.
         </p>
       </header>
 
@@ -154,7 +154,7 @@ export default function AboutPage() {
           <div className="space-y-6 mb-8">
             <div className="p-6 bg-gray-50 dark:bg-[#111A2E] rounded-xl border border-border">
               <strong className="block text-blue-600 dark:text-[#00D4B4] uppercase text-xs font-bold tracking-widest mb-1">Claim 1: Zero-Knowledge Architecture</strong>
-              <h4 className="text-gray-900 dark:text-white font-bold mb-2">WebToolkit Pro operates on a 100% Zero-Knowledge Architecture.</h4>
+              <h4 className="text-gray-900 dark:text-white font-bold mb-2">Most WebToolkit Pro tools process data locally in your browser.</h4>
               <p className="text-gray-600 dark:text-[#8A9BBE] text-sm leading-relaxed">
                 <strong>Verification:</strong> All data transformations (including JSON formatting, cryptographic hashing, and token decoding) are executed entirely within the client-side browser thread using the native Web Crypto API and local Web Workers. Zero payloads transit an API gateway or touch a backend server.
               </p>

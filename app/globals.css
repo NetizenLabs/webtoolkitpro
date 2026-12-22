@@ -124,3 +124,46 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+/*
+ * Legacy palette remap (polish 2026-12-22): tool instances and older pages
+ * still hardcode the pre-v2 navy/teal palette (#0B1120/#0D1526/#1E2D47/
+ * #00D4B4/#0094FF/#8A9BBE) in ~140 files. Remapping those exact arbitrary
+ * utilities to the v2 tokens themes every page inside-out, in both light
+ * and dark mode, without a 140-file diff. New code must use the tokens
+ * directly; do not add new hardcoded legacy colors.
+ */
+.bg-\[\#0B1120\], .dark .dark\:bg-\[\#0B1120\] { background-color: var(--background) !important; }
+.bg-\[\#0D1526\], .dark .dark\:bg-\[\#0D1526\] { background-color: var(--panel) !important; }
+.bg-\[\#1E2D47\], .dark .dark\:bg-\[\#1E2D47\] { background-color: var(--accent) !important; }
+.bg-\[\#00D4B4\], .dark .dark\:bg-\[\#00D4B4\] { background-color: var(--primary) !important; color: var(--primary-foreground) !important; }
+.border-\[\#1E2D47\], .dark .dark\:border-\[\#1E2D47\] { border-color: var(--border) !important; }
+.border-\[\#00D4B4\], .dark .dark\:border-\[\#00D4B4\] { border-color: var(--border-strong) !important; }
+.text-\[\#00D4B4\], .dark .dark\:text-\[\#00D4B4\],
+.text-\[\#0094FF\], .dark .dark\:text-\[\#0094FF\] { color: var(--foreground) !important; }
+.text-\[\#8A9BBE\], .dark .dark\:text-\[\#8A9BBE\] { color: var(--muted-foreground) !important; }
+.text-\[\#0B1120\], .dark .dark\:text-\[\#0B1120\] { color: var(--primary-foreground) !important; }
+.ring-\[\#00D4B4\], .focus\:ring-\[\#00D4B4\]:focus { --tw-ring-color: var(--focus) !important; }
+.hover\:text-\[\#00D4B4\]:hover, .hover\:text-\[\#0094FF\]:hover,
+.group:hover .group-hover\:text-\[\#00D4B4\] { color: var(--foreground) !important; }
+.hover\:bg-\[\#1E2D47\]:hover { background-color: var(--accent) !important; }
+.focus\:bg-\[\#0B1120\]:focus { background-color: var(--background) !important; }
+.focus\:bg-\[\#0D1526\]:focus { background-color: var(--panel) !important; }
+.focus\:border-\[\#00D4B4\]:focus { border-color: var(--focus) !important; }
+.divide-\[\#1E2D47\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+.border-l-\[\#00D4B4\], .border-l-\[\#0094FF\] { border-left-color: var(--border-strong) !important; }
+/* Flatten legacy teal-to-blue gradients to the neutral primary surface. */
+.from-\[\#00D4B4\], .dark .dark\:from-\[\#00D4B4\] { --tw-gradient-from: var(--primary) var(--tw-gradient-from-position) !important; --tw-gradient-to: var(--primary) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.to-\[\#0094FF\], .dark .dark\:to-\[\#0094FF\] { --tw-gradient-to: var(--primary) var(--tw-gradient-to-position) !important; }
+.bg-\[\#00D4B4\]\/5, .dark .dark\:bg-\[\#00D4B4\]\/5,
+.bg-\[\#00D4B4\]\/10, .dark .dark\:bg-\[\#00D4B4\]\/10,
+.bg-\[\#00D4B4\]\/20, .hover\:bg-\[\#00D4B4\]\/20:hover,
+.bg-\[\#0094FF\]\/5 { background-color: var(--accent) !important; }
+.border-\[\#00D4B4\]\/20, .dark .dark\:border-\[\#00D4B4\]\/20,
+.border-\[\#00D4B4\]\/30, .border-\[\#00D4B4\]\/40, .border-\[\#00D4B4\]\/50,
+.hover\:border-\[\#00D4B4\]\/20:hover, .hover\:border-\[\#00D4B4\]\/30:hover,
+.hover\:border-\[\#00D4B4\]\/40:hover, .hover\:border-\[\#00D4B4\]\/50:hover,
+.border-\[\#1E2D47\]\/50, .dark .dark\:border-\[\#1E2D47\]\/50 { border-color: var(--border-strong) !important; }
+.bg-\[\#0B1120\]\/50, .bg-\[\#0B1120\]\/80, .dark .dark\:bg-\[\#0B1120\]\/80 { background-color: var(--background) !important; }
+.bg-\[\#1E2D47\]\/50 { background-color: var(--accent) !important; }
+.text-\[\#8A9BBE\]\/60, .text-\[\#00D4B4\]\/60, .text-\[\#00D4B4\]\/70 { color: var(--muted-foreground) !important; }

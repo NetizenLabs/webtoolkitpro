@@ -51,7 +51,7 @@ export default function ShareToolButton({ slug, name }: ShareToolButtonProps) {
         type="button"
         onClick={share}
         aria-label={`Share ${name}`}
-        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-[#8A9BBE] bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-xl hover:text-blue-600 dark:hover:text-[#00D4B4] hover:border-blue-200 dark:hover:border-[#00D4B4]/30 transition-all shadow-sm"
+        className="btn min-h-11 px-3.5 gap-2"
       >
         <Share2 className="w-4 h-4" />
         Share
@@ -60,10 +60,10 @@ export default function ShareToolButton({ slug, name }: ShareToolButtonProps) {
         type="button"
         onClick={copyLink}
         aria-label="Copy link to this tool"
-        className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-[#8A9BBE] bg-white dark:bg-[#0D1526] border border-gray-100 dark:border-[#1E2D47] rounded-xl hover:text-blue-600 dark:hover:text-[#00D4B4] hover:border-blue-200 dark:hover:border-[#00D4B4]/30 transition-all shadow-sm"
+        className="btn min-h-11 px-3.5 gap-2"
       >
         {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
-        {copied ? 'Copied!' : 'Copy link'}
+        {copied ? 'Copied' : 'Copy link'}
       </button>
     </div>
   )

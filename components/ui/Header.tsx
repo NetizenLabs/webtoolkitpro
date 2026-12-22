@@ -7,6 +7,7 @@ import Logo from './Logo'
 
 const NAV = [
   { name: 'Tools', href: '/tools/' },
+  { name: 'Guides', href: '/guides/' },
   { name: 'Blog', href: '/blog/' },
   { name: 'Pricing', href: '/pricing/' },
   { name: 'About', href: '/about/' },
@@ -33,6 +34,15 @@ export default function Header() {
             Search <span className="kbd ml-1">Ctrl K</span>
           </a>
           <a href="/submit-tool/" className="btn-primary min-h-10 hidden lg:inline-flex">Submit tool</a>
+          <button
+            type="button"
+            className="btn min-h-10 px-2.5 hidden sm:inline-flex"
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            onClick={() => window.dispatchEvent(new Event('wtk:open-shortcuts'))}
+          >
+            ?
+          </button>
           <ThemeToggle />
           <button
             onClick={() => setIsOpen(!isOpen)}
