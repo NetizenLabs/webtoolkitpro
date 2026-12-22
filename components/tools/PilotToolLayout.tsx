@@ -49,6 +49,14 @@ export interface PilotToolLayoutProps {
  * - csv-json-xml-converter loads the Monaco editor via @monaco-editor/react,
  *   whose default loader may fetch the editor from a CDN. The conversion
  *   itself runs locally, but a blanket "0 requests" claim would be false.
+ * - json-formatter (Batch A) uses the same Monaco editor component, so the
+ *   same CDN caveat applies even though formatting itself is local.
+ * - meta-tag-generator (Batch A) generates tags locally, but its optional
+ *   "fetch existing tags" action sends the entered URL to /api/fetch-meta
+ *   on this origin, so it cannot claim 0 requests either.
+ * Batch A components were inspected 2026-12-22: the other 18 make no
+ * network calls (qr-code-generator only fetches its own generated data URL
+ * to copy it to the clipboard).
  */
 function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'redirect-checker') {
@@ -60,6 +68,18 @@ function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'csv-json-xml-converter') {
     return {
       text: 'Your data is converted in your browser; the editor library may load from a CDN',
+      local: false,
+    }
+  }
+  if (slug === 'json-formatter') {
+    return {
+      text: 'Your JSON is formatted in your browser; the editor library may load from a CDN',
+      local: false,
+    }
+  }
+  if (slug === 'meta-tag-generator') {
+    return {
+      text: 'Tags are generated in your browser; fetching an existing page sends that URL to wtkpro.site',
       local: false,
     }
   }
