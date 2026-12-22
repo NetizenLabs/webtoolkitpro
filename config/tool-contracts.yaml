@@ -1645,3 +1645,1090 @@ contracts:
     lastReviewed: "2026-12-22"
     index: true
     status: live
+
+# Batch D (2026-12-22): next 40 tools by demand/category coverage,
+# contract-complete and rendered with the pilot template (60 -> 100/160).
+# intentQueries are the exact head queries matching each tool's title/H1;
+# replace with observed GSC clusters in the weekly cycle rather than
+# treating them as measured. Component behaviour and network use were
+# inspected per tool before writing each record.
+
+  - slug: html-encoder
+    contractComplete: true
+    type: converter
+    intentQueries: [html entity encoder, html encode decode, encode html entities]
+    leadAnswer: "Encode the five markup-significant characters &, <, >, double quote and single quote to &amp;, &lt;, &gt;, &quot; and &#039;, or decode entities back to text. That covers HTML body and quoted-attribute contexts only: it is not a sanitizer, and values placed inside JavaScript, CSS or a URL need context-specific encoding instead."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, base64-encoder-decoder]
+    related: [html-entities, url-encoder, xss-scanner, html-beautifier]
+    examples:
+      - title: "Encode a tag so it displays as text"
+        input: "<p>Tom & \"Jerry\"</p>"
+        output: "&lt;p&gt;Tom &amp; &quot;Jerry&quot;&lt;/p&gt;"
+      - title: "Decode entities back"
+        input: "&lt;strong&gt;Fish &amp; Chips&lt;/strong&gt;"
+        output: "Fish & Chips (the decoded tags are stripped, only text remains)"
+    edgeCases:
+      - "Only &, <, >, \" and ' are encoded; other characters such as © or é pass through unchanged, not as named entities."
+      - "Decoding assigns the input to a div's innerHTML and reads textContent, so real tags in the input are removed rather than shown, and untrusted markup should not be pasted into Decode."
+      - "Encoding already-encoded text double-encodes it: &lt; becomes &amp;lt; and displays literally as &lt;."
+    sources: ["WHATWG HTML Standard: character references", "OWASP Cross Site Scripting Prevention Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-beautifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [html beautifier, format html, html formatter online]
+    leadAnswer: "Re-indent messy or minified HTML with js-beautify at 2, 4 or 8 spaces per level, wrapping lines at 80 characters, then copy or download the result. It formats the text you paste; it does not validate the markup, repair unclosed tags, or check that the page renders correctly."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [html-minifier, html-to-markdown, diff-checker]
+    related: [html-formatter, html-minifier, css-formatter-minifier, xml-beautifier]
+    examples:
+      - title: "Indent nested markup"
+        input: "<div><p>Hello</p><ul><li>One</li></ul></div>"
+        output: "<div>\n  <p>Hello</p>\n  <ul>\n    <li>One</li>\n  </ul>\n</div>"
+      - title: "Wider indentation for review"
+        input: "Indent size 4, input <section><h2>Title</h2></section>"
+        output: "<section>\n    <h2>Title</h2>\n</section>"
+    edgeCases:
+      - "The Minify Only button is a blunt whitespace squeeze: it also collapses spaces inside <pre>, text and inline scripts, and removes space around punctuation such as colons and commas, so check its output before shipping."
+      - "A missing closing tag is not fixed; everything after it is indented as if still nested inside it, which can help locate the gap."
+      - "Significant whitespace in inline elements can change rendering when lines wrap at 80 characters; compare visually for text-heavy pages."
+    sources: ["WHATWG HTML Standard", "js-beautify documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: xml-beautifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [xml beautifier, format xml, xml indenter]
+    leadAnswer: "Indent a one-line XML document so nested elements sit on their own lines at 2, 4 or 8 spaces per level, using the same js-beautify HTML mode as the HTML beautifier. Because it never parses the XML, it cannot tell you whether the document is well-formed, and declarations, CDATA and namespaces are treated as plain markup text."
+    io:
+      accepts: [application/xml, text/plain]
+      produces: [application/xml, text/plain]
+      sendTo: [xml-minifier, xml-to-yaml, csv-json-xml-converter]
+    related: [xml-formatter, xml-minifier, xml-to-yaml, sitemap-validator]
+    examples:
+      - title: "Indent a one-line note"
+        input: "<note><to>Tove</to><from>Jani</from></note>"
+        output: "<note>\n  <to>Tove</to>\n  <from>Jani</from>\n</note>"
+      - title: "Read a compact config block"
+        input: "<config><server><host>localhost</host><port>8080</port></server></config>"
+        output: "<config>\n  <server>\n    <host>localhost</host>\n    <port>8080</port>\n  </server>\n</config>"
+    edgeCases:
+      - "Malformed XML is formatted without any error: mismatched or unclosed tags come back indented, not flagged. Use the XML minifier, which parses first, when you need a well-formedness check."
+      - "Whitespace inside element text is markup text to this tool; documents where spaces are significant (xml:space=\"preserve\") can be reflowed."
+      - "The Minify Only button squeezes all whitespace and punctuation spacing with a generic regex, which can alter text content and attribute values."
+    sources: ["W3C Extensible Markup Language (XML) 1.0", "js-beautify documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: xml-minifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [xml minifier, minify xml, xml compressor]
+    leadAnswer: "Shrink XML by removing comments, whitespace between tags and space before closing brackets, after first parsing the document with DOMParser so malformed XML is rejected with the parser's error instead of minified. Text inside elements is left as-is, and the tool reports original and minified byte sizes."
+    io:
+      accepts: [application/xml, text/plain]
+      produces: [application/xml, text/plain]
+      sendTo: [xml-beautifier, sitemap-validator, diff-checker]
+    related: [xml-formatter, xml-beautifier, sitemap-generator, csv-json-xml-converter]
+    examples:
+      - title: "Strip comments and indentation"
+        input: "<root>\n  <!-- greeting -->\n  <name>Ada</name>\n</root>"
+        output: "<root><name>Ada</name></root>"
+      - title: "Text content keeps its spaces"
+        input: "<root>\n  <msg>  hello world  </msg>\n  <empty  />\n</root>"
+        output: "<root><msg>  hello world  </msg><empty/></root>"
+    edgeCases:
+      - "Minification is regex-based after validation: whitespace between tags is deleted even where it is significant, such as mixed content or xml:space=\"preserve\" sections."
+      - "Comment-looking text inside CDATA is removed by the comment regex, and a space before > inside an attribute value is deleted, changing that value."
+      - "Only well-formedness is checked; a document can minify cleanly and still fail schema or business-rule validation downstream."
+    sources: ["W3C Extensible Markup Language (XML) 1.0", "MDN Web Docs: DOMParser"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: sql-minifier
+    contractComplete: true
+    type: formatter
+    intentQueries: [sql minifier, minify sql, sql compressor]
+    leadAnswer: "Collapse a SQL script to one line by removing /* */ block comments, -- line comments and redundant whitespace, including spaces around commas, brackets and comparison operators. It is a regex squeeze with no SQL parser and no dialect awareness, so it never checks that the query is valid."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [sql-toolkit, diff-checker]
+    related: [sql-toolkit, diff-checker, regex-tester]
+    examples:
+      - title: "One-line a simple query"
+        input: "SELECT id, name\nFROM users\nWHERE id = 1;"
+        output: "SELECT id,name FROM users WHERE id=1;"
+      - title: "Comments are removed"
+        input: "SELECT total -- invoice total\nFROM orders /* 2026 only */\nWHERE status = 'paid'"
+        output: "SELECT total FROM orders WHERE status='paid'"
+    edgeCases:
+      - "String literals are not protected: spaces, -- sequences and /* */ sequences inside quoted values are collapsed or deleted like everything else, so a literal such as 'a = b' becomes 'a=b'. Check minified output before running it."
+      - "Hash comments (#) used by MySQL are not removed, and a -- inside an expression starts a comment deletion to end of line."
+      - "Removing space around - and + can merge tokens in edge cases such as a - -b; keep the formatted original as the source of truth."
+    sources: ["ISO/IEC 9075 SQL standard (comment and whitespace rules)", "PostgreSQL documentation: lexical structure"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: toml-yaml-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [toml to yaml converter, convert toml to yaml, json to toml converter]
+    leadAnswer: "Convert TOML configuration to YAML, or JSON to TOML, with a small hand-written parser covering sections, dotted section names, strings, integers, floats, booleans and arrays. There is no YAML-to-TOML direction, comments are dropped, and TOML dates, inline tables, dotted keys and array-of-tables stop with a parse error instead of converting."
+    io:
+      accepts: [application/toml, application/json, text/plain]
+      produces: [application/yaml, application/toml, text/plain]
+      sendTo: [yaml-formatter, yaml-to-json, diff-checker]
+    related: [yaml-formatter, yaml-to-json, json-yaml-jsonl-converter, env-file-validator]
+    examples:
+      - title: "Sections become nested YAML maps"
+        input: "[server]\nhost = \"localhost\"\nport = 8080\ndebug = true"
+        output: "server:\n  host: localhost\n  port: 8080\n  debug: true"
+      - title: "JSON object to TOML table"
+        input: "{\"name\": \"app\", \"server\": {\"port\": 8080}}"
+        output: "name = \"app\"\n\n[server]\nport = 8080"
+    edgeCases:
+      - "A # inside a quoted string starts comment stripping, so values such as \"a # b\" or a URL fragment are truncated before parsing."
+      - "YAML strings are only quoted when they contain a colon, hash or newline, so a TOML string \"true\" or \"123\" is emitted unquoted and reads back as a boolean or number."
+      - "JSON null and arrays of objects have no TOML equivalent here: null is written as the bare word null and object arrays degrade, producing TOML other parsers reject."
+    sources: ["TOML v1.0.0 specification", "YAML 1.2 specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-to-markdown
+    contractComplete: true
+    type: converter
+    intentQueries: [html to markdown converter, convert html to markdown, html to md]
+    leadAnswer: "Convert a pasted HTML fragment to Markdown with regex replacements for h1-h3 headings, bold, italic, links, list items, paragraphs and line breaks, stripping every other tag. It does not fetch a URL, and tables, images, code blocks, blockquotes and h4-h6 headings lose their structure rather than converting."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/markdown, text/plain]
+      sendTo: [markdown-html-converter, word-counter, diff-checker]
+    related: [markdown-html-converter, html-beautifier, html-table-to-json, word-counter]
+    examples:
+      - title: "Heading, emphasis and a link"
+        input: "<h2>Hello</h2><p>See <strong>this</strong> and <a href=\"https://example.com\">the docs</a>.</p>"
+        output: "## Hello\nSee **this** and [the docs](https://example.com)."
+      - title: "Ordered lists become bullets"
+        input: "<ol><li>First</li><li>Second</li></ol>"
+        output: "- First\n- Second"
+    edgeCases:
+      - "Table markup is stripped without separators, so cell text runs together; use the HTML table to JSON tool for tabular data instead."
+      - "Script and style tags are removed but their text content stays in the output, and iframe embeds disappear entirely rather than being kept as raw HTML."
+      - "Patterns do not span newlines, so a heading or paragraph broken across lines may only have its tags stripped; entities such as &amp; are also left undecoded."
+    sources: ["CommonMark specification", "GitHub Flavored Markdown specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-table-to-json
+    contractComplete: true
+    type: converter
+    intentQueries: [html table to json, convert html table to json, table to json extractor]
+    leadAnswer: "Turn the first HTML table in pasted markup into a JSON array of objects, using the first row's cells as keys and each later row's td text as string values. It reads markup you paste rather than fetching a page, outputs JSON only (no CSV), and never converts numeric-looking cells to numbers."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, csv-json-xml-converter, json-schema-gen]
+    related: [csv-json-xml-converter, json-formatter, html-to-markdown, json-to-code-generator]
+    examples:
+      - title: "Header row becomes keys"
+        input: "<table><tr><th>ID</th><th>Name</th></tr><tr><td>1</td><td>Project Alpha</td></tr></table>"
+        output: "[\n  {\n    \"ID\": \"1\",\n    \"Name\": \"Project Alpha\"\n  }\n]"
+      - title: "A short row omits the missing key"
+        input: "<table><tr><th>ID</th><th>Status</th></tr><tr><td>2</td></tr></table>"
+        output: "[\n  {\n    \"ID\": \"2\"\n  }\n]"
+    edgeCases:
+      - "Only the first table is converted; additional tables in the pasted markup are ignored, and rows from a nested table are picked up as if they belonged to the outer one."
+      - "Rowspan and colspan are not expanded, duplicate header names overwrite each other, and body rows that use th cells have those cells skipped, shifting values into the wrong keys."
+      - "Cell values are trimmed textContent, so links, images and formatting inside cells are flattened to their visible text."
+    sources: ["WHATWG HTML Standard: the table element", "RFC 8259 The JSON Data Interchange Format"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: xml-to-yaml
+    contractComplete: true
+    type: converter
+    intentQueries: [xml to yaml converter, convert xml to yaml, xml to yml]
+    leadAnswer: "Convert an XML document to YAML by walking the parsed tree: elements become keys, attributes become underscore-prefixed keys such as _id, and text-only elements become plain values. Repeated sibling elements produce duplicate YAML keys rather than a list, and values are written without quoting, so the output is a readable sketch, not a lossless mapping."
+    io:
+      accepts: [application/xml, text/plain]
+      produces: [application/yaml, text/plain]
+      sendTo: [yaml-formatter, yaml-to-json, diff-checker]
+    related: [yaml-formatter, csv-json-xml-converter, xml-beautifier, json-yaml-jsonl-converter]
+    examples:
+      - title: "Text elements become values"
+        input: "<root><name>Ada</name><city>Lahore</city></root>"
+        output: "root:\n  name: Ada\n  city: Lahore"
+      - title: "Attributes get an underscore prefix"
+        input: "<root><item id=\"1\"><name>Ada</name></item></root>"
+        output: "root:\n  item:\n    _id: 1\n    name: Ada"
+    edgeCases:
+      - "An element with both attributes and text appends the text to the last attribute line, for example _id: 1 Hello, so attribute-plus-text data needs manual repair."
+      - "CDATA sections, comments and processing instructions are dropped, mixed content loses its ordering, and empty elements become null values."
+      - "Namespace prefixes stay in key names exactly as written (for example soap:Body) and xmlns declarations appear as _xmlns attributes; there is no namespace option."
+    sources: ["W3C Extensible Markup Language (XML) 1.0", "YAML 1.2 specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: json-schema-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [json schema generator, generate json schema from json, json to json schema]
+    leadAnswer: "Draft a JSON Schema (declared as draft-07) from a sample JSON object by listing each top-level key with a type: string, number, boolean, array or object. It is a starting skeleton only: nested objects get no properties, arrays get no item type, integers are reported as number, and no required fields or constraints are inferred."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-schema-validator, json-formatter, diff-checker]
+    related: [json-schema-validator, json-to-code-generator, schema-markup-generator, json-formatter]
+    examples:
+      - title: "Top-level types from a sample object"
+        input: "{\"id\": 1, \"name\": \"Test\", \"tags\": [\"a\"]}"
+        output: "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": { \"type\": \"number\" },\n    \"name\": { \"type\": \"string\" },\n    \"tags\": { \"type\": \"array\" }\n  }\n}"
+      - title: "Nested objects stay undescribed"
+        input: "{\"active\": true, \"meta\": {\"source\": \"api\"}}"
+        output: "properties: active is boolean; meta is object with no nested properties listed."
+    edgeCases:
+      - "A null value is typed as object, because the generator uses JavaScript typeof, so nullable fields need a manual fix to \"type\": \"null\" or a type list."
+      - "The root is always declared type object: a top-level JSON array produces properties named \"0\", \"1\" and so on instead of an array schema."
+      - "One sample cannot show optional fields, enums, formats or ranges; add required, pattern, minimum and similar keywords by hand before validating real payloads."
+    sources: ["JSON Schema draft-07 specification", "RFC 8259 The JSON Data Interchange Format"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: morse-code
+    contractComplete: true
+    type: converter
+    intentQueries: [morse code translator, text to morse code, morse code decoder]
+    leadAnswer: "Encode text to International Morse code or decode space-separated Morse back to text: A is .-, SOS is ... --- ... and a slash separates words. Only letters A-Z, digits 0-9 and spaces are supported — punctuation is silently dropped, there is no NATO phonetic mode and no audio playback, and conversion runs when you press Encode or Decode, not as you type."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [rot13-cipher, text-case-formatter, character-counter]
+    related: [rot13-cipher, binary-hex-decimal-converter, ascii-art, character-counter]
+    examples:
+      - title: "Encode a distress signal"
+        input: "SOS"
+        output: "... --- ..."
+      - title: "Decode a greeting with a word break"
+        input: ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+        output: "HELLO WORLD (decoded output is always uppercase)"
+    edgeCases:
+      - "Punctuation and accented letters are not in the map and are dropped without warning, leaving extra spaces in the output: 'SOS!' encodes with a trailing blank where the exclamation mark was."
+      - "Decoding needs a space between every letter and ' / ' between words; the run-together form ...---... does not decode, and unknown codes are dropped silently."
+      - "There is no timing or sound: real Morse sending depends on dot, dash and gap durations, which this text output does not specify."
+    sources: ["ITU-R Recommendation M.1677-1: International Morse Code", "ARRL: Morse Code (CW) operating basics"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: rot13-cipher
+    contractComplete: true
+    type: converter
+    intentQueries: [rot13 encoder, rot13 decoder, rot13 cipher]
+    leadAnswer: "Shift every letter 13 places through the alphabet — Hello becomes Uryyb — and run the same operation again to get the original back, because 13 is half of 26. Case is preserved and digits, spaces and punctuation pass through unchanged. ROT13 is obfuscation for spoilers and puzzle hints, not encryption: anyone who recognises it can reverse it instantly, so never use it for passwords."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [morse-code, base64-encoder-decoder, text-case-formatter]
+    related: [morse-code, base64-encoder-decoder, hash-generator, aes-encryption]
+    examples:
+      - title: "Hide a spoiler"
+        input: "The butler did it"
+        output: "Gur ohgyre qvq vg"
+      - title: "The same button decodes"
+        input: "Uryyb, Jbeyq! 123"
+        output: "Hello, World! 123 (digits and punctuation were never changed)"
+    edgeCases:
+      - "Only A-Z and a-z are shifted; accented letters such as é, and every non-Latin script, pass through unchanged, which can leak parts of a message."
+      - "Applying ROT13 twice returns the exact original, including case, so there is no separate decode mode to get wrong."
+      - "Bulk mode splits the text into lines and rejoins them, which produces identical output to normal mode; it does not process separate entries differently."
+    sources: ["RFC 4648 (encoding is not encryption) — cf. ROT13 in RFC 2440 OpenPGP", "Wikipedia: ROT13 (Caesar cipher with shift 13)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: line-counter
+    contractComplete: true
+    type: calculator
+    intentQueries: [line counter, count lines online, count lines of code]
+    leadAnswer: "Paste text or code to count total lines and non-empty lines as you type, or switch on bulk mode to count blocks separated by --- separately. That is the whole report: there is no file upload, no character or word count and no blank-line removal. A trailing line break counts as an extra empty line, so check the end of the paste before quoting the total."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, character-counter, diff-checker]
+    related: [word-counter, character-counter, readability-checker, keyword-density]
+    examples:
+      - title: "Count a snippet with a blank line"
+        input: "one\n\nthree"
+        output: "3 total lines, 2 non-empty lines."
+      - title: "A trailing newline adds a line"
+        input: "one\ntwo\n"
+        output: "3 total lines, 2 non-empty lines — the final line break starts a third, empty line."
+    edgeCases:
+      - "Lines split on the newline character only; Windows CRLF text still counts correctly because the carriage return stays at the end of each line and whitespace-only lines are treated as empty."
+      - "Empty input reports 0 total lines, but a single line break reports 2 total and 0 non-empty."
+      - "Bulk mode splits on every occurrence of ---, including one inside code or a markdown rule, so a block can be split where you did not intend a separator."
+    sources: ["MDN Web Docs: String split", "Unicode Standard Annex #14: Line Breaking Algorithm"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: readability-checker
+    contractComplete: true
+    type: calculator
+    intentQueries: [readability checker, flesch reading ease calculator, reading level calculator]
+    leadAnswer: "Paste English text to get a Flesch Reading Ease score with word, sentence and estimated syllable counts, plus a rough school-grade label, or score one text per line in bulk mode. Despite older descriptions, it does not calculate Flesch-Kincaid Grade Level or Gunning Fog, and the score is not clamped to 0-100, so very simple text can score above 100."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, keyword-density, text-similarity]
+    related: [word-counter, keyword-density, character-counter, line-counter]
+    examples:
+      - title: "Simple sentences score off the top of the scale"
+        input: "The cat sat on the mat. The dog ran in the sun."
+        output: "Score 116, labelled 5th Grade: 12 words, 2 sentences, 12 estimated syllables. The formula result is shown unclamped."
+      - title: "Ordinary web copy"
+        input: "Good writing uses short sentences and common words. Readers finish faster and remember more of what they read."
+        output: "Score 61, labelled 8th-9th Grade: 18 words, 2 sentences, 29 estimated syllables."
+    edgeCases:
+      - "Syllables are estimated with a vowel-group pattern over the whole text, not a dictionary, so names, abbreviations and numbers are counted crudely and short samples swing wildly."
+      - "Sentences split on every full stop, question mark or exclamation mark, so 'e.g. this' and decimal numbers inflate the sentence count and flatter the score."
+      - "The grade label is a band read off the Reading Ease score (above 90 is '5th Grade', 30 or below is 'Professional'); it is not the Flesch-Kincaid grade formula, and the formulas assume English."
+    sources: ["Flesch, R. (1948) 'A New Readability Yardstick', Journal of Applied Psychology", "plainlanguage.gov: Use short sentences (federal plain language guidelines)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: keyword-density
+    contractComplete: true
+    type: calculator
+    intentQueries: [keyword density checker, keyword density analyzer, keyword frequency counter]
+    leadAnswer: "Paste content to list its ten most frequent words longer than three letters, each with a count and its percentage of all words in the text, or analyse one text per line in bulk mode for the top three each. It counts single words only — no two- or three-word phrases, no URL fetching and no stop-word list beyond the length filter, so words like 'with' and 'that' still appear."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, readability-checker, slug-optimizer]
+    related: [word-counter, readability-checker, text-similarity, meta-length-checker]
+    examples:
+      - title: "Repeated topic words surface first"
+        input: "Cats sleep all day. Dogs bark, and cats nap while dogs play."
+        output: "cats 2 (16.7%), dogs 2 (16.7%), then sleep, bark, while and play at 1 (8.3%) each, out of 12 words in total."
+      - title: "Short keywords are invisible"
+        input: "SEO SEO seo tools tools"
+        output: "Only 'tools' is listed: 2 times, 40.0% of 5 words. 'SEO' is three letters, so it is filtered out however often it repeats."
+    edgeCases:
+      - "Density divides by every word matched, including the short words that are filtered from the list, so percentages never sum to 100%."
+      - "Matching is ASCII word characters only: accented letters split words, apostrophes split contractions, and numbers and underscores count as words if longer than three characters."
+      - "Ties keep first-seen order and the list stops at ten, so the eleventh equally frequent word is silently omitted. There is no target density that guarantees rankings; treat stuffing-level repetition as a writing problem, not a percentage to tune."
+    sources: ["Google Search Central: Spam policies (keyword stuffing)", "Google Search Central: Creating helpful, reliable, people-first content"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: text-similarity
+    contractComplete: true
+    type: calculator
+    intentQueries: [text similarity checker, duplicate content checker, compare two texts for similarity]
+    leadAnswer: "Compare two pasted texts and get a similarity score from 0% to 100% using Jaccard similarity over the sets of distinct lowercase words in each text (word order and repetition are ignored), for spotting duplicated product descriptions or near-identical drafts. It compares only the two texts you provide — it does not scan the web, it is not a plagiarism checker, and shared wording is not shared meaning: a paraphrase can score low while saying the same thing."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, keyword-density, word-counter]
+    related: [diff-checker, code-diff, keyword-density, readability-checker]
+    examples:
+      - title: "Identical texts"
+        input: "The quick brown fox jumps over the lazy dog."
+        output: "Compared with itself: 100% similarity."
+      - title: "No shared wording"
+        input: "cats sleep all day"
+        output: "Compared with 'dogs bark at night': no shared words, so the score sits at or near 0%."
+    edgeCases:
+      - "Word overlap is not originality: boilerplate, quotations and common phrases raise the score between legitimately different pages."
+      - "Short texts give jumpy scores, because one shared or changed word is a large fraction of the whole."
+      - "There is no universal 'safe' percentage for SEO; judge duplication by whether the pages serve the same intent, not by a threshold."
+    sources: ["Manning, Raghavan & Schütze: Introduction to Information Retrieval (similarity measures)", "Google Search Central: Duplicate content"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: emoji-picker
+    contractComplete: true
+    type: generator
+    intentQueries: [emoji picker, copy paste emoji, emoji search]
+    leadAnswer: "Search a small built-in set of 30 common emoji by name keyword, then click one to copy the character itself for use in pages, posts and documents. It is a quick-copy grid, not a full emoji catalogue, and it does not output HTML entities or shortcodes. The glyph you see is drawn by the reader's operating system, so the same emoji can look different on Apple, Google and Microsoft platforms, and newer emoji may show as a blank box on older systems."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [html-entities, character-counter, meta-tag-generator]
+    related: [html-entities, html-encoder, character-counter, ascii-art]
+    examples:
+      - title: "Copy a grinning face"
+        input: "Search: grin"
+        output: "Clicking the result copies the 😀 character itself to the clipboard."
+      - title: "Copy the character directly"
+        input: "Search: heart"
+        output: "The heart emoji character, pasted as-is into a headline or social post; rendering depends on the reader's platform."
+    edgeCases:
+      - "Emoji are Unicode characters, not images: screen readers announce their names, so a string of emoji in a heading is read aloud in full."
+      - "Skin-tone and zero-width-joiner sequences count as several code points, which matters for character limits and database column lengths."
+      - "Support depends on the reader's OS and font versions; an emoji added in a recent Unicode release may not render everywhere yet."
+    sources: ["Unicode Technical Standard #51: Unicode Emoji", "MDN Web Docs: HTML entities"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: ascii-art
+    contractComplete: true
+    type: generator
+    intentQueries: [ascii art generator, text to ascii art, ascii banner generator]
+    leadAnswer: "Turn a short word into a five-row ASCII banner — the built-in font covers only the letters A, B, C, D, E, H, L and O (so HELLO works, most words do not), and unsupported characters render as blank space. ready to paste into a README, code comment or terminal splash screen. Banners only line up in a monospaced font, long text makes very wide output that wraps and breaks the picture, and the result is plain characters — screen readers will read it as punctuation noise, so keep real headings as text."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [text-case-formatter, character-counter, diff-checker]
+    related: [morse-code, emoji-picker, lorem-ipsum, text-case-formatter]
+    examples:
+      - title: "Banner for a project name"
+        input: "HELLO"
+        output: "A multi-line block-letter banner spelling HELLO, copied as plain text into a README or comment header."
+      - title: "Unsupported letters go blank"
+        input: "CODE"
+        output: "C, O, D and E are all in the font, so CODE renders fully; a word like TEST loses T and S to blank columns."
+    edgeCases:
+      - "Proportional fonts collapse the spacing; view and paste banners in a monospaced font such as Consolas or Fira Code."
+      - "Each character becomes several columns wide, so a long title exceeds 80-column terminals and wraps mid-letter."
+      - "Comment banners need the comment markers added on every line by hand; pasting raw banner text into source code will not compile."
+    sources: ["FIGlet font format documentation", "Unicode Standard: ASCII (U+0000-U+007F)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: svg-optimizer
+    contractComplete: true
+    type: formatter
+    intentQueries: [svg optimizer, svg minifier, compress svg online]
+    leadAnswer: "Paste SVG markup to strip comments, collapse whitespace and remove px units with simple text replacements, producing smaller markup for inlining in HTML. It does not parse the SVG, round coordinates, or remove metadata, IDs or groups, and the whitespace collapsing can alter text elements and attribute values, so render the result before replacing the original."
+    io:
+      accepts: [image/svg+xml, text/plain]
+      produces: [image/svg+xml, text/plain]
+      sendTo: [html-minifier, xml-minifier, base64-encoder-decoder]
+    related: [xml-formatter, html-minifier, image-compressor-pro, favicon-generator]
+    examples:
+      - title: "Strip comments and spacing"
+        input: "SVG with XML comments and indented tags"
+        output: "The same markup with comments removed and whitespace collapsed; metadata and IDs are left untouched."
+      - title: "Remove px units"
+        input: "<rect width=\"24px\" height=\"24px\"/>"
+        output: "width and height become unitless 24; note every px substring in the file is removed, including inside text or IDs."
+    edgeCases:
+      - "Keep the viewBox: removing it saves bytes but stops the SVG scaling responsively in browsers."
+      - "IDs and class names may be hooks for CSS, scripts or <use> references elsewhere on the page; an optimiser cannot see those references."
+      - "Text in an SVG stays text only if the font is available; optimising does not convert text to outlines or embed fonts."
+    sources: ["W3C SVG 2 specification", "SVGO documentation: built-in plugins"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: image-resizer
+    contractComplete: true
+    type: editor
+    intentQueries: [image resizer, resize image online, resize image by kb]
+    leadAnswer: "Resize an image to exact pixel dimensions or compress it toward a target file size in KB, with aspect-ratio locking to avoid stretching; output keeps the source format (a PNG target-size request is re-encoded as JPEG so quality can be traded for size). Resizing down discards detail permanently, enlarging cannot invent detail that was not captured, and hitting a small KB target on a detailed photo means visible quality loss — keep the original file."
+    io:
+      accepts: [image/png, image/jpeg, image/webp]
+      produces: [image/png, image/jpeg, image/webp]
+      sendTo: [image-compressor-pro, favicon-generator]
+    related: [image-compressor-pro, favicon-generator, aspect-ratio-calc, exif-metadata-viewer]
+    examples:
+      - title: "Fit an Open Graph card size"
+        input: "A 2400x1260 photo, resized to width 1200 with aspect ratio locked"
+        output: "A 1200x630 image, the standard Open Graph card size."
+      - title: "Meet an upload limit"
+        input: "A multi-megabyte photo with a target of 500 KB"
+        output: "A re-encoded JPEG or WebP at or under roughly 500 KB, with quality reduced as far as needed to get there."
+    edgeCases:
+      - "PNG is lossless and poor for photographs: a resized photo saved as PNG can be larger than the original, while JPEG or WebP is far smaller but drops transparency."
+      - "Animated GIFs and multi-frame images do not survive canvas-based resizing as animations; expect a single still frame."
+      - "Re-encoding strips EXIF metadata such as location and camera settings, which is good for privacy but removes data you may want to keep in an archive copy."
+    sources: ["MDN Web Docs: Canvas API (drawImage and toBlob)", "web.dev: Image performance (responsive images)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: argon2-hasher
+    contractComplete: true
+    type: generator
+    intentQueries: [argon2 hash generator, argon2id generator, hash password with argon2]
+    leadAnswer: "Hash a password with Argon2id, Argon2i or Argon2d in your browser via hash-wasm, tuning memory (default 65536 KiB), iterations (3) and parallelism (4). Each run uses a fresh random 16-byte salt and returns the encoded PHC string, so hashing the same password twice gives different output — that is correct, and verification needs the full encoded string."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [bcrypt-hasher, password-entropy-tester]
+    related: [bcrypt-hasher, scrypt-hasher, hash-generator, password-entropy-tester]
+    examples:
+      - title: "Default Argon2id hash"
+        input: "Password with Argon2id, memory 65536, iterations 3, parallelism 4"
+        output: "An encoded $argon2id$v=19$m=65536,t=3,p=4$... string containing the salt and 32-byte hash."
+      - title: "Same password twice"
+        input: "Hash the same password again unchanged"
+        output: "A different encoded string, because the salt is random each run; both verify against the password."
+    edgeCases:
+      - "High memory and iteration settings can take seconds and large RAM in the browser tab; tune on hardware like your production server, not just your laptop."
+      - "Argon2d is data-dependent and not recommended for password hashing; Argon2id is the default choice."
+      - "This generates a hash only — it does not verify a password against an existing hash, so test verification in your own stack."
+    sources: ["RFC 9106: Argon2 Memory-Hard Function", "OWASP Password Storage Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: scrypt-hasher
+    contractComplete: true
+    type: generator
+    intentQueries: [scrypt hash generator, scrypt generator, hash password with scrypt]
+    leadAnswer: "Derive a scrypt hash in your browser via hash-wasm with cost factor N (default 16384), block size r (8) and parallelism p (1), using a fresh random 16-byte salt each run. Important: the output is the raw 32-byte hash in hex only — the salt and parameters are not included, so you cannot verify a password against this output later unless you record them yourself."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [bcrypt-hasher, argon2-hasher]
+    related: [argon2-hasher, bcrypt-hasher, hash-generator, password-entropy-tester]
+    examples:
+      - title: "Default scrypt hash"
+        input: "Password with N=16384, r=8, p=1"
+        output: "A 64-character hex string (32 bytes); a second run differs because the salt is random and not shown."
+      - title: "Higher cost"
+        input: "Raise N to 65536"
+        output: "A slower derivation using roughly four times the memory of the default; output is still bare hex."
+    edgeCases:
+      - "Because the salt is random and not displayed, this output is for comparing cost settings, not for storing as a production password hash."
+      - "N must be a power of two; very large N and r combinations can exhaust browser memory and fail."
+      - "scrypt is memory-hard, but Argon2id is generally preferred for new password storage."
+    sources: ["RFC 7914: The scrypt Password-Based Key Derivation Function", "OWASP Password Storage Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: hmac-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [hmac generator, hmac sha256 generator, generate hmac signature]
+    leadAnswer: "Compute an HMAC signature over a message with your secret key using the Web Crypto API: SHA-256, SHA-384, SHA-512 or legacy SHA-1, output as lowercase hex. Bulk mode signs each line of the message separately with the same key. The key is used as raw UTF-8 text, so a hex- or base64-encoded secret from an API provider must be decoded first or the signature will not match theirs."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [hash-generator, base64-encoder-decoder]
+    related: [hash-generator, jwt-decoder-generator, base64-encoder-decoder, sri-hasher]
+    examples:
+      - title: "Sign a webhook payload"
+        input: "Message: the exact JSON body, key: your webhook secret, SHA-256"
+        output: "A 64-character hex HMAC-SHA256 signature to compare with the provider's header."
+      - title: "Bulk signing"
+        input: "Bulk mode with one message per line"
+        output: "One hex signature per line, in the same order, all using the same key and algorithm."
+    edgeCases:
+      - "Any difference in the message bytes — whitespace, key order, trailing newline — produces a completely different signature."
+      - "HMAC proves a message came from a key holder; it does not encrypt the message."
+      - "SHA-1 is offered for legacy compatibility; prefer SHA-256 or stronger for new integrations."
+    sources: ["RFC 2104: HMAC", "MDN Web Docs: SubtleCrypto.sign"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: rsa-key-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [rsa key generator, generate rsa key pair, rsa private key generator]
+    leadAnswer: "Generate an RSA signing key pair in your browser with the Web Crypto API at 1024, 2048 (default) or 4096 bits, exported as PEM: SPKI public key and PKCS#8 private key. These are RSASSA-PKCS1-v1_5 signing keys, not SSH keys and not encryption keys — ssh-keygen and OpenSSH will not use them as-is, and 1024-bit is legacy-only."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [base64-encoder-decoder]
+    related: [hash-generator, hmac-generator, jwt-decoder-generator]
+    examples:
+      - title: "Standard 2048-bit pair"
+        input: "Key size 2048, generate"
+        output: "A -----BEGIN PUBLIC KEY----- block and a -----BEGIN PRIVATE KEY----- block, downloadable as text files."
+      - title: "4096-bit pair"
+        input: "Key size 4096, generate"
+        output: "The same PEM formats with a longer modulus; generation takes noticeably longer."
+    edgeCases:
+      - "The private key is unencrypted PEM: anyone who copies it owns the identity, so store it like a password and never commit it."
+      - "Generating production keys in a browser tab is convenient but risky; for long-lived keys prefer generating on the machine that will hold them."
+      - "2048-bit is the current baseline; 1024-bit RSA is considered breakable and included only for legacy testing."
+    sources: ["MDN Web Docs: SubtleCrypto.generateKey", "RFC 8017: PKCS #1 RSA Cryptography Specifications"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: csp-builder
+    contractComplete: true
+    type: generator
+    intentQueries: [csp builder, content security policy generator, generate csp header]
+    leadAnswer: "Build a Content-Security-Policy header value directive by directive: it starts with default-src 'self', script-src 'self' and style-src 'self' 'unsafe-inline', and you add sources or new directives (via a prompt) before copying the policy. It assembles the string only — it does not scan your site, so sources your pages actually load still need to be added by hand and tested in report-only mode first."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker]
+    related: [hsts-gen, permissions-policy, htaccess-generator, nginx-generator]
+    examples:
+      - title: "Default policy"
+        input: "Open the tool unchanged"
+        output: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';"
+      - title: "Allow a CDN script host"
+        input: "Add https://cdn.example.com to script-src"
+        output: "script-src 'self' https://cdn.example.com; in the generated policy."
+    edgeCases:
+      - "A strict policy breaks inline scripts and styles unless you allow them or use nonces/hashes; 'unsafe-inline' in the default style-src weakens protection."
+      - "Deploy new policies as Content-Security-Policy-Report-Only first and watch reports before enforcing."
+      - "CSP is a mitigation layer, not a substitute for escaping output and fixing XSS bugs."
+    sources: ["MDN Web Docs: Content Security Policy", "W3C Content Security Policy Level 3"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: hsts-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [hsts generator, hsts header generator, strict transport security header]
+    leadAnswer: "Generate a Strict-Transport-Security header value: choose max-age (one year by default), includeSubDomains and preload, then copy the header for your server config. HSTS tells browsers to use HTTPS only for your domain; preload additionally asks browser vendors to hardcode that rule, which requires max-age of at least 31536000, includeSubDomains and a separate submission — the directive alone does not preload anything."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, nginx-generator]
+    related: [csp-builder, permissions-policy, nginx-generator, htaccess-generator]
+    examples:
+      - title: "Preload-ready header"
+        input: "max-age 31536000, includeSubDomains and preload on"
+        output: "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"
+      - title: "Cautious rollout"
+        input: "max-age 86400, subdomains and preload off"
+        output: "Strict-Transport-Security: max-age=86400 — one day, so a mistake expires quickly."
+    edgeCases:
+      - "Once a browser stores HSTS it refuses plain HTTP for the whole max-age; if your certificate breaks, users cannot click through the error."
+      - "includeSubDomains applies the rule to every subdomain, including ones that may not have HTTPS yet."
+      - "Start with a short max-age, confirm everything works over HTTPS, then raise it; preload removal is slow and difficult."
+    sources: ["RFC 6797: HTTP Strict Transport Security", "MDN Web Docs: Strict-Transport-Security"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: sri-hasher
+    contractComplete: true
+    type: generator
+    intentQueries: [sri hash generator, subresource integrity generator, generate integrity hash]
+    leadAnswer: "Paste the exact contents of a script or stylesheet to get its Subresource Integrity hashes — SHA-256, SHA-384 and SHA-512, base64-encoded — plus a ready script tag with integrity and crossorigin attributes. It hashes text you paste, not a URL: nothing is fetched, so paste the file exactly as served, since one changed byte makes browsers refuse to run it."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [base64-encoder-decoder, hash-generator]
+    related: [hash-generator, csp-builder, meta-tag-generator]
+    examples:
+      - title: "Hash a script"
+        input: "Paste the full JavaScript file contents"
+        output: "sha384-... base64 value and a script tag carrying integrity and crossorigin=\"anonymous\"."
+      - title: "All three algorithms"
+        input: "Any pasted text"
+        output: "SHA-256, SHA-384 and SHA-512 values side by side; pick one, typically sha384."
+    edgeCases:
+      - "The hash must match the bytes the CDN serves; minification, compression differences or a version bump require a new hash."
+      - "SRI needs CORS: cross-origin files must be served with Access-Control-Allow-Origin or the browser blocks them."
+      - "Pasting from an editor can change line endings versus the served file, producing a hash that never matches."
+    sources: ["W3C Subresource Integrity", "MDN Web Docs: Subresource Integrity"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: permissions-policy
+    contractComplete: true
+    type: generator
+    intentQueries: [permissions policy generator, permissions-policy header generator, feature policy generator]
+    leadAnswer: "Build a Permissions-Policy header by toggling seven browser features — camera, microphone, geolocation, fullscreen, payment, USB and interest-cohort — between self, all origins and none. The output is the header value only, for example camera=(self), microphone=(), fullscreen=*; features not listed keep their browser defaults, and origin lists beyond self/* are not supported."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker]
+    related: [csp-builder, hsts-gen, nginx-generator]
+    examples:
+      - title: "Default policy"
+        input: "Open the tool unchanged"
+        output: "camera=(self), microphone=(self), geolocation=(self), fullscreen=(*), payment=(self)"
+      - title: "Disable camera and microphone"
+        input: "Set both to none"
+        output: "camera=(), microphone=() in the header, so even your own pages cannot request them."
+    edgeCases:
+      - "Disabling a feature your embeds need (for example fullscreen for a video player) breaks that embed silently."
+      - "Permissions-Policy controls feature access; it does not replace CSP, which controls where resources may load from."
+      - "interest-cohort relates to the discontinued FLoC experiment and is ignored by most current browsers."
+    sources: ["MDN Web Docs: Permissions-Policy", "W3C Permissions Policy"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: dotenv-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [env file generator, dotenv generator, generate .env file]
+    leadAnswer: "Build a .env file from editable rows of key, value and comment, starting from PORT, DATABASE_URL and JWT_SECRET examples, then copy the KEY=value text into your project. Values are written exactly as typed with no quoting or escaping, so values containing spaces, # or quotes need handling yourself, and placeholder secrets must be replaced before use."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [env-file-validator, diff-checker]
+    related: [env-file-validator, docker-compose-gen, gitignore-generator]
+    examples:
+      - title: "Default scaffold"
+        input: "Leave the three example rows unchanged"
+        output: "PORT=3000, DATABASE_URL=postgresql://... and JWT_SECRET=your-secure-secret, each preceded by its comment."
+      - title: "Add a variable"
+        input: "Add a row KEY=API_URL value=https://api.example.com"
+        output: "An API_URL=https://api.example.com line in the generated file."
+    edgeCases:
+      - "Never commit a real .env file; commit a .env.example with placeholder values and keep .env in .gitignore."
+      - "Different dotenv parsers treat quotes, $ expansion and inline comments differently; test with the library your app uses."
+      - "A generated JWT_SECRET placeholder is not a secret — generate a long random value per environment."
+    sources: ["dotenv documentation (motdotla/dotenv)", "Twelve-Factor App: Config"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: env-file-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [env file validator, validate .env file, check env file]
+    leadAnswer: "Paste a .env file to check it line by line for missing '=', invalid or duplicate keys, empty values and unquoted values containing spaces, with warnings when a value looks like a real secret (sk-, ghp_, AKIA or a private-key header). It returns findings with line numbers plus a fixed version with spaces quoted; export prefixes are accepted but dropped in the fixed output."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, dotenv-generator]
+    related: [dotenv-generator, docker-compose-gen, gitignore-generator]
+    examples:
+      - title: "Duplicate key"
+        input: "PORT=3000 on line 1 and PORT=4000 on line 3"
+        output: "An error naming the duplicate key and the line where it was first defined."
+      - title: "Unquoted spaces"
+        input: "APP_NAME=My Cool App"
+        output: "A warning plus the fixed line APP_NAME=\"My Cool App\"."
+    edgeCases:
+      - "Validation is syntactic: it cannot tell whether values are correct for your app, only whether lines parse cleanly."
+      - "Secret detection is a short prefix list, so most real secrets pass without a warning; treat every .env as sensitive."
+      - "The fixed output normalises lines and drops export, which some shell-sourcing workflows rely on."
+    sources: ["dotenv documentation (motdotla/dotenv)", "Twelve-Factor App: Config"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: nginx-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [nginx config generator, nginx reverse proxy config generator, generate nginx server block]
+    leadAnswer: "Build an Nginx server block from form fields — domain, listen port, reverse-proxy port, an SSL toggle (Let's Encrypt paths plus an HTTP-to-HTTPS redirect block) and an optional PHP-FPM location — and copy the generated .conf text. It is a template filler, not a validator: it does not run nginx -t, issue certificates, or check that your upstream is reachable, so test the file on the server before reloading."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, htaccess-generator]
+    related: [htaccess-generator, hsts-gen, csp-builder, docker-compose-gen]
+    examples:
+      - title: "Reverse proxy for a Node app"
+        input: "Server name api.example.com, proxy to localhost port 3000"
+        output: "A server block with server_name api.example.com; and a location / that proxy_passes to http://localhost:3000 with Host and X-Real-IP headers set."
+      - title: "PHP site"
+        input: "Domain example.com with the PHP toggle on"
+        output: "The proxy server block plus a location ~ \\.php$ block passing to the php8.1-fpm socket; adjust the socket path to your installed PHP version."
+    edgeCases:
+      - "SSL options only write certificate paths into the config; they do not obtain or renew certificates, so the referenced files must already exist or Nginx will fail to start."
+      - "The generator writes no gzip, caching or security-header directives; add those yourself, and note the www subdomain is added automatically to server_name."
+      - "Values are inserted as typed, so a server name with a scheme (https://example.com) or a trailing slash produces an invalid server_name; enter the bare hostname."
+    sources: ["NGINX documentation: ngx_http_core_module", "NGINX documentation: ngx_http_proxy_module", "Mozilla SSL Configuration Generator guidelines"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: docker-compose-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [docker compose generator, docker-compose.yml generator, generate docker compose file]
+    leadAnswer: "Scaffold a docker-compose.yml from editable services with a name, image and port mappings each (defaults: a node:18-alpine app and postgres:15-alpine db, restart: always on every service) — there are no volume, environment, build or depends_on fields, then copy the YAML into your project. It writes a starting file for local development; it does not pull images, validate the file with docker compose config, or check that the ports and paths exist on your machine."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [yaml-formatter, diff-checker, dockerfile-generator]
+    related: [dockerfile-generator, yaml-formatter, env-file-validator, nginx-generator]
+    examples:
+      - title: "Default app plus database"
+        input: "Leave the two default services as they are"
+        output: "YAML with app (node:18-alpine, 3000:3000) and db (postgres:15-alpine, 5432:5432), each restart: always; add environment and volumes by hand."
+      - title: "Database-backed stack"
+        input: "Add a PostgreSQL service alongside your app service"
+        output: "A compose file whose database service names the Postgres image and maps its container port, ready for you to set credentials via environment variables before first run."
+    edgeCases:
+      - "Placeholder passwords and default credentials in a scaffold are for local development only; replace them and keep real secrets in an .env file that is not committed."
+      - "depends_on only controls start order, not readiness: your app can still connect before Postgres or Redis accepts connections, so add retries or a healthcheck condition."
+      - "Published ports bind on all interfaces by default, which exposes a local database to your network; prefix the mapping with 127.0.0.1: when that is not intended."
+    sources: ["Docker Docs: Compose file reference", "Docker Docs: Compose specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: dockerfile-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [dockerfile generator, generate dockerfile, multi-stage dockerfile generator]
+    leadAnswer: "Generate a Dockerfile for a Node, Python, Go, Rust or Nginx project: pick the stack, set the base image tag, port, workdir and build/run commands, and optionally split it into a multi-stage build so build tools stay out of the final image. It emits the file text in your browser; it does not build the image or check that the base tag or commands exist."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, docker-compose-gen]
+    related: [docker-compose-gen, gitignore-generator, env-file-validator, nginx-generator]
+    examples:
+      - title: "Node app, single-stage (defaults)"
+        input: "Stack Node, base node:20-alpine, port 3000, single-stage"
+        output: "FROM node:20-alpine, WORKDIR /app, COPY . ., RUN npm ci && npm run build, EXPOSE 3000, CMD [\"npm\", \"start\"]."
+      - title: "Python app commands"
+        input: "Stack Python"
+        output: "The build command defaults to pip install -r requirements.txt and the run command to python app.py; edit both if your entry point differs."
+    edgeCases:
+      - "EXPOSE only documents the port; publish it at run time, for example docker run -p 3000:3000 my-app, or the app is unreachable from the host."
+      - "A multi-stage build copies only the finished app into the final stage, so anything the runtime needs that the build stage produced outside the copied path will be missing."
+      - "The generator copies the manifest name for the stack you picked (package.json, requirements.txt, go.mod, Cargo.toml); if your project layout differs, the COPY step fails until you adjust it."
+    sources: ["Docker Docs: Dockerfile reference", "Docker Docs: Multi-stage builds"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: git-helper
+    contractComplete: true
+    type: generator
+    intentQueries: [git command helper, git commands cheat sheet, undo git commit command]
+    leadAnswer: "Copy one of six common Git commands — undo last commit keeping changes, discard all local changes, rename current branch, delete local branch, force push, clean untracked files — to run in your own terminal. It is a fixed cheat-sheet list, not a scenario builder, and placeholders such as <new-name> must be replaced first. It generates commands only: it never connects to your repository, runs Git, or checks your current branch state, so read each line before pasting it."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, gitignore-generator]
+    related: [gitignore-generator, diff-checker, code-diff]
+    examples:
+      - title: "Undo the last commit, keep the changes"
+        input: "Undo Last Commit (Keep Changes)"
+        output: "git reset --soft HEAD~1 — the commit is removed but its changes stay staged in your working tree."
+      - title: "Rename the current branch"
+        input: "Rename Current Branch"
+        output: "git branch -m <new-name>, with <new-name> replaced by the name you want."
+    edgeCases:
+      - "History-rewriting commands (rebase, reset --hard, force push) are destructive once shared: prefer --force-with-lease over --force, and coordinate with anyone who has pulled the branch."
+      - "Reflog recovery only works while the entries survive (90 days by default for reachable commits, 30 for unreachable); a fresh clone has no reflog for work done elsewhere."
+      - "Placeholder names such as feature-branch and HEAD~3 must be replaced with your branch and commit count; running them verbatim targets the wrong history."
+    sources: ["Git documentation: git-rebase", "Git documentation: git-reflog", "Pro Git book (git-scm.com)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: pwa-manifest
+    contractComplete: true
+    type: generator
+    intentQueries: [pwa manifest generator, manifest.json generator, web app manifest generator]
+    leadAnswer: "Fill in your app name, short name, start URL, display mode and theme/background colours to generate a manifest.json for a Progressive Web App, then save it at your site root and link it from your HTML head. The manifest alone does not make a site installable: browsers also require HTTPS, suitable icons and, for install prompts, a service worker."
+    io:
+      accepts: [text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, meta-tag-generator]
+    related: [favicon-generator, meta-tag-generator, mobile-meta-gen, json-formatter]
+    examples:
+      - title: "Standard installable manifest"
+        input: "Name WebToolkit Pro, short name WTK Pro, display standalone, theme #00D4B4, background #0B1120"
+        output: "JSON with name, short_name, start_url, display: standalone, background_color #0B1120 and theme_color #00D4B4."
+      - title: "Link it from your page"
+        input: "Generated manifest saved as /manifest.json"
+        output: "Add <link rel=\"manifest\" href=\"/manifest.json\"> inside your HTML <head> so browsers discover it."
+    edgeCases:
+      - "Installability needs icons at the sizes browsers expect (at least 192px and 512px, ideally including a maskable icon); a manifest pointing at missing icon files will not trigger an install prompt."
+      - "start_url must be same-origin and reachable; a start_url that redirects to a login wall or another origin can break the installed app's launch."
+      - "display: standalone removes browser chrome, so your app needs its own back/navigation UI or users can get stranded."
+    sources: ["MDN Web Docs: Web app manifests", "web.dev: Add a web app manifest"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: semver-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [semver checker, semantic versioning checker, semver range tester]
+    leadAnswer: "Parse, compare and sort semantic versions and test whether a version satisfies a range such as ^1.2.0 or ~2.1.0, the checks you run before an npm publish or dependency bump. Versions compare numerically (1.10.0 is newer than 1.2.3) and prereleases sort below their release; anything that is not x.y.z is rejected instead of guessed."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, json-formatter]
+    related: [json-formatter, diff-checker, character-counter]
+    examples:
+      - title: "Numeric, not text, ordering"
+        input: "Compare 1.2.3 with 1.10.0"
+        output: "1.2.3 is older than 1.10.0, because 10 is greater than 2 when the parts compare as numbers."
+      - title: "Caret versus tilde ranges"
+        input: "Test 1.9.9 against ^1.2.0, and 2.2.0 against ~2.1.0"
+        output: "1.9.9 satisfies ^1.2.0 (anything below 2.0.0); 2.2.0 does not satisfy ~2.1.0, which stops below 2.2.0."
+    edgeCases:
+      - "A prerelease such as 1.2.3-beta.1 sorts below 1.2.3 itself, and range checks follow the same rule, so a beta can fail a range its release passes."
+      - "Build metadata after a + sign (1.2.3+build.5) does not affect precedence; two versions differing only there compare as equal."
+      - "Ranges support ^, ~, exact versions and comparators (>=, <=, >, <, =); npm extras such as || unions, hyphen ranges and x-ranges are not the same syntax here."
+    sources: ["Semantic Versioning 2.0.0 specification (semver.org)", "npm Docs: semantic versioning"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: http-status-codes
+    contractComplete: true
+    type: editor
+    intentQueries: [http status codes, http status code list, what does 404 mean]
+    leadAnswer: "Look up the 18 HTTP status codes developers actually hit — 200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 409, 422, 429, 500, 502, 503 and 504 — by number or by word such as 'rate limit' or 'forbidden', with what each means and when your API should return it. It is a shortlist, not the full IANA registry, so rarer codes such as 418 are not listed."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, character-counter]
+    related: [http-headers-inspector, redirect-checker, curl-converter]
+    examples:
+      - title: "Search by meaning"
+        input: "Search: rate limit"
+        output: "429 Too Many Requests — return it with a Retry-After header so the client knows how long to wait before retrying."
+      - title: "The easily confused pair"
+        input: "Compare 401 and 403"
+        output: "401 means unauthenticated (log in first); 403 means authenticated but not allowed, so logging in again will not help."
+    edgeCases:
+      - "400 versus 422: use 400 when the request cannot be parsed at all, and 422 when it parses but the data fails validation; RFC 9110 names 422 'Unprocessable Content' while this list uses the older 'Unprocessable Entity'."
+      - "301 is cached aggressively by browsers, so use 302 while a redirect target may still change; undoing a cached 301 for existing visitors is effectively impossible."
+      - "502, 503 and 504 point at different layers — bad gateway response, service unavailable, gateway timeout — and returning 500 for all three hides where the failure is."
+    sources: ["RFC 9110: HTTP Semantics, status codes", "IANA HTTP Status Code Registry", "MDN Web Docs: HTTP response status codes"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: hreflang-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [hreflang tag generator, hreflang generator, generate hreflang tags]
+    leadAnswer: "Enter each language/region version of a page with its URL to generate the matching hreflang link tags, ready to paste into the page head; add an x-default entry yourself by using x-default as the language value, since none is generated automatically. Every version must list all the others (including itself) with fully qualified URLs, or search engines ignore the set; this tool writes the tags, it does not check that the target pages return the favour."
+    io:
+      accepts: [text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [meta-tag-generator, sitemap-generator, diff-checker]
+    related: [meta-tag-generator, sitemap-generator, canonical-checker, twitter-card-gen]
+    examples:
+      - title: "US, UK and fallback versions"
+        input: "en-us https://example.com/us/, en-gb https://example.com/uk/, x-default https://example.com/"
+        output: "Three link tags: hreflang=\"en-us\", hreflang=\"en-gb\" and hreflang=\"x-default\", each with its absolute URL in href."
+      - title: "Language-only targeting"
+        input: "Spanish version at https://example.com/es/"
+        output: "A tag with hreflang=\"es\" — language without a region targets Spanish speakers everywhere, not one country."
+    edgeCases:
+      - "Hreflang values are language, optionally language-region (en, en-gb); a region alone, or a country code in the language slot such as uk for Ukrainian, is invalid and ignored."
+      - "The annotation set must be reciprocal and self-referencing on every listed URL; one missing return tag can void the whole cluster."
+      - "URLs must be absolute and canonical: relative paths, redirected URLs or noindexed targets cause the tags to be dropped."
+    sources: ["Google Search Central: Localized versions of your pages", "RFC 5646: Tags for Identifying Languages"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: twitter-card-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [twitter card generator, twitter card meta tags, summary large image card generator]
+    leadAnswer: "Enter a title, description, image URL and site handle, choose summary or summary_large_image, and copy the twitter: meta tags for your page head, with a preview of how the card is laid out. X falls back to Open Graph tags when Twitter tags are absent, and it caches cards aggressively, so a changed image may not appear until the cache expires."
+    io:
+      accepts: [text/plain]
+      produces: [text/html, text/plain]
+      sendTo: [meta-tag-generator, og-debugger, snippet-preview]
+    related: [og-debugger, meta-tag-generator, social-preview-tester, snippet-preview]
+    examples:
+      - title: "Large image card"
+        input: "Card type summary_large_image, handle @wtkpro, title and image URL set"
+        output: "Meta tags for twitter:card (summary_large_image), twitter:site (@wtkpro), twitter:title, twitter:description and twitter:image."
+      - title: "Summary card for an article"
+        input: "Card type summary with a small square image"
+        output: "twitter:card content=\"summary\" with the same title, description and image tags in the smaller layout."
+    edgeCases:
+      - "The image URL must be absolute and publicly reachable; relative paths, localhost URLs and images behind a login produce a card with no picture."
+      - "Titles and descriptions are truncated by X at display time, so front-load the meaning instead of relying on the full text showing."
+      - "A preview here is an approximation of X's rendering, not a fetch of your live page; validate the deployed tags with X's own card tooling after publishing."
+    sources: ["X Developer Docs: Cards markup", "X Developer Docs: Summary card with large image"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: meta-length-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [meta description length checker, meta title length checker, meta description character count]
+    leadAnswer: "Type or paste a meta title or description and watch its character count against the ranges search engines typically display before truncating with an ellipsis. Google truncates by pixel width and rewrites descriptions often, so treat the count as a guardrail for writing, not a guarantee of how the snippet will render or rank."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [character-counter, snippet-preview, meta-tag-generator]
+    related: [character-counter, word-counter, snippet-preview, meta-tag-generator]
+    examples:
+      - title: "A description in range"
+        input: "A clear summary of the page that tells searchers exactly what they will find when they click through to read the full guide."
+        output: "124 characters — inside the commonly displayed range, so it is unlikely to be cut off mid-sentence."
+      - title: "Too short to say anything"
+        input: "Short description."
+        output: "18 characters — well under the useful range; it wastes snippet space that could carry a reason to click."
+    edgeCases:
+      - "Character count is not pixel width: a description of wide letters (W, M) truncates sooner than the same count of narrow ones (i, l), and Google measures the rendered width."
+      - "Google frequently rewrites meta descriptions from page content, especially when the supplied text does not match the query; length alone cannot force your text to show."
+      - "Counts here are characters as typed, including spaces; emoji and accented characters can count differently in other tools and in search results."
+    sources: ["Google Search Central: Control your snippets in search results", "Google Search Central: Title links in search results"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live

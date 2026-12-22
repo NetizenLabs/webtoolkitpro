@@ -66,6 +66,9 @@ export interface PilotToolLayoutProps {
  * - og-debugger fetches nothing itself, but the entered image URL is loaded
  *   by the browser directly from that host.
  * The other 26 Batch C tools make no network calls.
+ * Batch D (2026-12-22): twitter-card-gen loads the entered image URL
+ * directly from its host for the preview; the other 39 make no network
+ * calls (image-resizer works on local data URLs via canvas).
  */
 function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'redirect-checker') {
@@ -101,6 +104,12 @@ function privacyLine(slug: string): { text: string; local: boolean } {
   if (slug === 'sitemap-validator') {
     return {
       text: 'Checks run via our server — the sitemap URL you enter is sent to wtkpro.site to fetch it',
+      local: false,
+    }
+  }
+  if (slug === 'twitter-card-gen') {
+    return {
+      text: 'Tags are generated in your browser; the preview image loads directly from the host in its URL',
       local: false,
     }
   }

@@ -2332,10 +2332,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: HTML Entity Encoder & Decoder — XSS Sanitization
+      title: "HTML Entity Encoder & Decoder — Encode <, >, &, Quotes"
       description: Safely encode and decode HTML entities to prevent XSS attacks and ensure correct browser rendering. Convert special characters into secure HTML entities instantly.
     content:
-      title: HTML Entity Encoder — Secure Web Sanitization Utility
+      title: "HTML Entity Encoder & Decoder"
       description: Safely encode and decode HTML entities to prevent XSS attacks and ensure correct browser rendering. Convert special characters into secure HTML entities instantly.
       keywords:
         - html entity encoder online
@@ -2360,11 +2360,13 @@ tools:
         - Auto-copy functionality tailored for developers.
       faq:
         - question: What happens if I don't encode HTML characters?
-          answer: If you try to write 'Check out the <script> tag' on your website without encoding the brackets, the browser will literally try to execute the word 'tag' as JavaScript code. This breaks your layout and exposes your site to severe security risks.
+          answer: "The browser parses < and > as markup, so text such as <b>hello</b> renders as bold instead of showing literally, and unencoded user input can break out of its context and inject markup. Encoding &, <, >, double quotes and single quotes makes the value display as text in HTML body and quoted-attribute contexts."
         - question: What is Cross-Site Scripting (XSS)?
-          answer: XSS is a dangerous security vulnerability where attackers inject malicious JavaScript into your site, typically via a form input or comment box. If that input is displayed to other users without HTML encoding, the attacker's script will execute in their browser, potentially stealing session cookies. Encoding entities neutralizes the script, rendering it as harmless text.
+          answer: "XSS is where attacker-controlled input is rendered in another user's browser as markup or script instead of text. HTML entity encoding is the right defence when the value lands in HTML body text or a quoted attribute, which is what this tool encodes. It is not enough on its own inside JavaScript, CSS or URL contexts; those need their own context-specific encoding, and this tool is not a general sanitizer for rich HTML."
         - question: Should I encode data before saving it to a database?
           answer: Generally, no. Best practice is to store raw, unencoded data in your database, and only encode the HTML entities at the exact moment you are rendering the data out to the browser. This prevents 'double-encoding' issues.
+        - question: "Which characters does the encoder change?"
+          answer: "Exactly five: & becomes &amp;, < becomes &lt;, > becomes &gt;, double quote becomes &quot; and single quote becomes &#039;. Everything else, including accented letters and symbols, passes through unchanged. Decoding reverses entities but also strips any real tags in the input, leaving only their text."
       practical_application: HTML encoding neutralizes Cross-Site Scripting (XSS) payloads by converting execution characters (`<`, `>`, `"`) into safe HTML entities (`&lt;`, `&gt;`). If user-generated content (like blog comments or forum posts) is injected directly into the DOM without encoding, attackers can steal authentication cookies.
       code_blueprints:
         - language: javascript
@@ -2776,10 +2778,10 @@ tools:
       primary: Beautify and format HTML5 source code
       secondary: Clean up messy or minified markup instantly
     meta:
-      title: 'HTML Beautifier: Format & Clean Your Website Markup'
+      title: "HTML Beautifier — Format and Indent HTML"
       description: Beautify, format, and indent your HTML code instantly. Clean up messy source code for better readability, W3C compliance, and SEO-friendly markup.
     content:
-      title: HTML Beautifier — Free Online Code Formatter
+      title: "HTML Beautifier"
       description: Beautify, format, and indent your HTML code instantly. Clean up messy source code for better readability, W3C compliance, and SEO-friendly markup.
       keywords:
         - html beautifier online
@@ -2808,9 +2810,11 @@ tools:
         - question: Does formatting HTML affect website performance?
           answer: Technically, yes. Adding spaces and line breaks increases the file size of the HTML document by a few kilobytes. However, for development and debugging, readability is vastly more important. Before deploying to production, you should use an HTML Minifier to strip the spaces back out for maximum speed.
         - question: Why do embedded scripts look weird after beautifying?
-          answer: HTML, CSS, and JavaScript have completely different syntactic rules. While our tool attempts to format embedded `<style>` and `<script>` tags, complex JavaScript logic inside an HTML file can sometimes be misaligned. It is always best practice to separate your CSS and JS into external files.
+          answer: "The formatter is js-beautify in HTML mode: it re-indents markup and wraps lines at 80 characters, but it is not a JavaScript or CSS formatter for the contents of <script> and <style> blocks, and the generic Minify Only squeeze can collapse meaningful spaces inside them. Format embedded code with a dedicated JS or CSS formatter, and keep a copy of the original before minifying."
         - question: Will this fix broken HTML tags?
           answer: No. A beautifier is not a validator. If you are missing a closing `</div>` tag, the beautifier will format the code based on the assumption that the tag is still open, which often results in unexpected indentation cascading down the rest of the file. This makes finding the missing tag much easier, however.
+        - question: "Does beautifying validate my HTML?"
+          answer: "No. The tool re-indents markup with js-beautify and wraps lines at 80 characters; it does not check for unclosed tags, invalid nesting or accessibility problems. A missing closing tag shows up indirectly as runaway indentation after it."
       technical_specs:
         - label: Engine
           value: js-beautify
@@ -3351,7 +3355,7 @@ tools:
         - webp
       processing: client-side
     meta:
-      title: Image Resizer by KB & Pixel — Free Online Optimization 2026
+      title: "Image Resizer — Resize by Pixels or Target KB"
       description: Professional online image resizer. Resize your images by exact pixel dimensions (e.g., 1000x400) or reduce file size to a specific KB limit while maintaining quality. 100% private.
     content:
       title: Image Resizer — Resize by Pixel, Percentage or Target KB
@@ -3378,7 +3382,7 @@ tools:
         - 100% private, client-side processing—your private photos never touch an external server.
       faq:
         - question: How does the 'Target KB' compression actually work without destroying the image?
-          answer: It uses a smart recursive loop. It starts by attempting to compress the image at 90% quality. If the resulting file size is still larger than your target KB, it drops the quality slightly and tries again. It repeats this process instantly in the background until it finds the mathematical sweet spot where the file size is low, but the visual fidelity remains high.
+          answer: "It re-encodes the image at progressively lower quality (and, where needed, smaller dimensions) until the file is at or under your target, then offers that version for download. It is a trade-off, not magic: a detailed photograph forced into a very small KB target will show visible artefacts, PNG cannot hit small targets for photos at all, and the result may land below rather than exactly on the target. Keep the original."
         - question: Why is my resized PNG file suddenly larger than the original?
           answer: PNG is a 'lossless' format, meaning it doesn't compress color data well for complex photographs. If you are resizing a complex photograph and want a small file size, you should always select JPEG or WebP as your output format. Save PNG exclusively for simple logos or images requiring transparent backgrounds.
         - question: Are my personal photos being uploaded to your servers for processing?
@@ -3526,10 +3530,10 @@ tools:
         - argon2-hash
       processing: client-side
     meta:
-      title: Argon2 Hasher — Generate Modern Password Hashes
+      title: "Argon2 Hash Generator — Argon2id, Argon2i & Argon2d"
       description: Generate Argon2 hashes, the winner of the Password Hashing Competition (PHC). Configure memory cost, iterations, and parallelism to create the most secure hashes available today.
     content:
-      title: Argon2 Hasher — The Gold Standard of Password Security
+      title: "Argon2 Hash Generator — Memory-Hard Password Hashing"
       description: Generate Argon2 hashes, the winner of the Password Hashing Competition (PHC). Configure memory cost, iterations, and parallelism to create the most secure hashes available today.
       keywords:
         - generate argon2 hash online
@@ -3555,6 +3559,8 @@ tools:
           answer: Argon2id is a hybrid version that provides the best balance of resistance against side-channel and GPU attacks, making it the recommended default.
         - question: Is Argon2 better than Bcrypt?
           answer: Yes, Argon2 is considered more secure because it can be tuned to use significant amounts of memory, which makes it much harder to crack with custom hardware like ASICs.
+        - question: "Why is the hash different every time?"
+          answer: "Each run uses a fresh random 16-byte salt, which is stored inside the encoded PHC string along with the memory, iteration and parallelism settings. Verification reads those values back out, so different-looking hashes of the same password all verify correctly."
       practical_application: Argon2 is the winner of the Password Hashing Competition (PHC) and is superior to Bcrypt because it provides memory-hard resistance against GPU and ASIC cracking rigs. Argon2id is the recommended variant for web applications, offering robust defense against both side-channel and brute-force attacks.
       code_blueprints:
         - language: javascript
@@ -3704,10 +3710,10 @@ tools:
         - pkcs8
       processing: client-side
     meta:
-      title: RSA Key Pair Generator — Create Secure SSH Keys Online
+      title: "RSA Key Pair Generator — PEM Public & Private Keys"
       description: Generate secure RSA public and private key pairs. Create keys for SSH, email encryption, and secure API communication with custom bit-lengths and professional PEM formatting.
     content:
-      title: RSA Key Gen — Professional Asymmetric Encryption
+      title: "RSA Key Pair Generator — Signing Keys in PEM Format"
       description: Generate secure RSA public and private key pairs. Create keys for SSH, email encryption, and secure API communication with custom bit-lengths and professional PEM formatting.
       keywords:
         - generate rsa public private keys online
@@ -3730,9 +3736,11 @@ tools:
         - One-click copy for both keys
       faq:
         - question: Is 2048 bits enough?
-          answer: Yes, 2048-bit RSA is currently considered secure for most applications. For high-security environments, 4096-bit is recommended.
+          answer: "2048-bit RSA is the current baseline for signing keys; 4096-bit gives more margin at slower generation and signing. Note these are RSASSA-PKCS1-v1_5 signing keys in PEM (SPKI/PKCS#8) format, not SSH keys — OpenSSH expects its own format, so do not paste these into authorized_keys. The 1024-bit option is legacy-only."
         - question: Why is it taking a long time?
           answer: Generating large prime numbers is computationally intensive, especially for 4096-bit keys on mobile devices.
+        - question: "Are these SSH keys?"
+          answer: "No. They are RSASSA-PKCS1-v1_5 signing keys exported as PEM — SPKI public key and PKCS#8 private key — generated with the Web Crypto API. SSH uses a different key format and usually Ed25519; use ssh-keygen for SSH access."
       practical_application: RSA asymmetric encryption relies on a public and private key pair. It is the backbone of SSL/TLS certificates, SSH authentication, and JWT signing verification. Generating secure 2048-bit or 4096-bit RSA keys locally ensures the private key never traverses an insecure network before deployment.
       code_blueprints:
         - language: bash
@@ -4209,21 +4217,21 @@ tools:
         - csv
       processing: client-side
     meta:
-      title: HTML Table to JSON Extractor — Convert Web Tables Online
+      title: "HTML Table to JSON Converter — Table Rows as JSON"
       description: Extract data from any HTML <table> and convert it into structured JSON or CSV. A professional utility for web scraping and data migration from legacy web pages.
     content:
-      title: Table Extractor — Convert Web Data to Structured JSON
+      title: "HTML Table to JSON Converter"
       description: An advanced, client-side web scraping and data extraction utility designed to parse raw HTML code blocks and isolate data trapped inside legacy HTML tables (<table>). Throughout the web, massive volumes of public reports, historical data records, and financial indices are published strictly within HTML layouts rather than accessible database formats or JSON APIs. Manually copying these cells into spreadsheets is a tedious chore. This extractor runs fully client-side to parse the table nodes. It extracts column headers to serve as object keys and serializes each row's data cells into a clean, structured JSON array or CSV output, ensuring complete privacy.
       how_it_works: Uses the browser's native DOMParser API to build an in-memory document tree of the pasted HTML string. It runs selector queries to locate standard <table> containers, then isolates <th> tags or the first row of <td> tags to establish JSON key definitions. It then traverses every row (<tr>), extracts cell contents (<td>), and cleans up inline styles, HTML anchor links, and formatting spans. It outputs a standardized JSON array of records or a CSV string, with calculations running fully offline in the client thread.
       faq:
         - question: Will the tool automatically convert numeric strings into actual JSON numbers?
-          answer: By default, HTML extraction treats all `<td>` contents as strings to prevent precision loss. However, you can configure the extractor's parsing engine to automatically detect and typecast valid numeric strings into integers or floats within the output JSON.
+          answer: "No, and there is no setting for it. Every cell is output as a trimmed string, so an ID of 1 becomes \"1\" in the JSON. That avoids precision loss on long numbers; convert fields to numbers in your own code or spreadsheet after extraction if you need numeric types."
         - question: How does it handle nested tables or complex `rowspan` merges?
-          answer: Nested tables are stripped to their core text to avoid breaking the JSON schema. Tables utilizing complex `rowspan` or `colspan` architectures may require manual data-cleaning post-extraction, as standard JSON arrays strictly require uniform 1:1 key-value mapping per row.
+          answer: "Neither is handled specially. Rows and cells are collected with querySelectorAll, so rows from a nested table are included as if they belonged to the outer table, and rowspan or colspan are not expanded: a spanned cell appears once and later values shift into earlier keys. Clean up merged or nested tables before converting, or fix the JSON afterwards."
         - question: How does this tool handle tables with empty cells?
-          answer: If a data row contains fewer cells (`<td>`) than the header row (`<th>`), the extractor automatically fills in null values for the missing keys. This preserves structural integrity and prevents indexing errors in database imports.
+          answer: "An empty cell that exists in the markup becomes an empty string. A row with fewer cells than the header row simply omits the missing keys from its object — no null values are filled in — and a row with extra cells gets column_0, column_1 style keys for the overflow."
         - question: Does this tool work with nested tables?
-          answer: Yes, the parser is capable of isolating parent-level tables. If a cell contains a nested table, it will extract only the text content of the cell to avoid nesting array exceptions. For complex nested layouts, we recommend extracting tables individually.
+          answer: "Only the first table in the pasted markup is converted, and nested tables are not isolated: their rows are picked up as extra rows of the outer table and their cell text is flattened into the containing cell. Paste each table separately, without nesting, for predictable output."
       keywords:
         - convert html table to json online
         - extract data from web table free
@@ -4288,10 +4296,10 @@ tools:
         - yaml
       processing: client-side
     meta:
-      title: XML to YAML Converter — Optimize Data Readability Online
+      title: "XML to YAML Converter — Convert XML to YAML"
       description: Transform complex XML documents into clean, elegant YAML. Perfect for simplifying legacy configuration files and making hierarchical data easier to read and maintain.
     content:
-      title: XML to YAML — Modernize Your Configuration Files
+      title: "XML to YAML Converter"
       description: Transform complex XML documents into clean, elegant YAML. Perfect for simplifying legacy configuration files and making hierarchical data easier to read and maintain.
       keywords:
         - convert xml to yaml online
@@ -4316,7 +4324,9 @@ tools:
         - question: Is YAML better than XML?
           answer: For configuration and human readability, YAML is generally preferred. XML is better for strictly defined data schemas and document-centric data.
         - question: Does it support XML namespaces?
-          answer: Yes, our converter can handle namespaces by optionally prefixing keys to maintain data uniqueness.
+          answer: "Namespace prefixes are kept exactly as written in element names, so a SOAP body appears under a key such as soap:Body, and xmlns declarations show up as underscore-prefixed attributes such as _xmlns. There is no option to strip, rename or expand namespaces, and the same local name under two prefixes stays as two different keys."
+        - question: "How are attributes and repeated elements handled?"
+          answer: "Attributes become underscore-prefixed keys, so id=\"1\" appears as _id: 1 alongside child elements. Repeated sibling elements produce duplicate YAML keys rather than a list, which most YAML parsers resolve by keeping the last value, so rename or restructure repeated data after converting. An element with both attributes and text appends the text to its last attribute line and needs manual repair."
       practical_application: Enterprise SOAP APIs and legacy Java architectures generate immense XML payloads that are highly verbose and difficult for DevOps engineers to read. Converting XML configuration files into clean, comment-supported YAML structures allows infrastructure teams to migrate legacy setups into modern Kubernetes or Ansible deployments.
       code_blueprints:
         - language: javascript
@@ -4371,10 +4381,10 @@ tools:
         - markdown
       processing: client-side
     meta:
-      title: HTML to Markdown Converter — Extract Content Online
+      title: "HTML to Markdown Converter — Convert HTML to Markdown"
       description: Convert HTML code or entire web pages into clean, portable Markdown. Perfect for migrating blogs, creating documentation, and archiving web content.
     content:
-      title: HTML to Markdown — Simplify Your Content Migration
+      title: "HTML to Markdown Converter"
       description: Markdown has become the universal standard for technical documentation, GitHub Readmes, and static site generators (like Next.js and Hugo). However, migrating legacy documentation or scraping web content usually leaves developers dealing with bloated, unreadable HTML. A robust HTML-to-Markdown converter allows engineers to instantly sanitize rich text, stripping away heavy HTML markup while preserving the core semantic structure necessary for documentation platforms.
       keywords:
         - convert html to markdown online
@@ -4397,9 +4407,11 @@ tools:
         - Option to strip custom tags
       faq:
         - question: How does the converter handle complex HTML tables?
-          answer: The parser attempts to map `<table>`, `<tr>`, and `<td>` tags into standard GitHub-Flavored Markdown (GFM) pipe-delimited tables. Highly complex tables with merged cells (`colspan` or `rowspan`) may gracefully degrade to standard HTML blocks, as Markdown does not natively support merged cells.
+          answer: "It does not convert tables. Table, row and cell tags are stripped with no separators, so cell text runs together in the Markdown. For tabular data, extract it with the HTML Table to JSON tool or rebuild the table manually in Markdown; this converter covers headings h1-h3, bold, italic, links, list items, paragraphs and line breaks."
         - question: Are my `<iframe>` embeds or JavaScript snippets preserved?
-          answer: For security and formatting purity, inline JavaScript `<script>` tags are aggressively purged. `<iframe>` embeds (like YouTube videos) are generally kept as raw HTML blocks since standard Markdown does not have an equivalent syntax for video embedding.
+          answer: "No. Iframe tags are stripped along with every other unhandled tag, so embeds disappear. Script and style tags are also stripped, but their text content is not removed and can appear in the Markdown output, so delete script and style blocks from the input first if you do not want their contents in the result."
+        - question: "Which HTML tags are converted?"
+          answer: "Headings h1 to h3, strong and b, em and i, links with an href, list items (ordered lists become bullet lists), paragraphs and br line breaks. Every other tag is stripped, entities such as &amp; are left as written, and patterns do not span newlines, so fragments formatted across many lines convert less completely."
       practical_application: Migrating content from legacy CMS platforms (like WordPress) to modern static site generators (like Next.js, Astro, or Hugo) requires converting rich HTML into lightweight Markdown. This transformation preserves headings, lists, and links while stripping away bloated inline CSS and `<script>` tags that impact page load performance.
       code_blueprints:
         - language: javascript
@@ -4538,10 +4550,10 @@ tools:
         - json-schema
       processing: client-side
     meta:
-      title: JSON Schema Generator — Create Validation Rules Online
+      title: "JSON Schema Generator — Generate Schema from JSON"
       description: Automatically generate a valid JSON Schema from your sample JSON data. Create professional documentation and validation rules for your APIs in seconds.
     content:
-      title: JSON Schema Generator — Professional API Documentation
+      title: "JSON Schema Generator"
       description: An advanced, enterprise-grade client-side JSON Schema Generator designed to analyze your sample JSON payloads and instantly output structured JSON Schema validation rules. When building modern microservices or documenting public REST APIs, defining clear, machine-readable contracts is essential to ensure data exchange consistency. Doing this manually is a repetitive task. This generator runs entirely inside the local browser sandbox, traversing the keys of your object structures and inferring type constraints (Draft-07 compliant) completely offline, securing your corporate API definitions and sample user records.
       how_it_works: Accepts sample JSON payloads inside an offline text editor. The parser compiles the string locally via browser-native JavaScript routines. It then recursively analyzes the structural type of every property—detecting strings, integers, floats, booleans, nested object blocks, and array dimensions. Finally, it formats this structure into a valid Draft-07 JSON Schema block, complete with auto-generated $schema coordinates and a required keys array, processing calculations fully locally.
       faq:
@@ -4550,9 +4562,11 @@ tools:
         - question: Can I edit the generated schema?
           answer: Yes, the tool provides a starting point that you can further refine with custom constraints like 'minLength' or 'pattern'.
         - question: Does this generator identify numeric integers vs floating-point floats?
-          answer: Yes, the parser inspects the primitive format of numbers in your JSON. If a value contains a decimal place, it assigns the type 'number' (float). If it is a whole number, it assigns the type 'integer' to enforce stricter database mapping.
+          answer: "No. Every JSON number is typed as \"number\", including whole numbers such as 1 or 8080, because the generator reads the JavaScript typeof of each value. If a field must be a whole number, change its type to \"integer\" in the generated schema by hand."
         - question: Can I declare nested objects as required fields in the schema?
-          answer: By default, the generator lists all top-level keys detected in the sample JSON as required. You can customize the schema in our editor to make sub-properties required or set default value options.
+          answer: "No required fields are generated at all, at any level, and nested objects are typed simply as \"object\" with no properties of their own. Add a required array and nested properties manually; the generated schema is a top-level skeleton, not a complete contract."
+        - question: "What happens with nested objects, arrays and null?"
+          answer: "A nested object is typed \"object\" with no properties, an array is typed \"array\" with no item schema, and a null value is also typed \"object\" because the generator uses JavaScript typeof. All three need manual refinement before the schema is used to validate real payloads."
       keywords:
         - generate json schema from json
         - json schema builder online
@@ -5042,10 +5056,10 @@ tools:
         - http-headers
       processing: client-side
     meta:
-      title: HSTS Header Generator — Secure Site HSTS Preload
+      title: "HSTS Header Generator — Strict-Transport-Security"
       description: Generate perfectly formatted HSTS (HTTP Strict Transport Security) headers. Protect your users from protocol downgrade attacks and get your domain ready for the HSTS Preload list.
     content:
-      title: HSTS Generator — Enforce Permanent HTTPS Security
+      title: "HSTS Generator — Build a Strict-Transport-Security Header"
       description: Generate perfectly formatted HSTS (HTTP Strict Transport Security) headers. Protect your users from protocol downgrade attacks and get your domain ready for the HSTS Preload list.
       keywords:
         - generate hsts headers online
@@ -5071,6 +5085,8 @@ tools:
           answer: It is a list built into browsers that tells them to use HTTPS for your domain before the first time a user even visits your site.
         - question: Can HSTS break my site?
           answer: Yes, if you enable HSTS and then lose your SSL certificate, users will be unable to access your site until the max-age expires. Start with a short duration first.
+        - question: "Does adding the preload directive preload my site?"
+          answer: "No. Preload also requires max-age of at least 31536000, includeSubDomains, HTTPS everywhere, and a separate submission to the browser preload list. The directive in the header is only one of the requirements, and removal from the list is slow, so submit only when certain."
       practical_application: HTTP Strict Transport Security (HSTS) prevents Man-in-the-Middle (MitM) attacks like SSL Stripping. By generating and deploying an HSTS header, you legally force the browser to establish HTTPS connections for a specified duration (`max-age`), ensuring users cannot be tricked into submitting passwords over an unencrypted HTTP link.
       code_blueprints:
         - language: javascript
@@ -5129,10 +5145,10 @@ tools:
         - http-headers
       processing: client-side
     meta:
-      title: Content Security Policy (CSP) Builder — Prevent XSS Attacks
+      title: "CSP Builder — Content Security Policy Generator"
       description: Build perfectly formatted Content Security Policies (CSP) to protect your website from XSS, clickjacking, and data injection. A professional visual builder for complex security headers.
     content:
-      title: CSP Builder — Create Robust Security Directives
+      title: "CSP Builder — Build a Content-Security-Policy Header"
       description: Build perfectly formatted Content Security Policies (CSP) to protect your website from XSS, clickjacking, and data injection. A professional visual builder for complex security headers.
       keywords:
         - generate csp headers online
@@ -5158,6 +5174,8 @@ tools:
           answer: Because it requires knowing every single external resource your site uses. If you miss one, that feature will break when the policy is live.
         - question: What is 'Report-Only' mode?
           answer: It's a way to test your CSP without actually blocking anything. The browser just sends reports of what *would* have been blocked.
+        - question: "Does this tool scan my site for sources?"
+          answer: "No. It assembles the policy string from directives you choose, starting from default-src 'self', script-src 'self' and style-src 'self' 'unsafe-inline'. You must add every external host your pages load from yourself, then test with Content-Security-Policy-Report-Only before enforcing."
       practical_application: A strict Content Security Policy (CSP) is the ultimate defense mechanism against Cross-Site Scripting (XSS) and data injection attacks. It explicitly whitelists which domains are permitted to execute scripts, load images, or open websockets on your site, blocking unauthorized rogue payloads immediately.
       code_blueprints:
         - language: html
@@ -5208,10 +5226,10 @@ tools:
         - html-tags
       processing: client-side
     meta:
-      title: Subresource Integrity (SRI) Hasher — Secure Your CDN Assets
+      title: "SRI Hash Generator — Subresource Integrity Hashes"
       description: Generate high-security Subresource Integrity (SRI) hashes for your scripts and stylesheets. Ensure that assets loaded from a CDN haven't been tampered with or modified by a third party.
     content:
-      title: SRI Hasher — Verify Your External Scripts
+      title: "SRI Hasher — Integrity Hashes for Scripts & Styles"
       description: Generate high-security Subresource Integrity (SRI) hashes for your scripts and stylesheets. Ensure that assets loaded from a CDN haven't been tampered with or modified by a third party.
       keywords:
         - generate sri hashes online
@@ -5236,7 +5254,9 @@ tools:
         - question: What happens if the hash doesn't match?
           answer: The browser will refuse to execute the script or apply the stylesheet, protecting your users from potentially malicious code.
         - question: Does SRI affect performance?
-          answer: The performance impact is negligible compared to the massive security benefit of preventing script injection.
+          answer: "Negligibly: the browser hashes the downloaded file and compares it with the integrity value, which is fast next to the network fetch. The bigger cost is maintenance — every file change needs a new hash. This tool hashes text you paste rather than fetching a URL, so paste the file exactly as served."
+        - question: "Does it fetch the file from a URL?"
+          answer: "No — you paste the file contents and it hashes that text with SHA-256, SHA-384 and SHA-512. Paste exactly what the server sends; different line endings or a minified variant produce a hash browsers will reject."
       practical_application: Subresource Integrity (SRI) guarantees that third-party CDN scripts (like React or jQuery) haven't been compromised by a supply-chain attack. By providing a base64-encoded cryptographic hash of the expected file, the browser will refuse to execute the script if the CDN delivers a modified or malicious version.
       code_blueprints:
         - language: html
@@ -5289,10 +5309,10 @@ tools:
         - http-headers
       processing: client-side
     meta:
-      title: Permissions Policy Generator — Control Browser Features Online
+      title: "Permissions Policy Generator — Build the Header"
       description: Generate perfectly formatted Permissions-Policy headers (formerly Feature-Policy). Control which browser features (Camera, Microphone, Geolocation) can be used by your site and embedded iframes.
     content:
-      title: Permissions Policy — Protect User Privacy & Security
+      title: "Permissions Policy Generator — Control Browser Features"
       description: Generate perfectly formatted Permissions-Policy headers (formerly Feature-Policy). Control which browser features (Camera, Microphone, Geolocation) can be used by your site and embedded iframes.
       keywords:
         - generate permissions policy headers online
@@ -5318,6 +5338,8 @@ tools:
           answer: No. CSP controls *resources* (like scripts), while Permissions Policy controls *browser features* (like the camera).
         - question: Why should I disable features I'm not using?
           answer: It's a security best practice (Principle of Least Privilege). If your site is compromised, the attacker still won't be able to access the user's mic if it's disabled via header.
+        - question: "Which features can I control here?"
+          answer: "Seven: camera, microphone, geolocation, fullscreen, payment, USB and interest-cohort, each set to self, all origins (*) or none (). Features you do not list keep browser defaults, and specific origin lists are not supported."
       practical_application: The Permissions Policy (formerly Feature Policy) explicitly defines which browser features (Camera, Microphone, Geolocation, WebUSB) are allowed to be used by your application or third-party iframes. This locks down privacy vulnerabilities, ensuring an embedded YouTube video or ad cannot silently access the user's camera.
       code_blueprints:
         - language: javascript
@@ -6023,10 +6045,10 @@ tools:
         - status-report
       processing: client-side
     meta:
-      title: Meta Description Length Checker — Optimize Snippets Online
+      title: "Meta Description Length Checker — Count Snippet Characters"
       description: Ensure your meta descriptions are the perfect length for Google and Bing. Our real-time character counter helps you stay within the 150-160 character limit to avoid truncation.
     content:
-      title: Meta Length Checker — Perfect Your Search Snippets
+      title: "Meta Length Checker — Title & Description Character Count"
       description: Ensure your meta descriptions are the perfect length for Google and Bing. Our real-time character counter helps you stay within the 150-160 character limit to avoid truncation.
       keywords:
         - meta description length checker online
@@ -6051,7 +6073,11 @@ tools:
         - question: Why is meta description length important?
           answer: If your description is too long, Google will truncate it with an ellipsis (...), potentially cutting off your call to action.
         - question: Does meta description affect ranking?
-          answer: Not directly, but it significantly impacts Click-Through Rate (CTR), which is a vital user signal for SEO.
+          answer: "Not directly: Google has said meta descriptions are not a ranking factor. A clear, well-sized description can still earn more clicks from the results page, and Google may rewrite it from your page content if it does not match the search, so write it for the reader first."
+        - question: "What length should a meta description be?"
+          answer: "Aim for roughly 120 to 160 characters of clear, specific copy. Google truncates by rendered pixel width rather than a fixed character count, and may rewrite the description entirely, so use the range as a writing guardrail, not a guarantee."
+        - question: "Does this checker measure pixel width?"
+          answer: "No, it counts characters as you type. Wide characters take more display space than narrow ones, so a description near the top of the range in all-caps or wide letters can still truncate; leave a small buffer."
       practical_application: Search engines enforce strict pixel limits on Title Tags and Meta Descriptions before truncating them with an ellipsis (...). Exceeding these limits ruins Click-Through Rates (CTR). A strict pixel-width checker ensures your SEO copy displays perfectly on both mobile and desktop SERPs without getting cut off.
       code_blueprints:
         - language: html
@@ -6842,10 +6868,10 @@ tools:
         - xml
       processing: client-side
     meta:
-      title: Hreflang Tag Generator — Multi-Language SEO Tag Builder
+      title: "Hreflang Tag Generator — Generate Hreflang Link Tags"
       description: Generate perfectly formatted hreflang tags for your multi-language website. Ensure Google serves the correct language version of your site to the right audience.
     content:
-      title: Hreflang Generator — Optimize International SEO
+      title: "Hreflang Generator — Language & Region Link Tags"
       description: Generate perfectly formatted hreflang tags for your multi-language website. Ensure Google serves the correct language version of your site to the right audience.
       keywords:
         - generate multi-language seo tags
@@ -6871,6 +6897,10 @@ tools:
           answer: The x-default hreflang attribute is used for pages that don't target a specific language or region, acting as a global fallback.
         - question: Do I need hreflang if I only have one language?
           answer: No. Hreflang is only necessary if you have content translated or localized for different regions.
+        - question: "Do the tags need to go on every language version?"
+          answer: "Yes. Each listed page must carry the full set, including a tag pointing at itself, with absolute canonical URLs. If one version omits the return tags, search engines can ignore the whole cluster."
+        - question: "Can I use hreflang in a sitemap instead?"
+          answer: "Yes, the same annotations can live in an XML sitemap as xhtml:link entries instead of page heads. Pick one method per page set and keep it consistent; mixing partial sets in both places causes conflicts."
       practical_application: International SEO (i18n) requires explicit language targeting. If you serve English to the UK and the US, Google might flag them as duplicate content. Hreflang tags solve this by explicitly mapping URLs to specific ISO language and region codes (`en-US` vs `en-GB`), ensuring users see the correct currency and localized spelling.
       code_blueprints:
         - language: html
@@ -7177,10 +7207,10 @@ tools:
         - html
       processing: client-side
     meta:
-      title: Twitter Card Generator — Preview Twitter Meta Tags Online
+      title: "Twitter Card Generator — Twitter Meta Tag Builder"
       description: Generate and preview Twitter Card meta tags for your website. Choose between summary or large image cards to maximize engagement and clicks on X (Twitter).
     content:
-      title: Twitter Card Generator — Optimize Your Viral Reach
+      title: "Twitter Card Generator — Build Twitter Meta Tags"
       description: Generate and preview Twitter Card meta tags for your website. Choose between summary or large image cards to maximize engagement and clicks on X (Twitter).
       keywords:
         - twitter summary card preview online
@@ -7205,7 +7235,9 @@ tools:
         - question: Which card type should I use?
           answer: Use 'Summary with Large Image' for high-impact visual content and 'Summary' for text-heavy articles.
         - question: Do I need Twitter cards if I have Open Graph?
-          answer: Twitter will fall back to Open Graph, but using dedicated Twitter cards allows for more control and specific formatting for the platform.
+          answer: "Not strictly: X falls back to Open Graph tags when twitter: tags are missing. Dedicated Twitter tags still help when you want a different title, description, image or card type on X than elsewhere. Either way the image URL must be absolute and public, and X caches cards, so changes can take time to appear."
+        - question: "Why does my card still show the old image?"
+          answer: "X caches card data per URL, so updated tags or images can take days to refresh, and reusing the same image URL keeps the old cached copy. Changing the image filename is the reliable way to force a fresh fetch."
       practical_application: Twitter (X) Cards generate rich media previews that drastically increase engagement compared to standard text links. By defining 'summary_large_image', you force the platform to render a massive, clickable hero image, turning a simple URL share into a high-converting billboard on the user's timeline.
       code_blueprints:
         - language: html
@@ -7343,7 +7375,7 @@ tools:
       title: Keyword Density Analyzer — Check Content Frequency Online
       description: Analyze the keyword frequency of your content to ensure optimal distribution. Find your most important terms and prevent keyword stuffing penalties with our visual analyzer.
     content:
-      title: Keyword Density Analyzer — Optimize Your SEO Content
+      title: "Keyword Density Analyzer — Most Frequent Words & Percentages"
       description: Analyze the keyword frequency of your content to ensure optimal distribution. Find your most important terms and prevent keyword stuffing penalties with our visual analyzer.
       keywords:
         - check keyword frequency in text
@@ -7366,9 +7398,11 @@ tools:
         - Visual distribution charts
       faq:
         - question: What is the ideal keyword density?
-          answer: There is no 'perfect' number, but generally, 1-2% for primary keywords is considered safe and effective.
+          answer: "There is no ideal percentage and no density that guarantees rankings; Google treats keyword stuffing as spam, but normal writing about a topic naturally repeats its terms. Use this list to spot accidental over-repetition or a topic you forgot to mention. Note it counts single words longer than three letters only, as a percentage of all words, so a three-letter keyword such as 'SEO' never appears."
         - question: What is keyword stuffing?
           answer: It is the practice of overloading a page with keywords in an attempt to manipulate search rankings, which can lead to penalties.
+        - question: "Does it analyse keyword phrases or fetch a URL?"
+          answer: "Neither. It counts single words longer than three letters in the text you paste — no two- or three-word phrases, no URL fetching, and no stop-word list beyond that length filter, so 'with' and 'that' can appear while 'SEO' cannot. Bulk mode reports the top three words for each line of text."
       practical_application: Keyword density analysis prevents 'Keyword Stuffing', an outdated black-hat SEO tactic that triggers severe Google algorithmic penalties (Panda Update). Modern SEO requires maintaining a natural TF-IDF (Term Frequency-Inverse Document Frequency) ratio, ensuring primary keywords sit between 1% and 3% density while utilizing LSI (Latent Semantic Indexing) synonyms.
       code_blueprints:
         - language: javascript
@@ -7422,10 +7456,10 @@ tools:
         - conf
       processing: client-side
     meta:
-      title: Nginx Config Generator — Optimize Reverse Proxy & SSL
+      title: "Nginx Config Generator — Reverse Proxy & Server Block Builder"
       description: Generate production-ready Nginx configuration files instantly. Build optimized reverse proxies, configure SSL/TLS, and implement enterprise-grade security headers with ease.
     content:
-      title: Nginx Config Generator — Professional Server Scaffolding
+      title: "Nginx Config Generator — Build a Server Block"
       description: Generate production-ready Nginx configuration files instantly. Build optimized reverse proxies, configure SSL/TLS, and implement enterprise-grade security headers with ease.
       keywords:
         - nginx reverse proxy config generator
@@ -7450,7 +7484,11 @@ tools:
         - question: Where do I put the Nginx config?
           answer: Usually in /etc/nginx/sites-available/ and then symlinked to /etc/nginx/sites-enabled/.
         - question: Is this config secure?
-          answer: It follows current security best practices, but always audit your configuration before deploying to production.
+          answer: "Treat the output as a starting template, not a security guarantee. Before reloading, run nginx -t, confirm the certificate paths exist, review which locations are exposed, and add gzip and security headers yourself since the template writes none. Security headers and TLS settings still need to match your own threat model and current Mozilla guidance."
+        - question: "Does this tool test my Nginx config?"
+          answer: "No. It writes the server block text from your inputs; it does not run nginx -t or contact your server. Save the file, run nginx -t on the machine, and only reload (nginx -s reload) once the test passes."
+        - question: "Why does Nginx fail with an unknown brotli directive?"
+          answer: "Brotli support is not in stock Nginx: it needs the ngx_brotli module compiled in. If your build lacks it, remove the brotli lines and keep gzip, or install a build that includes the module."
       practical_application: NGINX is the industry standard high-performance reverse proxy and web server. Manually writing `nginx.conf` files is highly error-prone and can lead to open directories or weak SSL configurations. Generating strict server blocks ensures proper HTTP/2 support, Gzip compression, and secure reverse-proxying to internal Node.js/Python applications.
       code_blueprints:
         - language: nginx
@@ -7886,7 +7924,9 @@ tools:
         - question: Why does the ASCII text look distorted when I copy it into my code editor?
           answer: ASCII art relies entirely on monospaced (fixed-width) fonts. If your text editor or terminal is configured to use a proportional font (like Arial or Times New Roman), the character spacing will collapse. Ensure your editor uses fonts like Fira Code or Consolas.
         - question: Can I use these ASCII banners in commercial software projects?
-          answer: Yes! The standard FIGlet fonts utilized by this generator are released under open-source licenses, allowing you to freely embed the generated banners into your commercial scripts, CLI applications, or server outputs.
+          answer: "The banner you generate is plain text you can paste into your own README, comments or terminal output. That is separate from the licence of any FIGlet font used to render it, which varies by font, so do not redistribute font files themselves without checking their terms."
+        - question: "Why does my banner break when the terminal is narrow?"
+          answer: "Every letter becomes several characters wide, so a long title exceeds an 80-column terminal and wraps in the middle of letters, destroying the picture. Keep banner text short, view it in a monospaced font, and add comment markers to every line yourself when pasting into source code."
       practical_application: ASCII art serves as the primary visual branding for Command Line Interfaces (CLIs). When an engineer runs `npm init` or boots up a complex backend service like Redis or Spring Boot, a stylized ASCII banner instantly signals that the service has initialized correctly and provides critical versioning information.
       code_blueprints:
         - language: javascript
@@ -7940,10 +7980,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: 'Morse Code & NATO Phonetic Converter: Instant Tool'
+      title: "Morse Code Translator — Text to Morse & Morse to Text"
       description: Translate text to Morse code or the NATO phonetic alphabet instantly. A professional utility for radio communication, technical naming, and secure messaging.
     content:
-      title: Morse Code & Phonetic Converter — Instant Translation
+      title: "Morse Code Translator — Encode & Decode Letters and Digits"
       description: >-
         Translate text to Morse code or the NATO phonetic alphabet, and back.
         Morse maps each letter and digit to dots and dashes — A is .-, B is -...,
@@ -7978,7 +8018,7 @@ tools:
         - Clean, formatted text output
       faq:
         - question: What is the NATO Phonetic Alphabet?
-          answer: It is a spelling alphabet used by radio operators to ensure letters are understood regardless of noise or accent.
+          answer: "It is the spelling alphabet (Alpha, Bravo, Charlie) radio operators use so letters survive noise and accents — but this tool does not convert to it. It encodes and decodes Morse code only, for letters A-Z, digits 0-9 and spaces; punctuation is dropped, so spell out anything else in words first."
         - question: Can this tool play the Morse audio?
           answer: >-
             No — this tool converts text to Morse code and back. It does not play
@@ -7986,9 +8026,7 @@ tools:
             shows how the same SOS pattern drives an LED (or a buzzer) with timed
             on/off signals.
         - question: What is SOS in Morse code?
-          answer: >-
-            ...---... — three dots, three dashes, three dots. It is the
-            international distress signal because the pattern is unmistakable.
+          answer: "... --- ... with spaces between the letters in this tool: three dots, three dashes, three dots. Written run together as ...---... it is the international distress signal, but the decoder here needs the spaces (and ' / ' between words) to tell the letters apart."
       practical_application: >-
         Morse code is the ultimate fallback for low-bandwidth, high-noise
         communication environments. In software, it is occasionally utilized in
@@ -8584,10 +8622,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Dotenv (.env) File Generator — Secure Project Scaffolding
+      title: ".env File Generator — Build a Dotenv File"
       description: Generate professional .env file templates for your projects. Standardized scaffolding for database credentials, API keys, and server configurations.
     content:
-      title: Dotenv Generator — Build Standardized Environment Files
+      title: "Dotenv Generator — Build a .env File"
       description: Generate professional .env file templates for your projects. Standardized scaffolding for database credentials, API keys, and server configurations.
       keywords:
         - generate .env file online
@@ -8612,7 +8650,9 @@ tools:
         - question: Should I commit .env files to Git?
           answer: No! Always add .env to your .gitignore. Only commit .env.example files without real secrets.
         - question: Are my secrets safe here?
-          answer: Yes. Since this is a client-side tool, your values never leave your browser.
+          answer: "The file is assembled in your browser and nothing is sent to a server, but the safer habit is still to generate the scaffold here with placeholders and type real secrets directly into your local .env. Never commit that file; commit a .env.example with dummy values instead."
+        - question: "Are values quoted or escaped?"
+          answer: "No. Each row is written as KEY=value exactly as typed, with its comment above it. Values containing spaces, # or quote characters may parse differently across dotenv libraries, so quote them yourself if your parser requires it."
       practical_application: The `.env` file isolates sensitive configuration (Database URIs, Stripe API Keys) from the core codebase. This adheres to the 12-Factor App methodology. A secure generator creates cryptographically random secrets for session tokens and ensures the `.env` format is compatible with Docker and Node.js loaders.
       code_blueprints:
         - language: javascript
@@ -8666,10 +8706,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: Git Command Helper — Interactive Git Workflow Scaffolding
+      title: "Git Command Helper — Undo Commit, Rename Branch & More"
       description: Find the exact Git commands you need to rename branches, undo commits, and resolve merge conflicts. An interactive helper for mastering version control.
     content:
-      title: Git Command Helper — Fix Errors & Build Workflows
+      title: "Git Command Helper — Find the Right Git Command"
       description: Version control mistakes can severely impact engineering velocity, especially when rewriting shared repository history. While basic commands like `git push` are simple, resolving detached HEAD states, executing interactive rebases (`git rebase -i`), or purging sensitive files from history using `git filter-repo` require precise syntax. This helper prevents catastrophic data loss by generating safe, validated command chains that protect branch integrity.
       keywords:
         - git command helper online
@@ -8694,7 +8734,9 @@ tools:
         - question: Is it safe to use `--force` when pushing a squashed commit to a remote branch?
           answer: It is highly recommended to use `--force-with-lease` instead of standard `--force`. This specialized flag ensures you do not accidentally overwrite commits pushed by your teammates while you were resolving your local rebase.
         - question: Can this tool help me recover a deleted branch?
-          answer: Yes. The helper provides the exact `git reflog` commands necessary to locate your lost commit hash, followed by the specific `git checkout -b` sequence required to completely restore the deleted branch.
+          answer: "Not directly: this page lists six fixed commands (undo commit, discard changes, rename/delete branch, force push, clean untracked files) and branch recovery is not one of them. In your own repo, git reflog can find the commit a deleted branch pointed at while the reflog entry survives, then git checkout -b <branch-name> <hash> recreates it."
+        - question: "Does this tool run Git commands for me?"
+          answer: "No. It only generates the command text for the scenario you pick. Nothing connects to your repository, so check the branch names and commit counts in the output, then run the commands yourself in your terminal."
       practical_application: Git operations can be highly destructive. Forgetting the exact syntax for a hard reset or an interactive rebase can result in lost commits or a broken main branch. A cheat-sheet generator provides safe, standardized commands for complex branching strategies, squashing commits, and resolving merge conflicts.
       code_blueprints:
         - language: bash
@@ -8747,10 +8789,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Docker Compose Generator — Scaffold Service Configurations
+      title: "Docker Compose Generator — Build a docker-compose.yml"
       description: Rapidly scaffold multi-container Docker Compose files for your local development environment. Pre-built templates for Node.js, Python, PostgreSQL, and Redis.
     content:
-      title: Docker Compose Scaffolder — Build YAML Configurations
+      title: "Docker Compose Generator — Scaffold Services in YAML"
       description: Rapidly scaffold multi-container Docker Compose files for your local development environment. Pre-built templates for Node.js, Python, PostgreSQL, and Redis.
       keywords:
         - docker compose generator online
@@ -8776,6 +8818,10 @@ tools:
           answer: It is a tool for defining and running multi-container Docker applications using a YAML file.
         - question: Is this YAML file production-ready?
           answer: It provides a solid foundation, but production environments usually require additional security and scaling configurations.
+        - question: "Where do I put the generated file?"
+          answer: "Save it as docker-compose.yml (or compose.yml) in your project root, next to the code it runs, then start the stack with docker compose up. Run docker compose config first to catch YAML and interpolation errors."
+        - question: "Should I commit the generated compose file?"
+          answer: "The file itself is normally committed so the team shares one setup, but real passwords and tokens should not be: move them into a local .env file, reference them as variables, and add .env to .gitignore."
       practical_application: Microservice architectures require multiple containers (e.g., Node.js App + PostgreSQL + Redis) to run simultaneously. `docker-compose.yml` orchestrates these environments, linking them on a shared virtual network. Generating a pristine compose file ensures correct port bindings, volume mounts, and environment variable injections.
       code_blueprints:
         - language: yaml
@@ -9094,10 +9140,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: PWA Manifest Generator — Create App Manifests Online
+      title: "PWA Manifest Generator — Create manifest.json"
       description: Generate a valid manifest.json for your Progressive Web App. Configure icons, theme colors, start URLs, and display modes to make your website installable like a native app.
     content:
-      title: PWA Manifest Builder — Professional Web App Setup
+      title: "PWA Manifest Generator — Build Your manifest.json"
       description: Generate a valid manifest.json for your Progressive Web App. Configure icons, theme colors, start URLs, and display modes to make your website installable like a native app.
       keywords:
         - generate pwa manifest online
@@ -9123,6 +9169,8 @@ tools:
           answer: A Progressive Web App is a website that uses modern web capabilities to provide an app-like experience on mobile and desktop.
         - question: Where do I put the manifest file?
           answer: In the root directory of your site, and link to it in your HTML <head> with a <link rel='manifest'> tag.
+        - question: "Why is my PWA not installable with this manifest?"
+          answer: "A manifest is only one requirement. Browsers also need HTTPS, icons at 192px and 512px (ideally including a maskable icon) that actually load, a reachable same-origin start_url, and usually a service worker with a fetch handler before an install prompt appears."
       practical_application: 'A Progressive Web App (PWA) Manifest (`manifest.json`) transforms a standard website into an installable native-like application on Android and iOS. Defining the `display: standalone` property, theme colors, and icon arrays allows your web app to launch full-screen, bypassing the browser''s URL bar and unlocking push notifications.'
       code_blueprints:
         - language: json
@@ -9177,10 +9225,10 @@ tools:
         - readability-report
       processing: client-side
     meta:
-      title: Readability Grade Calculator — Check Content Level Online
+      title: "Readability Checker — Flesch Reading Ease Score"
       description: Calculate the readability and reading level of your text. Audit your content for clarity and impact using industry-standard scores like Flesch-Kincaid and Gunning Fog.
     content:
-      title: Readability Auditor — Optimize Your Content Impact
+      title: "Readability Checker — Reading Ease Score & Grade Label"
       description: Calculate the readability and reading level of your text. Audit your content for clarity and impact using industry-standard scores like Flesch-Kincaid and Gunning Fog.
       keywords:
         - calculate flesh-kincaid readability online
@@ -9204,9 +9252,11 @@ tools:
         - Actionable advice for improvement
       faq:
         - question: What is a good readability score for the web?
-          answer: A Flesch-Kincaid grade level of 6-8 is recommended for general web audiences.
+          answer: "This tool reports Flesch Reading Ease, where higher is easier: roughly 60-70 is plain English for a general audience, 50-60 is fairly difficult, and below 30 is academic or professional prose. The grade label shown is a band read off that score, not a Flesch-Kincaid grade calculation, and the score is not clamped, so very simple text can exceed 100."
         - question: Does this handle different languages?
-          answer: Currently, our formulas are optimized for English-language text analysis.
+          answer: "No. The Flesch formula and the vowel-group syllable estimate assume English; other languages have different syllable structures and sentence conventions, so scores for them are not meaningful. Even in English, names, abbreviations and numbers are estimated crudely, and short samples give unstable scores."
+        - question: "Does it calculate Flesch-Kincaid grade level or Gunning Fog?"
+          answer: "No. It calculates one formula, Flesch Reading Ease, from words per sentence and estimated syllables per word, then labels the result with a grade band. Flesch-Kincaid Grade Level and Gunning Fog are different formulas and are not computed here, whatever older descriptions claim. Bulk mode scores one text per line."
       practical_application: Flesch-Kincaid readability algorithms calculate the complexity of text based on syllable counts and sentence length. Google's Helpful Content Update penalizes highly complex, academic writing for consumer-focused queries. Tuning content to an 8th-grade reading level guarantees the widest demographic engagement and lowest bounce rate.
       code_blueprints:
         - language: javascript
@@ -9259,10 +9309,10 @@ tools:
         - unicode
       processing: client-side
     meta:
-      title: Emoji Unicode Picker — Find & Copy Emojis for Blogs
+      title: "Emoji Picker — Search & Copy Common Emoji"
       description: Find and copy the perfect emojis for your blog posts and social media. Search our comprehensive database by keyword and category with instant Unicode and HTML entity export.
     content:
-      title: Emoji Search — Visual Unicode Utility
+      title: "Emoji Picker — Copy Emoji Characters"
       description: Find and copy the perfect emojis for your blog posts and social media. Search our comprehensive database by keyword and category with instant Unicode and HTML entity export.
       keywords:
         - find emoji unicode code online
@@ -9285,9 +9335,11 @@ tools:
         - One-click copy to clipboard
       faq:
         - question: Are these emojis safe for all browsers?
-          answer: Yes, we use standard Unicode emojis which are supported by all modern operating systems and browsers.
+          answer: "They are standard Unicode characters, so modern operating systems and browsers render them, but not identically: each platform draws its own artwork, and emoji from recent Unicode releases may appear as a blank box on older systems. For critical interface icons, use an icon font or SVG instead of relying on emoji rendering."
         - question: How do I use them in HTML?
           answer: You can either copy the character directly or use the provided HTML entity code (e.g., &#128512;).
+        - question: "Why does the same emoji look different on my phone and computer?"
+          answer: "The character is the same Unicode code point, but each platform — Apple, Google, Microsoft, Samsung — draws its own artwork for it, and versions differ in detail and even expression. Check important emoji on the platforms your audience uses, and remember screen readers announce the emoji's name."
       practical_application: Emojis drastically boost Click-Through Rates (CTR) in email subject lines and Meta Titles. However, different operating systems (iOS vs Windows) render emojis differently. A standardized picker ensures that unicode surrogate pairs (like ZWJ sequences used in complex emojis) are safely copied to the clipboard without rendering as broken question marks.
       code_blueprints:
         - language: javascript
@@ -9515,7 +9567,7 @@ tools:
       title: Text Similarity Scorer — Check for Duplicate Content Online
       description: Calculate the mathematical similarity between two pieces of text. Identify duplicate content issues for SEO and verify originality with professional-grade scoring.
     content:
-      title: Similarity Auditor — Professional SEO Content Tool
+      title: "Text Similarity Checker — Compare Two Texts"
       description: Calculate the mathematical similarity between two pieces of text. Identify duplicate content issues for SEO and verify originality with professional-grade scoring.
       keywords:
         - calculate text similarity online
@@ -9538,9 +9590,11 @@ tools:
         - SEO 'Risk Level' indicator
       faq:
         - question: What is a 'safe' similarity score?
-          answer: For SEO, keeping content below 30% similarity with other pages is generally recommended.
+          answer: "There is no safe threshold: no percentage guarantees a page is fine or doomed. Judge duplication by intent — two pages answering the same query with the same material compete with each other whatever the score, while shared boilerplate, quotations or specifications can raise the score between legitimately different pages."
         - question: Is this a plagiarism checker?
           answer: It is a *similarity* checker. It compares the two texts you provide, but it does not scan the entire internet for matches.
+        - question: "Will a paraphrase score as similar?"
+          answer: "Often not: the score is based on shared wording, so rewriting the same ideas in different words lowers it, while two texts that share boilerplate but argue opposite points can score high. Use it to find duplicated wording, not to judge whether content is original in substance."
       practical_application: Cosine Similarity and Levenshtein Distance algorithms calculate how closely two strings match. This is crucial for building 'Did you mean?' search autocorrects, detecting plagiarized SEO content, and filtering out duplicate user-generated submissions in large database architectures.
       code_blueprints:
         - language: javascript
@@ -10550,10 +10604,10 @@ tools:
         - xml
       processing: client-side
     meta:
-      title: XML Minifier Online — Fast & Secure XML Compressor
+      title: "XML Minifier — Remove Comments and Whitespace"
       description: Compress and minify XML payloads instantly. Remove comments, redundant whitespace, and optimize sitemaps or SOAP tags in a secure client-side editor.
     content:
-      title: XML Minifier — Optimize XML Data Files
+      title: "XML Minifier"
       description: Compress and minify XML payloads instantly. Remove comments, redundant whitespace, and optimize sitemaps or SOAP tags in a secure client-side editor.
       keywords:
         - xml minifier
@@ -10576,9 +10630,11 @@ tools:
         - One-click copy and download functionality
       faq:
         - question: Does minifying XML break formatting or logic?
-          answer: No. The minification process strictly targets non-functional white spacing and comments. The structural node relationships and attributes remain completely intact and valid.
+          answer: "It can, in specific cases. After checking the document is well-formed, the minifier deletes comments and whitespace between tags with regexes. That removes significant whitespace in mixed content or xml:space=\"preserve\" sections, deletes comment-looking text inside CDATA, and removes a space before > even inside an attribute value. For ordinary data-style XML such as sitemaps and config files the structure and values are unchanged; diff the output for document-style XML."
         - question: Can it handle custom SOAP structures?
-          answer: Yes, it parses all tag namespaces, CDATA structures, and SOAP envelopes perfectly.
+          answer: "Namespaces and SOAP envelopes minify like other XML because only comments and inter-tag whitespace are removed. CDATA is the exception: comment-like sequences inside a CDATA section are deleted by the comment regex, so check any payload that carries CDATA before using the minified version."
+        - question: "What exactly is removed?"
+          answer: "XML comments, whitespace between a closing > and the next <, and spaces immediately before > or />. Text inside elements keeps its spaces, and attributes, namespaces and the XML declaration are left in place. The input is parsed first, so malformed XML is rejected rather than minified."
       practical_application: XML configurations (like Android Manifests or AWS S3 Bucket Policies) are notoriously bloated with whitespace and comments. Minifying XML before deployment reduces the parsing time required by strict SAX (Simple API for XML) parsers, drastically accelerating boot times in mobile applications and serverless edge functions.
       code_blueprints:
         - language: javascript
@@ -10631,10 +10687,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Online Line Counter — Count Text & Source Code Lines
+      title: "Line Counter — Count Total & Non-Empty Lines"
       description: Analyze files and text blocks instantly to count total lines, empty lines, non-empty lines, and character statistics. Secure and client-side.
     content:
-      title: Online Line Counter — Count Text & Source Code Lines
+      title: "Line Counter — Lines in Pasted Text or Code"
       description: Analyze files and text blocks instantly to count total lines, empty lines, non-empty lines, and character statistics. Secure and client-side.
       keywords:
         - online line counter
@@ -10656,9 +10712,11 @@ tools:
         - Works instantly with no file size limits
       faq:
         - question: Are my files uploaded to a server?
-          answer: No. Your files are processed entirely inside your local web browser using JavaScript. No data is ever transmitted.
+          answer: "There is no file upload at all: you paste text into the box and the counting happens in your browser as you type. Nothing is transmitted, but equally, a file on disk must be opened and its contents pasted in — very large files are limited by what the textarea and your device's memory can hold."
         - question: Does it support Windows and Mac line breaks?
-          answer: Yes. The counter dynamically handles both Unix line feeds (\n) and Windows carriage returns (\r\n).
+          answer: "Counting splits on the newline character, so Unix LF and Windows CRLF text both count correctly; the carriage return in CRLF simply stays at the end of its line, and whitespace-only lines count as empty. Old Macintosh CR-only line endings are not split. Note a trailing line break counts as one extra empty line."
+        - question: "How do I get the number of empty lines?"
+          answer: "Subtract non-empty lines from total lines; the tool shows those two figures only, with no character or word count and no blank-line removal. Bulk mode instead counts blocks separated by ---, so a --- inside code or a markdown rule will split a block there."
       practical_application: Lines of Code (LOC) is a controversial productivity metric, but it is essential for technical debt audits and CI/CD limitations. For example, AWS Lambda functions fail to deploy if the unzipped package exceeds 250MB. A strict line counter that ignores whitespace and comments provides a true measure of architectural complexity.
       code_blueprints:
         - language: bash
@@ -10710,10 +10768,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: ROT13 Encoder & Decoder — Free Caesar Cipher Tool
+      title: "ROT13 Encoder & Decoder — Shift Letters by 13"
       description: Obfuscate spoilers, passwords, or emails instantly using the ROT13 Caesar cipher. Works 100% client-side with zero data transmission.
     content:
-      title: ROT13 Encoder & Decoder — Free Caesar Cipher Tool
+      title: "ROT13 Encoder & Decoder — Same Operation Both Ways"
       description: Obfuscate spoilers, passwords, or emails instantly using the ROT13 Caesar cipher. Works 100% client-side with zero data transmission.
       keywords:
         - rot13 cipher
@@ -10738,6 +10796,8 @@ tools:
           answer: No. ROT13 offers zero actual cryptographic security. It is purely an obfuscation utility to hide spoilers or basic text lines from immediate reading.
         - question: Does it support capital letters?
           answer: Yes. Capital letters are rotated within the uppercase range (A-Z) and lowercase letters are rotated within the lowercase range (a-z).
+        - question: "What happens to numbers, punctuation and accented letters?"
+          answer: "They pass through unchanged: only A-Z and a-z are shifted, with case preserved. That means digits in a hidden message stay readable, and accented or non-Latin characters are not disguised at all — ROT13 hides casual reading, nothing more."
       practical_application: ROT13 (Rotate by 13 places) is a simple substitution cipher. Because 13 is half of 26 (the English alphabet), applying ROT13 twice restores the original text. It is entirely insecure for cryptography but is widely used in online forums (like Reddit) to hide movie spoilers or puzzle solutions from casual scrollers.
       code_blueprints:
         - language: javascript
@@ -10964,7 +11024,7 @@ tools:
       title: SVG Optimizer & Minifier — Compress Vector Graphics Online
       description: Optimize your SVG graphics instantly. Strip meta tags, compress XML code, reduce decimals, and shrink file size while keeping perfect visual quality.
     content:
-      title: SVG Optimizer & Minifier — Compress Vector Graphics Online
+      title: "SVG Optimizer — Minify SVG Markup for the Web"
       description: Optimize your SVG graphics instantly. Strip meta tags, compress XML code, reduce decimals, and shrink file size while keeping perfect visual quality.
       keywords:
         - svg optimizer online
@@ -10986,9 +11046,11 @@ tools:
         - Calculates real-time size reduction statistics
       faq:
         - question: Will this affect the visual rendering?
-          answer: No. The optimization focuses on stripping invisible meta layers, redundant code, and precision decimals. Your vector shapes will look identical.
+          answer: "It can. This tool only removes comments, collapses whitespace and strips px units by text replacement — it does not parse the SVG or remove metadata, IDs or groups. Collapsing whitespace can change text elements, and removing every px substring can hit text or IDs containing those letters, so render the result and diff it before shipping."
         - question: Can I upload files?
-          answer: Yes. You can paste raw SVG markup directly or upload file layers securely.
+          answer: "No — paste the raw SVG markup in and copy the smaller markup back out. Keep the original file; the whitespace and px removal is not reversible from the output alone."
+        - question: "Should I keep the viewBox when optimising?"
+          answer: "Yes, for anything that must scale: removing viewBox saves a few bytes but stops the SVG resizing responsively in browsers, which usually costs more than it saves. Likewise keep IDs and classes that your CSS, JavaScript or <use> elements reference."
       practical_application: SVGs exported from Illustrator or Figma contain massive amounts of useless metadata (editor tags, empty groups, hidden layers). Running SVGs through an optimizer (like SVGO) strips this data, reducing file sizes by up to 80% and preventing DOM bloat when the SVGs are inlined directly into React components.
       code_blueprints:
         - language: json
@@ -11125,10 +11187,10 @@ tools:
         - hex
       processing: client-side
     meta:
-      title: Scrypt Hashing Generator — Secure Offline Key Derivation
+      title: "Scrypt Hash Generator — Derive a Scrypt Hash"
       description: Generate secure scrypt hashes and keys online. Configure parameters (N, r, p) and compute cryptographic outputs 100% client-side.
     content:
-      title: Scrypt Hashing Generator — Secure Offline Key Derivation
+      title: "Scrypt Hash Generator — Memory-Hard Key Derivation"
       description: Generate secure scrypt hashes and keys online. Configure parameters (N, r, p) and compute cryptographic outputs 100% client-side.
       keywords:
         - scrypt hash generator
@@ -11152,7 +11214,9 @@ tools:
         - question: Why is scrypt safer than MD5 or SHA-256 for passwords?
           answer: MD5 and SHA-256 are extremely fast, allowing modern GPUs to test billions of candidates per second. Scrypt is artificially memory-hard, making hardware dictionary attacks too expensive to execute.
         - question: What salt should I use?
-          answer: Always use a unique, randomly generated cryptographic salt for each password calculation to prevent rainbow table attacks.
+          answer: "You do not choose one here: each run generates a fresh random 16-byte salt, and it is not shown in the output, which is bare hex. That makes this tool good for comparing cost settings but unsuitable for storing production password hashes, because verification needs the salt and parameters recorded alongside the hash."
+        - question: "Can I verify a password against this output?"
+          answer: "Not from the hex alone: the random salt and the N, r and p parameters are not included in the output. For production password storage use a library that returns an encoded string containing salt and parameters, such as Argon2id's PHC format."
       practical_application: scrypt is a highly secure, memory-hard key derivation function specifically designed to be extremely expensive to calculate on custom ASIC hardware (which attackers use to crack passwords). It forces the CPU to store a massive array of pseudo-random data in memory, making brute-force attacks economically unviable.
       code_blueprints:
         - language: javascript
@@ -11206,10 +11270,10 @@ tools:
         - hex
       processing: client-side
     meta:
-      title: HMAC Hash Generator — Secure API Authentication Signatures
+      title: "HMAC Generator — HMAC-SHA256 Signature Calculator"
       description: Compute Keyed-Hash Message Authentication Codes (HMAC) online. Support for MD5, SHA-1, SHA-256, and SHA-512 with 100% client-side security.
     content:
-      title: HMAC Hash Generator — Secure API Authentication Signatures
+      title: "HMAC Generator — Sign a Message with a Secret Key"
       description: Compute Keyed-Hash Message Authentication Codes (HMAC) online. Support for MD5, SHA-1, SHA-256, and SHA-512 with 100% client-side security.
       keywords:
         - hmac generator online
@@ -11234,6 +11298,8 @@ tools:
           answer: No. HMAC is a one-way hashing function. It is impossible to recover the message payload or the secret key from the resulting hash signature.
         - question: Why is HMAC safer than simple hashing?
           answer: A simple hash (e.g. SHA-256(message)) is vulnerable to length-extension attacks. By using a secure double-layered hashing process with a key, HMAC fully prevents this vulnerability.
+        - question: "Why does my signature not match the API provider's?"
+          answer: "Usually the key or message bytes differ: providers often issue the secret hex- or base64-encoded while this tool uses the key as raw UTF-8 text, and the message must match byte for byte, including whitespace and key order. Decode the secret first if the provider's docs say it is encoded."
       practical_application: HMAC (Hash-based Message Authentication Code) provides both data integrity and authenticity. It proves that a message was generated by someone holding a specific secret key. Webhooks (like Stripe or GitHub) rely entirely on HMAC-SHA256 headers to ensure that incoming HTTP requests are genuinely from their servers, not forged by an attacker.
       code_blueprints:
         - language: javascript
@@ -12664,17 +12730,19 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: XML Beautifier Online — Clean & Format XML
+      title: "XML Beautifier — Format and Indent XML"
       description: Format and beautify XML strings instantly with our free XML beautifier online. Features customizable indentation, syntax highlighting, and 100% secure client-side execution.
     content:
-      title: Secure XML Beautifier & Indenter
+      title: "XML Beautifier"
       description: In modern enterprise development, raw XML payloads, SOAP request headers, and complex SVG configuration vectors are often minified into single, unreadable lines of text. This XML Beautifier allows web developers to instantly format, structure, and indent raw XML blocks directly in their browser. By using a secure client-side tokenizer, it validates XML syntax rules and formats node structures without transmitting your confidential payload to external database engines.
       how_it_works: The parser uses browser-native DOMParser and XMLSerializer engines to safely tokenize your XML string. It traverses the DOM hierarchy tree, checks for syntax anomalies, and injects customized tab or space indentations before serializing the structured code back to your screen.
       faq:
         - question: Does this XML Beautifier support SOAP structures?
-          answer: Yes. Since SOAP is built entirely on XML standards, this beautifier will format SOAP envelopes, headers, and bodies perfectly.
+          answer: "SOAP envelopes will be indented like any other markup, but this beautifier runs js-beautify in HTML mode and does not parse the XML, so it does not validate the envelope, check namespaces, or guarantee that declarations, CDATA and significant whitespace survive unchanged. Treat the output as a reading aid and validate the document separately before sending it."
         - question: Will this tool leak my data to the server?
-          answer: No. It operates entirely on-device in your local browser using client-side scripts. No data is sent or logged.
+          answer: "The formatting itself runs in your browser with a bundled library; the component makes no network request with your input. That covers this tool's code, not anything else on the page or in your browser, so for regulated payloads the usual advice still applies: check what you paste into any web page."
+        - question: "Does this check that my XML is well-formed?"
+          answer: "No. It formats markup text with js-beautify in HTML mode and never parses the document, so malformed XML is indented without any error. When you need a well-formedness check, the XML Minifier parses the input first and reports the parser error."
       keywords:
         - xml beautifier online
         - beautify xml code free
@@ -12717,17 +12785,19 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: SQL Minifier Online — Fast & Secure SQL Compressor
+      title: "SQL Minifier — Remove Comments and Whitespace"
       description: Minify and compress your SQL queries instantly. Remove comments, strip redundant whitespace, and optimize database scripts securely in your browser.
     content:
-      title: SQL Minifier & Script Compressor
+      title: "SQL Minifier"
       description: When executing massive database seed scripts or migrating millions of records, SQL file size and query density matter. Unoptimized SQL scripts loaded with multi-line documentation comments, nested indentation, and arbitrary white spacing take longer to transmit over database network networks and parse inside engines. This offline SQL Minifier compresses raw queries into their smallest executable footprint, stripping comments and space footprints while keeping query validity intact.
       how_it_works: The minifier parses SQL scripts client-side to detect and extract comment patterns (such as double dash -- comments and /* block comments */). It collapses consecutive line breaks and whitespace strings, leaving a clean, compact query structure that executes with minimal parsing latency.
       faq:
         - question: Does minifying SQL affect query performance?
           answer: While it doesn't speed up execution inside the database engine, it significantly reduces transfer payload size when running massive migration or migration scripts, saving network bandwidth.
         - question: Is it safe to minify queries with strings?
-          answer: Yes. The parser respects strings and quoted values, ensuring that text parameters are not altered during spacing optimization.
+          answer: "No — check the output. The minifier is a regex squeeze with no SQL parser, so it does not protect string literals: spaces inside a quoted value are collapsed, spaces around operators inside a value are removed (so 'a = b' becomes 'a=b'), and -- or /* */ sequences inside a value are treated as comments and deleted. Minify queries whose literals are simple, and diff anything with meaningful text values before running it."
+        - question: "Does it validate the SQL or know my dialect?"
+          answer: "No. There is no parser and no dialect setting: block and line comments are removed and whitespace is collapsed with regexes, whatever the database. Invalid SQL minifies just as happily as valid SQL, MySQL hash comments are not removed, and the result should be run or diffed before it replaces the original."
       keywords:
         - sql minifier
         - minify sql online
@@ -12826,7 +12896,7 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: TOML to YAML Converter Online — Free & Private
+      title: "TOML to YAML Converter — Also JSON to TOML"
       description: Convert TOML config to YAML, or JSON to TOML, instantly in your browser. Nothing is uploaded.
     content:
       title: TOML to YAML Converter
@@ -12865,6 +12935,8 @@ tools:
             No. The converter strips full-line comments and trailing comments
             because it parses the data, not the text. Keep your original file if
             the comments matter.
+        - question: "Can I convert YAML back to TOML?"
+          answer: "Not with this tool. The two directions are TOML to YAML and JSON to TOML; there is no YAML parser here. Convert YAML to JSON first with a YAML-to-JSON tool, then use the JSON to TOML direction, bearing in mind that JSON null and arrays of objects do not produce valid TOML in this converter."
       practical_application: >-
         Moving a service's config from TOML to YAML for a deployment file is the
         everyday case. Take the tool's own sample TOML — a [server] section with
@@ -13014,7 +13086,7 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: Dockerfile Generator — Free Multi-Stage Dockerfile Builder
+      title: "Dockerfile Generator — Multi-Stage Dockerfile Builder"
       description: Generate a production-ready Dockerfile for Node, Python, Go, Rust or Nginx, with optional multi-stage builds. Free, no sign-up.
     content:
       title: Dockerfile Generator
@@ -13055,6 +13127,8 @@ tools:
             No. EXPOSE only documents the port the app listens on (3000 by
             default). Publish it when you run the container, for example
             docker run -p 3000:3000 my-app.
+        - question: "Where does the generated Dockerfile go?"
+          answer: "In your project root, named exactly Dockerfile with no extension, alongside the manifest for your stack (package.json, requirements.txt, go.mod or Cargo.toml). Build it with docker build -t my-app . from that directory."
       practical_application: >-
         The first file a containerised Node app needs is a Dockerfile, and the
         single-stage output for the default settings is ready to use. With stack
@@ -13136,6 +13210,8 @@ tools:
             Yes. Versions compare numerically, part by part, not as text — 10 is
             greater than 2, so 1.10.0 is newer. The tool's default comparison is
             exactly this pair: 1.2.3 is older than 1.10.0.
+        - question: "What does a leading v mean, as in v1.2.3?"
+          answer: "It is a common tag convention (git tags, release names), not part of the version itself. The checker accepts and ignores the leading v, then compares 1.2.3 as usual."
       practical_application: >-
         Before a release, the two mistakes are sorting versions as text and
         misreading a range. Take the tool's own defaults: version A 1.2.3 against
@@ -13389,6 +13465,8 @@ tools:
             201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 409, 422, 429, 500,
             502, 503 and 504. Rarer codes from the full IANA registry, such as
             418 or 451, are not included.
+        - question: "What is the difference between 401 and 403?"
+          answer: "401 Unauthorized means the request has no valid authentication: log in or send credentials and retry. 403 Forbidden means the server understood who you are and still refuses; re-authenticating will not change the answer."
       practical_application: >-
         A checkout endpoint makes all three decisions in one request. The body is
         not valid JSON: return 400 Bad Request — the server cannot parse it. The

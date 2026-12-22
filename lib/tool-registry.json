@@ -56,7 +56,7 @@
   "heading-visualizer": "HeadingVisualizer",
   "hmac-generator": "HmacGenerator",
   "hreflang-generator": "HreflangGenerator",
-  "hsts-gen": "CspBuilder",
+  "hsts-gen": "HstsGenerator",
   "htaccess-generator": "HtaccessGenerator",
   "html-beautifier": "HtmlBeautifier",
   "html-encoder": "HtmlEncoder",
