@@ -486,7 +486,7 @@ export const JWTClaimsSandbox: React.FC = () => {
 
 Pasting unencrypted JWTs into unverified decoders places your API infrastructure at immense risk of session hijack extraction.
 
-Execute local decapsulations via our zero-trust **[JWT Decoder Matrix](/tools/jwt-decoder/)**.
+Execute local decapsulations via our zero-trust **[JWT Decoder Matrix](/tools/jwt-decoder-generator/)**.
 
 Engineered for extreme security:
 *   **100% Client-Side Executable Sandbox:** Calculations occur exclusively inside your workstation browser memory limits. Zero network calls, zero logs.
