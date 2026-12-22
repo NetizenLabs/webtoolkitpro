@@ -1,26 +1,14 @@
 import React from 'react'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Link from '@/components/ui/NativeLink';
-import { getToolBySlug, getTools, getRelatedTools, getRelatedToolsForWidget } from '@/lib/tools'
+import { getToolBySlug, getTools, getRelatedTools } from '@/lib/tools'
+import { getContract } from '@/lib/tool-contracts'
 import { generateSoftwareSchema, generateFAQSchema, generateHowToSchema } from '@/lib/seo/schema'
-import { ArrowRight, ShieldCheck, Info } from 'lucide-react'
-import ToolRenderer from '@/components/tools/ToolRenderer'
-import ToolInfo from '@/components/sections/ToolInfo'
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema'
-import RelatedToolsSidebar from '@/components/tools/RelatedToolsSidebar'
-import RelatedToolsWidget from '@/components/tools/RelatedToolsWidget'
-import ProBannerCTA from '@/components/tools/ProBannerCTA'
-import { RELATED_TOOLS_MAP } from '@/lib/related-tools-map'
-import ToolUsageTracker from '@/components/tools/ToolUsageTracker'
-import AdSlot from '@/components/ads/AdSlot'
-import AIOContextButton from '@/components/tools/AIOContextButton'
 import { CATEGORY_MAP } from '@/lib/categories'
-import DynamicIcon from '@/components/ui/DynamicIcon'
-import { getRelatedPostsForTool } from '@/lib/blog'
-import FurtherReading from '@/components/sections/FurtherReading'
-import ToolPersonalizationClient from '@/components/tools/ToolPersonalizationClient'
 import ShareToolButton from '@/components/tools/ShareToolButton'
+import PilotToolLayout from '@/components/tools/PilotToolLayout'
+import PilotInputBridge from '@/components/tools/PilotInputBridge'
 
 interface ToolPageProps {
   params: {
@@ -120,11 +108,41 @@ export default function ToolPage({ params }: ToolPageProps) {
   const tool = getToolBySlug(params.slug)
   if (!tool) notFound()
 
-  const relatedTools = getRelatedTools(tool)
+  const categorySlug = Object.keys(CATEGORY_MAP).find(key => CATEGORY_MAP[key] === tool.category) || 'developer-tools'
   const softwareSchema = generateSoftwareSchema(tool)
+
+  // Phase 3 pilot (2026-12-22): contract-complete tools use the pilot
+  // template with minimal props. Everything else keeps its existing
+  // category layout unchanged (plus the invisible pipeline receiver below).
+  const contract = getContract(tool.slug)
+  if (contract) {
+    const resolveNames = (slugs: string[]) =>
+      slugs
+        .map((slug) => getToolBySlug(slug))
+        .filter((t): t is NonNullable<typeof t> => Boolean(t) && !t.isComingSoon)
+        .map((t) => ({ slug: t.slug, name: t.name }))
+    return (
+      <>
+        <PilotInputBridge />
+        <PilotToolLayout
+          slug={tool.slug}
+          name={tool.name}
+          h1={tool.content?.title || tool.name}
+          category={tool.category}
+          categorySlug={categorySlug}
+          contract={contract}
+          faq={tool.content?.faq ?? []}
+          related={resolveNames(contract.related)}
+          sendTo={resolveNames(contract.io.sendTo)}
+          softwareSchema={softwareSchema}
+        />
+      </>
+    )
+  }
+
+  const relatedTools = getRelatedTools(tool)
   const faqSchema = tool.content?.faq?.length ? generateFAQSchema(tool.content.faq.map((f: any) => ({ question: f.question, answer: f.answer }))) : null;
   const howToSchema = generateHowToSchema(tool);
-  const categorySlug = Object.keys(CATEGORY_MAP).find(key => CATEGORY_MAP[key] === tool.category) || 'developer-tools'
 
   const layoutProps = {
     tool,
@@ -153,6 +171,9 @@ export default function ToolPage({ params }: ToolPageProps) {
 
   return (
     <>
+      {/* Pipeline receiver: lets "Send output to…" from a pilot tool land
+          here too. Renders nothing; no visual change. */}
+      <PilotInputBridge />
       <BreadcrumbSchema name={tool.name} slug={`tools/${tool.slug}`} />
       <ShareToolButton slug={tool.slug} name={tool.name} />
       {renderLayout()}
