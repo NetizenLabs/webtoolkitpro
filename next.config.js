@@ -38,8 +38,6 @@ const nextConfig = {
       { source: '/blog/regex-tester-tools-compared/', destination: '/tools/regex-tester/', permanent: true },
       { source: '/blog/base64-encoding-use-cases', destination: '/tools/base64-encoder-decoder/', permanent: true },
       { source: '/blog/base64-encoding-use-cases/', destination: '/tools/base64-encoder-decoder/', permanent: true },
-      { source: '/blog/favicon-psychology', destination: '/blog/', permanent: true },
-      { source: '/blog/favicon-psychology/', destination: '/blog/', permanent: true },
       { source: '/blog/llms-txt-wordpress-guide', destination: '/blog/', permanent: true },
       { source: '/blog/llms-txt-wordpress-guide/', destination: '/blog/', permanent: true },
       { source: '/blog/diff-tools-for-wordpress', destination: '/blog/', permanent: true },
@@ -393,6 +391,18 @@ const nextConfig = {
       { source: '/blog/base64-network-trace-guide/', destination: '/blog/what-is-base64-encoding/', permanent: true },
       { source: '/compare/bcrypt-vs-argon2', destination: '/blog/bcrypt-vs-argon2-password-hashing/', permanent: true },
       { source: '/compare/bcrypt-vs-argon2/', destination: '/blog/bcrypt-vs-argon2-password-hashing/', permanent: true },
+
+      // Blog consolidation batch 4: Favicon/.htaccess (2026-12-22)
+      { source: '/blog/add-favicon-wordpress-2026', destination: '/guides/favicon/', permanent: true },
+      { source: '/blog/add-favicon-wordpress-2026/', destination: '/guides/favicon/', permanent: true },
+      { source: '/blog/favicon-generator-tools-compared', destination: '/tools/favicon-generator/', permanent: true },
+      { source: '/blog/favicon-generator-tools-compared/', destination: '/tools/favicon-generator/', permanent: true },
+      { source: '/blog/htaccess-cheat-sheet-wordpress', destination: '/guides/htaccess/', permanent: true },
+      { source: '/blog/htaccess-cheat-sheet-wordpress/', destination: '/guides/htaccess/', permanent: true },
+      { source: '/blog/htaccess-vs-wordpress-redirect-plugins', destination: '/guides/htaccess/', permanent: true },
+      { source: '/blog/htaccess-vs-wordpress-redirect-plugins/', destination: '/guides/htaccess/', permanent: true },
+      { source: '/blog/favicon-psychology', destination: '/guides/favicon/', permanent: true },
+      { source: '/blog/favicon-psychology/', destination: '/guides/favicon/', permanent: true },
 
       {
         source: '/:path*',

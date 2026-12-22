@@ -495,4 +495,128 @@ export const GUIDES_DATA: GuideCluster[] = [
       }
     ]
   }
+  },
+  {
+    slug: 'favicon',
+    title: 'Complete Guide to Favicons',
+    description: 'Favicon sizes, formats, HTML tags, Apple touch icons, PWA manifest icons, and adding a favicon to WordPress without a plugin.',
+    metaTitle: 'Favicon Guide — Sizes, ICO vs PNG vs SVG & HTML Tags',
+    metaDescription: 'Which favicon sizes you actually need (16, 32, 48, 180, 192, 512), ICO vs PNG vs SVG, the exact link tags, and WordPress setup without plugins.',
+    lastUpdated: '2026-12-22',
+    icon: 'Image',
+    whatYouWillLearn: [
+      'The six favicon sizes that cover browsers, iOS, Android, and PWAs',
+      'ICO vs PNG vs SVG favicons and when to ship each',
+      'The exact HTML link tags and web app manifest entries',
+      'Adding a favicon to WordPress without a plugin',
+      'Why your favicon is not updating (cache) and how to force it'
+    ],
+    articleSlugs: [
+      'favicon-sizes-complete-guide-2026'
+    ],
+    toolSlugs: [
+      'favicon-generator',
+      'image-resizer',
+      'pwa-manifest'
+    ],
+    leadAnswer: 'Ship six sizes: 16x16 and 32x32 PNG (or one multi-size ICO) for browser tabs, 48x48 for Windows/search, 180x180 Apple touch icon, and 192x192 plus 512x512 PNG in the web app manifest for Android and PWAs. An SVG favicon with a PNG fallback covers modern browsers crisply at any size.',
+    author: 'Abu Sufyan',
+    sources: ['MDN Web Docs: rel=icon', 'web.dev: Add a web app manifest', 'Google Search Central: Define a favicon for Google Search'],
+    sections: [
+      { heading: 'The sizes that matter', body: [
+        'Browser tabs render 16x16 (32x32 on retina). Google Search wants a square favicon that is a multiple of 48px, so 48x48 or larger. iOS home-screen bookmarks use the 180x180 apple-touch-icon. Android and installable PWAs read 192x192 and 512x512 icons from the manifest, with purpose maskable for adaptive shapes.',
+        'Start from one square master of at least 512x512 with padding for maskable safe zones (keep the logo inside the center 80 percent), then generate down. Upscaling a 32x32 source is the usual cause of blurry home-screen icons.',
+      ]},
+      { heading: 'ICO, PNG, or SVG', body: [
+        'ICO is a container that can hold 16, 32, and 48px images in one file and is still the safest default at /favicon.ico, which browsers request even without a link tag. PNG is universal for declared icons. SVG favicons scale perfectly and support dark-mode media queries inside the file, but Safari support arrived late, so keep a PNG or ICO fallback.',
+        'Declare them in order: SVG first for browsers that support it, then PNG sizes, then the ICO. Browsers pick the best match they understand.',
+      ]},
+      { heading: 'The HTML and manifest tags', body: [
+        'In the head: link rel=icon type=image/svg+xml, link rel=icon type=image/png sizes=32x32 and 16x16, link rel=apple-touch-icon sizes=180x180, and link rel=manifest pointing at site.webmanifest. The manifest lists 192 and 512 icons with purpose any and maskable entries.',
+        'Google requires the favicon URL to be crawlable (not blocked by robots.txt), on the same domain as the homepage, and stable — frequently changing favicon URLs delay updates in search results.',
+      ]},
+      { heading: 'WordPress without a plugin, and cache traps', body: [
+        'WordPress core has a Site Icon setting (Customizer, Site Identity) that generates sizes from a 512x512 upload. For full control, upload the generated files to the theme or site root and add the link tags via the child theme header or a small wp_head hook — no plugin needed, and nothing extra loads on every page.',
+        'Favicons cache aggressively. If the old icon persists, version the URL (favicon.ico?v=2), hard-refresh, and check the file directly in the browser. Search engines can take days to weeks to refresh a favicon after the tags change.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Favicon Sizes',
+      rows: [
+        { key: '16x16 / 32x32', value: 'Browser tab (PNG or ICO)' },
+        { key: '48x48', value: 'Windows, Google Search (multiple of 48)' },
+        { key: '180x180', value: 'Apple touch icon (iOS home screen)' },
+        { key: '192x192 / 512x512', value: 'Android + PWA manifest, maskable' },
+        { key: 'SVG', value: 'Modern browsers, dark-mode aware, PNG fallback' }
+      ]
+    },
+    faqs: [
+      { q: 'What favicon sizes do I need in 2026?', a: '16x16 and 32x32 for tabs, 48x48 for search and Windows, 180x180 for Apple devices, and 192x192 plus 512x512 in the manifest for Android and PWAs. An SVG with PNG fallback is a good modern addition.' },
+      { q: 'ICO or PNG favicon?', a: 'Ship both: a multi-size favicon.ico at the root for maximum compatibility, declared PNG sizes for tabs and touch icons, and optionally an SVG for crisp rendering in modern browsers.' },
+      { q: 'Why is my new favicon not showing?', a: 'Browser and search caches hold favicons for days. Version the file URL with a query string, hard-refresh, verify the tags in page source, and make sure robots.txt does not block the icon.' },
+      { q: 'How do I add a favicon to WordPress without a plugin?', a: 'Use Customizer > Site Identity > Site Icon with a 512x512 image, or upload generated icons and add the link tags through a child theme or wp_head hook for full size and manifest control.' }
+    ]
+  },
+  {
+    slug: 'htaccess',
+    title: 'Complete Guide to .htaccess',
+    description: 'Apache .htaccess redirects, rewrites, security headers, caching and compression rules — and how to test them without taking the site down.',
+    metaTitle: '.htaccess Guide — Redirects, Rewrites & Security Rules',
+    metaDescription: 'Write safe .htaccess rules: 301 redirects, HTTPS and www forcing, security headers, caching, and why server-level rules beat redirect plugins.',
+    lastUpdated: '2026-12-22',
+    icon: 'Server',
+    whatYouWillLearn: [
+      'Redirect, RedirectMatch, and RewriteRule: which to use when',
+      'Forcing HTTPS and www/non-www in the right order',
+      'Security headers, directory protection, and file blocking',
+      'Caching and compression directives that actually help',
+      'Testing rules safely before they 500 the site'
+    ],
+    articleSlugs: [
+      'test-htaccess-redirects',
+      '301-vs-302-vs-307-redirects'
+    ],
+    toolSlugs: [
+      'htaccess-generator',
+      'redirect-checker',
+      'http-headers-inspector'
+    ],
+    leadAnswer: '.htaccess is Apache per-directory configuration: use Redirect 301 for simple path moves, RewriteRule with conditions for host, HTTPS, and pattern logic, and Header directives for security headers. Rules run before PHP, which is why they are faster than WordPress redirect plugins — and why one syntax error returns a 500 for the whole directory.',
+    author: 'Abu Sufyan',
+    sources: ['Apache httpd documentation: .htaccess files', 'Apache mod_rewrite documentation', 'Apache mod_headers documentation'],
+    sections: [
+      { heading: 'Redirects: Redirect vs RewriteRule', body: [
+        'Redirect 301 /old-page/ https://example.com/new-page/ handles exact path moves with no regex. RedirectMatch adds regex capture for patterns. Reach for RewriteEngine and RewriteRule only when the rule depends on conditions: host name, HTTPS state, query strings, or file existence.',
+        'Order matters: specific rules before general ones, and add the L flag to stop processing after a match. Canonical host and HTTPS forcing should come first so later rules see the final URL, and every redirect should land in one hop — chains waste crawl budget and slow users.',
+      ]},
+      { heading: 'HTTPS, www, and trailing-slash canonicalization', body: [
+        'The standard block checks RewriteCond %{HTTPS} off and redirects to https, then a second condition normalizes www or non-www. Behind a proxy or CDN, %{HTTPS} may always read off — use the X-Forwarded-Proto header condition instead or you will create a redirect loop.',
+        'Test each combination (http/https x www/non-www) and confirm exactly one 301 to the canonical URL. The redirect checker traces the chain hop by hop.',
+      ]},
+      { heading: 'Security hardening', body: [
+        'Useful defaults: Options -Indexes to stop directory listing, FilesMatch blocks denying access to wp-config.php, .env, and backup files, and Header set for Strict-Transport-Security, X-Content-Type-Options nosniff, X-Frame-Options or frame-ancestors, and Referrer-Policy.',
+        'WordPress note: keep custom rules outside the BEGIN WordPress / END WordPress markers, because WordPress rewrites that block when permalink settings are saved.',
+      ]},
+      { heading: '.htaccess vs redirect plugins, and safe testing', body: [
+        'Server-level rules execute in Apache before PHP boots, so a redirect costs a fraction of the TTFB of a plugin that loads WordPress, queries the database, and then redirects. Plugins win on convenience and logging; .htaccess wins on speed and on working even when WordPress is broken.',
+        'Safe workflow: back up the file, test on staging or with curl -I against a rule you can revert in seconds, change one rule at a time, and keep FTP or hosting-panel access ready — a syntax error is a site-wide 500 until fixed. Nginx does not read .htaccess at all; rules must be translated into server blocks.',
+      ]},
+    ],
+    quickReference: {
+      title: '.htaccess Essentials',
+      rows: [
+        { key: 'Redirect 301', value: 'Exact path move, no regex' },
+        { key: 'RedirectMatch 301', value: 'Regex path patterns with capture' },
+        { key: 'RewriteCond + RewriteRule', value: 'Host, HTTPS, query, file conditions' },
+        { key: 'Header set', value: 'Security and caching response headers' },
+        { key: 'Options -Indexes', value: 'Disable directory listing' }
+      ]
+    },
+    faqs: [
+      { q: 'Why does my .htaccess change cause a 500 error?', a: 'A syntax error, a directive from a module that is not loaded (for example mod_headers), or AllowOverride restrictions. Revert the last change, then re-add rules one at a time and check the Apache error log for the exact line.' },
+      { q: '.htaccess redirects or a WordPress plugin?', a: '.htaccess runs before PHP and is measurably faster, with no database hit. Plugins are easier to manage and log. For a handful of important redirects, server-level rules are the better default.' },
+      { q: 'Does .htaccess work on Nginx?', a: 'No. Nginx ignores .htaccess entirely; redirects and headers go in the server block configuration, and changes require a config reload.' },
+      { q: 'How do I force HTTPS in .htaccess without a redirect loop?', a: 'Check RewriteCond %{HTTPS} off before redirecting, and behind a CDN or proxy check X-Forwarded-Proto instead, because Apache may see plain HTTP from the proxy even for HTTPS visitors.' }
+    ]
+  }
 ]

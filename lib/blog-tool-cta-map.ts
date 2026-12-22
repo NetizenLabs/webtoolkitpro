@@ -221,13 +221,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   },
 
   // ── SERVER / INFRASTRUCTURE ────────────────────────────────────────────────
-  'htaccess-cheat-sheet-wordpress': {
-    slug: 'htaccess-generator',
-    name: '.htaccess Generator',
-    description: 'Generate .htaccess redirect rules, rewrites and security headers visually.',
-    emoji: '⚙️',
-    badge: 'No install',
-  },
   '301-vs-302-vs-307-redirects': {
     slug: 'redirect-checker',
     name: 'Redirect Checker',
