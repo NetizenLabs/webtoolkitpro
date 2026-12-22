@@ -70,7 +70,7 @@ To survive on the public internet, these providers configure their load balancer
 
 If your file is larger than the cap, the server drops the connection before the application logic even sees it, resulting in the classic `HTTP 413 Payload Too Large` error.
 
-**(Note on Privacy:** Aside from the size limits, sending a 50MB production database export to a random server is a massive security risk. We cover this extensively in our [Client-Side Privacy Audit](/blog/why-client-side-tools/).)
+**(Note on Privacy:** Aside from the size limits, sending a 50MB production database export to a random server is a massive security risk. We cover this extensively in our [Client-Side Privacy Guide](/guides/privacy/).)
 
 ---
 
