@@ -99,9 +99,40 @@ export default async function GuidePage({ params }: GuidePageProps) {
             {guide.title}
           </h1>
           <p className="text-xl text-gray-500 dark:text-[#8A9BBE] leading-relaxed max-w-3xl">
-            {guide.description}
+            {guide.leadAnswer ?? guide.description}
           </p>
+          {guide.author && (
+            <p className="mt-4 text-sm text-gray-500 dark:text-[#8A9BBE]">
+              By <Link href="/author/" className="underline">{guide.author}</Link>
+              {' · '}Reviewed {new Date(guide.lastUpdated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+            </p>
+          )}
+          {guide.sections && guide.sections.length > 0 && (
+            <nav aria-label="Table of contents" className="mt-8">
+              <ul className="space-y-2 text-sm">
+                {guide.sections.map((section) => (
+                  <li key={section.heading}>
+                    <a href={`#${section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-gray-600 dark:text-slate-300 underline">
+                      {section.heading}
+                    </a>
+                  </li>
+                ))}
+                <li><a href="#articles" className="text-gray-600 dark:text-slate-300 underline">Core Concepts &amp; Tutorials</a></li>
+                <li><a href="#tools" className="text-gray-600 dark:text-slate-300 underline">Practical Tools</a></li>
+                <li><a href="#faq" className="text-gray-600 dark:text-slate-300 underline">Frequently Asked Questions</a></li>
+              </ul>
+            </nav>
+          )}
         </div>
+
+        {guide.sections?.map((section) => (
+          <section key={section.heading} id={section.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')} className="mb-16 max-w-3xl">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-6">{section.heading}</h2>
+            {section.body.map((paragraph, idx) => (
+              <p key={idx} className="text-gray-600 dark:text-[#8A9BBE] leading-relaxed mb-4">{paragraph}</p>
+            ))}
+          </section>
+        ))}
 
         {/* What You'll Learn */}
         <div className="bg-gray-50 dark:bg-slate-900/50 rounded-[2rem] p-8 md:p-12 border border-gray-100 dark:border-slate-800 mb-20">
@@ -120,7 +151,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
         <AdSlot minHeight="90px" className="mb-20" />
 
         {/* Article Cluster */}
-        <div className="mb-24">
+        <div className="mb-24" id="articles">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-10 flex items-center gap-4">
             <span className="w-10 h-10 rounded-xl bg-[#00D4B4]/10 flex items-center justify-center text-[#00D4B4]">1</span>
             Core Concepts & Tutorials
@@ -155,7 +186,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
         </div>
 
         {/* Tools Section */}
-        <div className="mb-24">
+        <div className="mb-24" id="tools">
           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-10 flex items-center gap-4">
             <span className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 flex items-center justify-center">2</span>
             Practical Tools
@@ -195,7 +226,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
         </div>
 
         {/* FAQ Section */}
-        <div className="mb-20">
+        <div className="mb-20" id="faq">
           <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-8">Frequently Asked Questions</h2>
           <div className="space-y-6">
             {guide.faqs.map((faq, idx) => (
@@ -211,6 +242,9 @@ export default async function GuidePage({ params }: GuidePageProps) {
               </div>
             ))}
           </div>
+          {guide.sources && guide.sources.length > 0 && (
+            <p className="mt-8 text-sm text-gray-500 dark:text-[#8A9BBE]">Sources: {guide.sources.join(' · ')}</p>
+          )}
         </div>
 
       </div>
