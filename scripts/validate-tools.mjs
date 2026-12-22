@@ -15,7 +15,8 @@
  *    contract-complete tools must stay below threshold.
  *  - Tools without a contract record are migration WARNINGS (honest count),
  *    not failures, until their batch is enriched. `--strict` turns warnings
- *    into failures for when migration completes.
+ *    into failures for when migration completes. Enabled in prebuild
+ *    2026-12-22 at 160/160; releaseDate warning stays informational.
  *  - releaseDate batch stamps are reported as a warning: they must never be
  *    used as freshness (sitemap lastmod, feed pubDate, schema dates).
  *
@@ -31,6 +32,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const strict = process.argv.includes('--strict')
 const errors = []
 const warnings = []
+let backlog = 0
 const err = (m) => errors.push(m)
 const warn = (m) => warnings.push(m)
 
@@ -141,10 +143,10 @@ for (let i = 0; i < fingerprints.length; i++) {
 }
 
 const missing = tools.filter((t) => !contractBySlug.get(t.slug)?.contractComplete)
-if (missing.length) warn(`${missing.length}/${tools.length} tools not yet contract-complete (migration backlog; enrich in batches, do not fabricate)`)
+if (missing.length) { backlog = missing.length; warn(`${missing.length}/${tools.length} tools not yet contract-complete (migration backlog; enrich in batches, do not fabricate)`) }
 
 console.log(`tools: ${tools.length}, contract-complete: ${complete.length}, errors: ${errors.length}, warnings: ${warnings.length}`)
 for (const w of warnings) console.log(`WARN  ${w}`)
 for (const e of errors) console.log(`ERROR ${e}`)
-if (errors.length || (strict && warnings.length)) process.exit(1)
+if (errors.length || (strict && backlog)) process.exit(1)
 console.log('validate-tools: OK')

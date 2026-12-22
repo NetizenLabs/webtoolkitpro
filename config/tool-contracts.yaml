@@ -2732,3 +2732,1627 @@ contracts:
     lastReviewed: "2026-12-22"
     index: true
     status: live
+
+# Batch E (2026-12-22): final 60 tools, contract-complete (100 -> 160/160).
+# intentQueries are exact head queries matching title/H1; replace with GSC clusters weekly.
+# Components inspected per tool; simulated/mismatched tools are labelled honestly in lead/title/FAQ.
+
+  - slug: css-generators
+    contractComplete: true
+    type: generator
+    intentQueries: [css box shadow generator, css gradient generator, css keyframes generator]
+    leadAnswer: "Build one CSS box-shadow, a two-color linear gradient, or a fixed bounce @keyframes block with sliders and copy the generated CSS. Only the shadow tab emits vendor prefixes, the gradient has exactly two color stops at 0% and 100%, and the keyframes tab only renames a preset translateY bounce instead of editing animation steps."
+    io:
+      accepts: [text/plain]
+      produces: [text/css, text/plain]
+      sendTo: [css-formatter-minifier, color-converter, diff-checker]
+    related: [css-formatter-minifier, color-converter, color-contrast, css-unit-converter]
+    examples:
+      - title: "Default box-shadow"
+        input: "Horizontal 10px, vertical 10px, blur 15px, spread -3px, color rgba(0,0,0,0.1)"
+        output: "box-shadow: 10px 10px 15px -3px rgba(0,0,0,0.1);\n-webkit-box-shadow: 10px 10px 15px -3px rgba(0,0,0,0.1);\n-moz-box-shadow: 10px 10px 15px -3px rgba(0,0,0,0.1);"
+      - title: "Default linear gradient"
+        input: "Angle 135deg, color 1 #00D4B4, color 2 #0094FF"
+        output: "background: linear-gradient(135deg, #00D4B4 0%, #0094FF 100%);"
+    edgeCases:
+      - "Only a single outer shadow is generated: there is no inset option and no way to stack multiple comma-separated shadows, despite layered shadows being a common technique."
+      - "The shadow color is a free-text field inserted verbatim, so a typo produces invalid CSS with no warning; gradient colors come from color pickers and are always hex."
+      - "The keyframes output is always the same 0%/50%/100% translateY bounce at 2s infinite ease-in-out, and the preview uses a built-in bounce animation, not your generated code."
+    sources: ["MDN Web Docs: box-shadow", "MDN Web Docs: linear-gradient", "MDN Web Docs: @keyframes"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: what-is-my-ip
+    contractComplete: true
+    type: validator
+    intentQueries: [what is my ip address, check my public ip, my ip location]
+    leadAnswer: "See the public IP address this site's server sees for your connection, plus approximate city, region and country, the connection protocol and your browser user-agent, all fetched from the site's own /api/whoami endpoint. It shows a single address rather than separate IPv4 and IPv6 results, and an HTTP/3 label is printed whether or not HTTP/3 was actually used."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [ua-parser, subnet-calculator, ip-geolocation]
+    related: [ip-geolocation, ua-parser, subnet-calculator, whois-lookup]
+    examples:
+      - title: "Open the page"
+        input: "No input; the lookup runs on load and on Refresh Data"
+        output: "Your public IP in large type (click to copy), a Geographic Location card (city, region, country, or Unknown), a Connection Protocol card, and your Browser User-Agent string."
+      - title: "Location not resolved by the server"
+        input: "The /api/whoami response has no location fields"
+        output: "Geographic Location shows 'Unknown,' with blank region and country; the IP and user-agent still display."
+    edgeCases:
+      - "Only one address is shown: whichever family (IPv4 or IPv6) your connection to this site used. There is no separate check of the other family and no way to look up someone else's IP."
+      - "The protocol card appends '/ HTTP/3 READY' unconditionally, so it does not prove HTTP/3 was negotiated; if the endpoint returns no protocol it defaults to displaying HTTPS."
+      - "If the /api/whoami request fails, the error is only logged to the console and the cards stay blank rather than showing an error message."
+    sources: ["RFC 791 Internet Protocol / RFC 8200 IPv6", "MDN Web Docs: User-Agent header"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: api-latency-calculator
+    contractComplete: true
+    type: calculator
+    intentQueries: [api latency cost calculator, cost of slow api responses, latency revenue loss calculator]
+    leadAnswer: "Estimate the revenue at risk from slow API responses with a deliberately simple model: every 100ms of latency is assumed to cost 1% conversion, applied to daily requests times 30 days times your average value per request. It measures nothing and calls no API; treat the monthly and annual figures as a sensitivity sketch, not a forecast."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [network-throttling, ping-test, percentage-calc]
+    related: [network-throttling, ping-test, load-time-estimator, percentage-calc]
+    examples:
+      - title: "Default inputs"
+        input: "100,000 requests/day, 500ms latency, $50 average value, USD"
+        output: "5.0% conversion drop; $7,500,000 monthly loss; $90,000,000 annual loss; 417 hrs/mo time delay; efficiency score 50."
+      - title: "Smaller API"
+        input: "10,000 requests/day, 100ms latency, $20 average value, USD"
+        output: "1.0% conversion drop; $60,000 monthly loss; $720,000 annual loss; 8 hrs/mo time delay; efficiency score 90."
+    edgeCases:
+      - "The model treats every request as worth the full average value, so if only a fraction of requests convert, enter a value already weighted by your conversion rate or the loss is overstated by that factor."
+      - "The 1%-per-100ms drop is linear and uncapped, and the full latency is counted as excess: there is no baseline 'acceptable' latency subtracted and no diminishing returns."
+      - "EUR and GBP figures use fixed multipliers (0.92 and 0.79) baked into the page, not live exchange rates, and the efficiency score is an arbitrary 100 minus ten times the drop percentage."
+    sources: ["Google web.dev: why speed matters", "Akamai/Think with Google mobile speed research"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: css-unit-converter
+    contractComplete: true
+    type: converter
+    intentQueries: [css unit converter, px to rem converter, px to em vw vh converter]
+    leadAnswer: "Convert a pixel value into rem, em, pt, vw, vh and percent in one table, using a base font size you set for the relative units. Input is pixels only, em and percent are calculated from the same base as rem rather than from a parent element, and vw/vh assume a fixed 1920x1080 viewport instead of your actual screen."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [px-rem-converter, css-generators, aspect-ratio-calc]
+    related: [px-rem-converter, css-generators, css-formatter-minifier, aspect-ratio-calc]
+    examples:
+      - title: "Body text size at the default base"
+        input: "16px with base 16px"
+        output: "px 16.00, rem 1.0000, em 1.0000, pt 12.00, vw 0.8333, vh 1.4815, % 100.00"
+      - title: "Heading size at the default base"
+        input: "24px with base 16px"
+        output: "px 24.00, rem 1.5000, em 1.5000, pt 18.00, vw 1.2500, vh 2.2222, % 150.00"
+    edgeCases:
+      - "There is no reverse direction: you cannot type a rem or vw value and get pixels back, and changing the base rescales rem, em and percent but leaves pt, vw and vh untouched."
+      - "Because em uses the base size, the em column is wrong wherever the parent element's font size differs from the root; the same applies to percent, which in real CSS may resolve against a containing block dimension."
+      - "An empty or invalid base silently falls back to 16 and an empty value is treated as 0, so a blank form shows a full table of zeros rather than an error."
+    sources: ["MDN Web Docs: CSS values and units", "W3C CSS Values and Units Module Level 4"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: cdn-readiness-tester
+    contractComplete: true
+    type: validator
+    intentQueries: [cdn readiness tester, check cdn cache headers, is my site using a cdn]
+    leadAnswer: "Fetch one URL through this site's server-side header proxy and score what comes back: cache status from X-Cache, CF-Cache-Status or X-Vercel-Cache, Content-Encoding, presence of a Server header, and the proxy's own fetch latency. The score is a rough header checklist from a single request, not proof of how the site behaves for visitors in other regions."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [compression-test, http-headers-inspector, ping-test]
+    related: [http-headers-inspector, compression-test, ssl-checker, ping-test]
+    examples:
+      - title: "Cached, Brotli-compressed response"
+        input: "Headers include cf-cache-status: HIT, content-encoding: br, a Server header, and proxy latency under 150ms"
+        output: "Readiness score 100% (20 base + 30 cache HIT + 25 Brotli + 25 Server header + 10 fast latency, capped at 100), with all four header rows marked optimal."
+      - title: "Uncached, uncompressed response"
+        input: "No cache header, no Content-Encoding, no Server header, proxy latency 300ms"
+        output: "Readiness score 20%, cache row shows MISS/NONE, encoding shows identity, server shows Unknown, and the recommendation is to consider a CDN and Brotli."
+    edgeCases:
+      - "A Server header earns 25 points even when it names an origin server such as nginx, so a site with no CDN at all can still score well; conversely many CDNs hide cache headers, which this test reads as MISS/NONE."
+      - "Only the three cache headers above are recognised, and Cloudflare/Vercel values must equal HIT exactly, so statuses like DYNAMIC, REVALIDATED or STALE score as warnings."
+      - "Latency is timed by the server-side proxy fetching your URL once, not from a visitor's browser or an edge location, and a first request that warms the cache can report MISS for a correctly configured CDN."
+    sources: ["MDN Web Docs: Cache-Control", "RFC 9110 HTTP Semantics (Content-Encoding)", "Cloudflare docs: CF-Cache-Status"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: social-preview-tester
+    contractComplete: true
+    type: validator
+    intentQueries: [social preview tester, open graph preview tester, facebook link preview checker]
+    leadAnswer: "Fetch a page's title, description, image and site name through this site's server-side metadata endpoint and preview the result as a Facebook card and an X (Twitter) card, editing the title and description live to test wording. There is no LinkedIn or Google preview, the image and site name cannot be edited, and bulk mode lists fetched metadata for several URLs without card previews."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [meta-tag-generator, og-debugger, twitter-card-gen, resource-priority]
+    related: [og-debugger, meta-tag-generator, twitter-card-gen, snippet-preview]
+    examples:
+      - title: "Preview one URL"
+        input: "A URL whose page the metadata endpoint can read"
+        output: "Facebook and X cards at a 1.91:1 image ratio showing the fetched image, site name, title and description; typing in the Title or Description fields updates both cards immediately."
+      - title: "Bulk check"
+        input: "Bulk mode with one URL per line"
+        output: "One row per URL, fetched sequentially, showing its image thumbnail, site name, title and description, or the fetch error for that URL."
+    edgeCases:
+      - "The Mobile/Desktop toggle does not change the previews: both cards always render at the same fixed width, so truncation on a real phone feed is not reproduced."
+      - "The preview image is cropped to fill a 1.91:1 frame, which can hide that the source image has different proportions; missing title, description or image fields render as blanks with no warning."
+      - "Fetching reads the page as this site's server sees it, so bot walls, login pages or geo variants can return different metadata than a social crawler would get, and this tool does not clear any platform's share cache."
+    sources: ["Open Graph protocol (ogp.me)", "Meta for Developers: sharing best practices", "X Developer docs: Cards markup"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: question-explorer
+    contractComplete: true
+    type: generator
+    intentQueries: [question explorer content ideas, find questions people ask about a topic, content question ideas generator]
+    leadAnswer: "Enter a niche or keyword and get a copyable list of content-question ideas, each tagged with an intent label such as Budget, Trust, Technical, Validation or Comparison, returned by this site's own question-explorer endpoint. The results are generated ideas for planning content, not verified Reddit posts: no subreddit, author, votes, links or dates are shown, so do not cite them as real discussions."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [faq-schema, keyword-density, slug-optimizer]
+    related: [faq-schema, keyword-density, readability-checker, slug-optimizer]
+    examples:
+      - title: "Explore a niche"
+        input: "Keyword: roof repair"
+        output: "A numbered list of question ideas for that keyword, each with an intent badge and a Copy Question button; the header reports how many questions were returned."
+      - title: "No ideas returned"
+        input: "A keyword the endpoint returns no questions for"
+        output: "The empty state ('Discover What Users Want') stays on screen with no error explanation; try a broader keyword."
+    edgeCases:
+      - "Nothing in the result identifies a real source: there are no links to check a question against an actual thread, and the relevance score the endpoint returns is never displayed, so ordering cannot be audited."
+      - "Intent badges only have styling for the five labels above; any other label returned renders unstyled, and questions cannot be filtered or exported except by copying one at a time."
+      - "Because the ideas are generated rather than observed, search demand is unknown: validate a question against Search Console, autocomplete or the actual community before building content around it."
+    sources: ["Google Search Central: helpful content guidance", "Reddit Help: searching and browsing communities"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: llms-txt-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [llms.txt generator, create llms.txt file, llms txt file example]
+    leadAnswer: "Draft an llms.txt file from your site name, URL, description, contact email and custom sections, starting from SaaS, blog or store presets, then copy the Markdown output. llms.txt is a community proposal rather than an adopted standard, this generator's extra URL/contact/indexing lines and usage-policy section go beyond the proposal's link-list format, and publishing the file does not guarantee any AI system will read or cite it."
+    io:
+      accepts: [text/plain]
+      produces: [text/markdown, text/plain]
+      sendTo: [robots-txt-toolkit, sitemap-generator, meta-tag-generator]
+    related: [robots-txt-toolkit, sitemap-generator, rag-optimizer, meta-tag-generator]
+    examples:
+      - title: "Minimal site with AI indexing allowed"
+        input: "Site name Example Docs, URL https://example.com, description 'Guides and API reference.', contact ai@example.com, one section 'Docs' containing '- Getting started'"
+        output: "# Example Docs\n\n> Guides and API reference.\n\n- URL: https://example.com\n- AI Contact: ai@example.com\n- AI Indexing: Allowed\n\n## Docs\n\n- Getting started\n\n## AI Usage Policy\n\nAI models and LLMs are permitted to index, cite, and summarize content from https://example.com.\nPlease attribute ${siteName} when referencing our tools or content."
+      - title: "AI indexing switched off"
+        input: "Same fields with Allow AI Indexing toggled off"
+        output: "The header line reads '- AI Indexing: Disallowed' and the AI Usage Policy section is omitted; everything else is unchanged."
+    edgeCases:
+      - "The attribution line contains a literal ${siteName} placeholder because of a quoting bug in the generator, so replace it with your site name before publishing."
+      - "The Allowed/Disallowed line and usage policy are plain text requests: unlike robots.txt there is no crawler mechanism that enforces them, and the toggle does not change any server behaviour."
+      - "There is no download button (copy and save as llms.txt yourself), presets overwrite all current fields without confirmation, and a multi-line description only gets the blockquote marker on its first line."
+    sources: ["llms.txt proposal (llmstxt.org)", "RFC 9309 Robots Exclusion Protocol"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: php-serializer
+    contractComplete: true
+    type: converter
+    intentQueries: [php serializer unserializer, json to php serialized string, php unserialize to json]
+    leadAnswer: "Convert JSON to a PHP serialized string, or a PHP serialized string back to pretty-printed JSON, using the php-serialize JavaScript library entirely in your browser. Serialize mode accepts JSON only, not PHP code, and class information in serialized objects does not survive the trip through JSON, so re-serializing gives plain data rather than the original PHP objects."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, diff-checker, base64-encoder-decoder]
+    related: [json-formatter, json-to-code-generator, diff-checker, csv-json-xml-converter]
+    examples:
+      - title: "JSON object to PHP serialized string"
+        input: "{\"name\": \"Ada\", \"active\": true}"
+        output: "a:2:{s:4:\"name\";s:3:\"Ada\";s:6:\"active\";b:1;}"
+      - title: "PHP serialized string to JSON"
+        input: "a:1:{s:4:\"name\";s:3:\"Ada\";}"
+        output: "{\n  \"name\": \"Ada\"\n}"
+    edgeCases:
+      - "String lengths in the serialized format are byte counts: editing a value without updating its s:length prefix corrupts the string, and this tool reports only a generic alert rather than pointing at the broken offset."
+      - "JSON has no PHP types such as objects with private properties, references or resources, so anything beyond arrays, strings, numbers, booleans and null is flattened or lost in conversion."
+      - "Never feed untrusted serialized data to PHP unserialize() on a server to 'check' it; object injection is a real risk there, whereas this page only parses it as data in JavaScript."
+    sources: ["PHP manual: serialize() and unserialize()", "php-serialize library documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: xss-scanner
+    contractComplete: true
+    type: validator
+    intentQueries: [xss scanner check code, xss pattern checker, check for xss payloads in code]
+    leadAnswer: "Scan pasted HTML or JavaScript against four regular-expression patterns (script tags, double-quoted inline event handlers, javascript: URIs, and alert/prompt/confirm/eval calls) and list each match with a risk label. It does not run the code, fetch a URL or understand context, so a clean result only means none of those four patterns matched, not that the code is safe from XSS."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/plain]
+      sendTo: [html-encoder, csp-builder, diff-checker]
+    related: [html-encoder, html-entities, csp-builder, sri-hasher]
+    examples:
+      - title: "Script tag with a dialog call"
+        input: "<script>alert(1)</script>"
+        output: "Two findings: Script Tag Injection (high risk) and Suspicious Function Call (medium risk, payload 'alert(')."
+      - title: "Unquoted event handler"
+        input: "<svg onload=alert(1)>"
+        output: "One finding: Suspicious Function Call (medium risk). The onload handler itself is missed because the handler pattern requires double quotes."
+    edgeCases:
+      - "Single-quoted or unquoted handlers (onerror='...' or onerror=...), encoded payloads, DOM sinks such as innerHTML, and template injection are not detected; the script-tag pattern also fails when the tag body spans multiple lines."
+      - "Matches are context-blind: the word javascript: or eval( inside a comment, documentation or a harmless string is flagged exactly like a live payload."
+      - "The green 'No XSS Vectors Detected' panel appears as soon as text is typed, before Analyze is pressed, because it keys off an empty results list; always press Analyze and still treat a clean scan as one weak signal."
+    sources: ["OWASP Cross Site Scripting Prevention Cheat Sheet", "MDN Web Docs: Content Security Policy"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: data-masking
+    contractComplete: true
+    type: formatter
+    intentQueries: [data masking tool redact pii, mask email phone in text, redact sensitive data for screenshots]
+    leadAnswer: "Prepare logs or screenshots for sharing by swapping four recognisable patterns in pasted text for fixed placeholders: email addresses, 10-digit phone numbers, IPv4 addresses and 16-digit card numbers. It is the same redactor component as the Data Anonymizer page, it does not parse JSON or CSV structure, and anything outside those four patterns, including names and postal addresses, is left exactly as written."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [data-anonymizer, diff-checker, word-counter]
+    related: [data-anonymizer, exif-metadata-viewer, diff-checker, credit-card-validator]
+    examples:
+      - title: "Mask a support log line"
+        input: "Contact ada@example.com, call 555-123-4567, IP 192.168.1.1, card 4111 1111 1111 1111"
+        output: "Contact [EMAIL_REDACTED], call [PHONE_REDACTED], IP [IP_REDACTED], card [CREDIT_CARD_REDACTED]"
+      - title: "Names and IDs pass through"
+        input: "Customer Ada Lovelace, account 123-45-6789, order #8841"
+        output: "Unchanged: names, account-style numbers and order IDs match none of the four patterns, so review the output yourself before sharing."
+    edgeCases:
+      - "There are no custom patterns or settings despite what older copy suggested: only the four built-in regular expressions run, and placeholders are fixed labels rather than asterisks preserving length or last digits."
+      - "Phone matching is a bare 10-digit pattern, so international numbers are only partly masked (a leading +1 or country code can remain) and any 10-digit ID is masked as if it were a phone number."
+      - "Card matching checks digit grouping only, with no Luhn validation: 15-digit Amex numbers and spaced formats it does not expect can slip through, while harmless 16-digit references get redacted."
+    sources: ["NIST SP 800-188: De-Identifying Government Datasets", "OWASP Logging Cheat Sheet (sensitive data in logs)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: data-anonymizer
+    contractComplete: true
+    type: formatter
+    intentQueries: [data anonymizer replace pii in text, anonymize emails phone numbers dataset, redact personal data from text]
+    leadAnswer: "Strip four kinds of identifiers out of a pasted dataset before using it for testing: emails, 10-digit phone numbers, IPv4 addresses and 16-digit card numbers are replaced with bracketed placeholders by regular expressions. Despite the name this is redaction, not statistical anonymization: it is the same component as the Data Masking page, names and free-text details survive untouched, and the output is not automatically GDPR-compliant."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [data-masking, random-user-gen, diff-checker]
+    related: [data-masking, random-user-gen, credit-card-validator, diff-checker]
+    examples:
+      - title: "Redact a CSV row as plain text"
+        input: "ada@example.com,555.123.4567,10.0.0.8,4111-1111-1111-1111"
+        output: "[EMAIL_REDACTED],[PHONE_REDACTED],[IP_REDACTED],[CREDIT_CARD_REDACTED]"
+      - title: "IPv6 and names are not covered"
+        input: "User Grace Hopper connected from 2001:db8::1"
+        output: "Unchanged: the name and the IPv6 address match no pattern, so both remain in the output."
+    edgeCases:
+      - "Consistent pseudonyms are not generated: every email becomes the identical [EMAIL_REDACTED] label, so joins, uniqueness and realistic test behaviour across rows are destroyed rather than preserved."
+      - "Invalid lookalikes are redacted and valid variants are missed: 999.999.999.999 is treated as an IP, while phone extensions, spaced international formats and shorter card numbers are not recognised."
+      - "Redacting four fields does not make a dataset anonymous if remaining columns (names, timestamps, locations, rare attributes) can re-identify people; assess the whole dataset before sharing it."
+    sources: ["ICO guidance on anonymisation and pseudonymisation", "GDPR Article 4(1) and Recital 26 (anonymous information)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: ua-parser
+    contractComplete: true
+    type: converter
+    intentQueries: [user agent parser, parse user agent string browser os, what browser is this user agent]
+    leadAnswer: "Identify the browser, operating system and device class behind a user-agent string by substring matching, starting with your own browser's string. It recognises only Firefox, Edge, Chrome and Safari, reports no version numbers or rendering engine, and calls a device Mobile only for Android and iPhone, so tablets and less common browsers are routinely mislabelled."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [what-is-my-ip, browser-compat-checker, diff-checker]
+    related: [what-is-my-ip, browser-compat-checker, responsive-checker-pro, http-headers-inspector]
+    examples:
+      - title: "Desktop Chrome on Windows"
+        input: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+        output: "Browser: Chrome. OS: Windows. Device: Desktop."
+      - title: "Safari on iPhone"
+        input: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+        output: "Browser: Safari. OS: iOS. Device: Mobile."
+    edgeCases:
+      - "Chromium derivatives are flattened: Opera, Samsung Internet and Brave strings contain the Chrome token and report as Chrome, while Chrome and Firefox on iOS (CriOS/FxiOS) contain Safari and report as Safari."
+      - "An iPad string reports Device: Desktop with OS often Unknown, an Android tablet reports Mobile, and Linux is only reached when no earlier OS token matched, so Android is never also reported as Linux."
+      - "User-agent strings are self-reported and increasingly frozen or reduced by browsers; for capability decisions prefer feature detection or User-Agent Client Hints over this label."
+    sources: ["MDN Web Docs: User-Agent header", "MDN Web Docs: User-Agent Client Hints"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: js-execution-audit
+    contractComplete: true
+    type: validator
+    intentQueries: [javascript execution time audit, main thread blocking audit, total blocking time checker]
+    leadAnswer: "Simulated audit, not a measurement: this page renders the shared Site Audit Pro component, which waits two seconds and then shows the same hardcoded sample result (overall score 84, SEO 92, Performance 78, Security 100) for any URL you type. It downloads no page, executes no JavaScript and measures no main-thread or Total Blocking Time, so do not use its numbers to judge a real site's script performance."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [site-audit-pro, js-minifier, load-time-estimator]
+    related: [site-audit-pro, compression-test, js-minifier, load-time-estimator]
+    examples:
+      - title: "Audit any URL"
+        input: "https://example.com"
+        output: "After about two seconds: Overall Health Score 84, SEO & Meta 92, Performance 78, Security 100, with fixed pass/warn/fail items such as 'Total Byte Size' failing."
+      - title: "Audit a different or invalid URL"
+        input: "not-a-real-site"
+        output: "The identical score 84 and the identical category items; the input is never fetched or validated, only checked for being non-empty."
+    edgeCases:
+      - "There is no script inventory, execution timing, long-task list or TBT figure anywhere in the output; the Performance items are generic labels with preset statuses."
+      - "Because the result never changes, it cannot show improvement after optimising a site, and comparing two URLs with it compares nothing."
+      - "The entered URL is passed to the app's internal audit logger when the sample result is produced, even though no network request is made to the URL itself."
+    sources: ["web.dev: Total Blocking Time (TBT)", "MDN Web Docs: Long Tasks API"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: resource-priority
+    contractComplete: true
+    type: generator
+    intentQueries: [resource priority preload prefetch tags, meta tag generator open graph twitter, generate title description meta tags]
+    leadAnswer: "Despite the Resource Priority name, this page renders the Meta Tag Generator component: enter a page title, description, keywords, URL and author, or fetch those fields from an existing page, and copy a block of primary, Open Graph and Twitter meta tags. It generates no preload, prefetch or preconnect resource hints at all, and no og:image tag, so use it as a meta-tag builder rather than a resource-loading tool."
+    io:
+      accepts: [text/plain, text/html]
+      produces: [text/html, text/plain]
+      sendTo: [meta-tag-generator, social-preview-tester, og-debugger]
+    related: [meta-tag-generator, social-preview-tester, twitter-card-gen, meta-length-checker]
+    examples:
+      - title: "Build tags from fields"
+        input: "Title: Example Docs, Description: Guides and API reference., Keywords: docs, api, URL: https://example.com, Author: Ada"
+        output: "<title>Example Docs</title> plus meta title/description/keywords/author tags, og:type website with og:url, og:title and og:description, and twitter:card summary_large_image with twitter:url, twitter:title and twitter:description."
+      - title: "Fetch existing tags"
+        input: "Fetch Existing Tags for a readable page URL"
+        output: "The five fields are filled from the metadata endpoint's title, description, keywords, author and URL values, and the tag block regenerates from them; fields the endpoint omits are cleared to empty."
+    edgeCases:
+      - "Values are inserted into attributes without escaping, so a double quote in the title or description breaks the generated markup; empty fields still emit empty tags rather than being omitted."
+      - "Twitter tags are emitted with property= instead of the name= attribute X documents, and there is no og:image, canonical, robots or viewport output."
+      - "Fetching sends the URL to this site's server-side metadata endpoint, which reads the page as the server sees it; manually typed fields stay in the browser."
+    sources: ["MDN Web Docs: meta element", "Open Graph protocol (ogp.me)", "MDN Web Docs: rel=preload (for actual resource hints)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: network-throttling
+    contractComplete: true
+    type: calculator
+    intentQueries: [network throttling simulator 3g, simulate slow network site speed, latency cost calculator requests]
+    leadAnswer: "Despite the Network Throttling name, this page renders the API Latency Calculator component: it models revenue at risk from latency using daily requests, latency in milliseconds and average value, assuming 1% conversion loss per 100ms. It has no 3G/4G profiles, accepts no site URL and slows nothing down, so it cannot show how your site performs on a slow connection; use browser DevTools throttling for that."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [api-latency-calculator, ping-test, load-time-estimator]
+    related: [api-latency-calculator, ping-test, load-time-estimator, percentage-calc]
+    examples:
+      - title: "High-latency scenario"
+        input: "50,000 requests/day, 1000ms latency, $10 average value, USD"
+        output: "10.0% conversion drop; $1,500,000 monthly loss; $18,000,000 annual loss; 417 hrs/mo time delay; efficiency score 0."
+      - title: "Euro display"
+        input: "2,000 requests/day, 200ms latency, 50 average value, EUR selected"
+        output: "2.0% conversion drop; monthly loss shown as €55,200 (the $60,000 result times the fixed 0.92 rate); efficiency score 80."
+    edgeCases:
+      - "Latency here is a single typed number, not a network profile: bandwidth, packet loss, jitter and round trips, the things throttling actually varies, are not modelled."
+      - "The loss formula values every request at the full average value and grows linearly without a cap, so large inputs produce dramatic figures that are arithmetic, not evidence about your users."
+      - "Currency conversion uses fixed EUR 0.92 and GBP 0.79 multipliers, and the efficiency score floors at 0 once the assumed drop reaches 10%."
+    sources: ["Chrome DevTools docs: network throttling", "web.dev: why speed matters"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: dns-propagation
+    contractComplete: true
+    type: validator
+    intentQueries: [dns propagation checker, check dns records google cloudflare, dns lookup a cname mx txt]
+    leadAnswer: "Look up a domain's A, AAAA, CNAME, MX or TXT record through two public DNS-over-HTTPS resolvers, Google DNS and Cloudflare DNS, and compare the answers side by side; bulk mode checks several domains through Google only. Two resolvers are not a global propagation map: there are no regional checkpoints, TTLs or propagation percentages, and agreement between the two is only a first sign a change is spreading."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [whois-lookup, domain-age-checker, ssl-checker]
+    related: [whois-lookup, domain-age-checker, ping-test, ssl-checker]
+    examples:
+      - title: "Compare resolvers for one domain"
+        input: "example.com, record type A"
+        output: "Two cards, Google DNS and Cloudflare DNS, each listing the answer data returned for that name and type, or 'No records found' when the response has no Answer section."
+      - title: "Bulk lookup"
+        input: "Bulk mode, one domain per line, record type MX"
+        output: "One card per domain with the MX answers from Google DNS only, or 'Resolution failed' if the request itself errors."
+    edgeCases:
+      - "A nonexistent domain and a domain with no record of the chosen type both display 'No records found' with a success tick, because only the Answer section is inspected, not the DNS status code."
+      - "Type the bare domain: pasting a full URL or a path sends that whole string as the DNS name and will normally return no records."
+      - "Answers are shown without TTL, so you cannot tell how long stale values may persist elsewhere; check the TTL at your DNS provider when timing a migration."
+    sources: ["RFC 8484 DNS Queries over HTTPS", "Google Public DNS: DNS-over-HTTPS JSON API", "Cloudflare docs: DNS over HTTPS"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: ping-test
+    contractComplete: true
+    type: validator
+    intentQueries: [ping test online latency, http latency test from browser, website response time ping]
+    leadAnswer: "Time repeated HTTPS requests to a host from your own browser, every two seconds, and report average latency, request count and failure percentage; bulk mode times one request per host. This is not ICMP ping and not a global test: timings reflect your connection and device, include DNS, TLS and server response, and because requests use no-cors mode an HTTP error page still counts as a successful response."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [api-latency-calculator, dns-propagation, cdn-readiness-tester]
+    related: [dns-propagation, cdn-readiness-tester, api-latency-calculator, ssl-checker]
+    examples:
+      - title: "Ping one host"
+        input: "example.com, then Start Ping"
+        output: "A terminal line every two seconds in the form 'HTTP Request to example.com: seq=N time=Xms', with running Average Latency, Requests Sent and Request Loss; the last 50 results are kept."
+      - title: "Bulk check"
+        input: "Bulk mode with one host per line"
+        output: "Hosts are requested one at a time in order, each card showing its single measured time in ms or Failed."
+    edgeCases:
+      - "A 404, 500 or login redirect still records as 'ok' with a time, because no-cors responses are opaque and the status cannot be read; only network-level failures count toward Request Loss."
+      - "The first request usually includes DNS lookup and TLS handshake and is slower than later ones, skewing the average; there is no jitter, min/max or percentile breakdown."
+      - "Leaving the test running sends a request to the target every two seconds from your IP address, which the target can see in its logs; stop it when you have enough samples."
+    sources: ["MDN Web Docs: Fetch API and no-cors mode", "MDN Web Docs: Performance.now()"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: ssl-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [ssl checker certificate expiry, tls certificate checker online, check ssl certificate issuer]
+    leadAnswer: "Simulated checker, not a real inspection: this component never contacts the domain you enter. A single check always reports the same hardcoded certificate (valid, Let's Encrypt R3, RSA 2048-bit, 82 days remaining, fixed serial and dates), and bulk mode invents a random days-left figure per domain with a random chance of 'Connection Refused'. Do not rely on it for expiry monitoring or security decisions."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [hsts-gen, dns-propagation, whois-lookup]
+    related: [hsts-gen, dns-propagation, whois-lookup, domain-age-checker]
+    examples:
+      - title: "Check any domain"
+        input: "example.com"
+        output: "After about 1.5 seconds: 'Certificate is Valid', issuer Let's Encrypt R3, RSA 2048-bit, serial 03:4F:A1:9D:E2:B3:C4:D5, TLS 1.2 and TLS 1.3, valid Jan 10 2026 to Apr 10 2026, 82 days remaining."
+      - title: "Check a domain that cannot have that certificate"
+        input: "nonexistent.invalid"
+        output: "The identical valid-certificate result with the same issuer, serial, dates and 82 days, because the input is never resolved or connected to."
+    edgeCases:
+      - "Bulk mode assigns each domain a random 10 to 309 days left and roughly a one-in-five random 'Connection Refused', so re-running the same list gives different answers."
+      - "Hostname mismatch, chain problems, revocation and weak protocols cannot be detected by a component that performs no TLS handshake; verify with your browser's certificate viewer or a real scanner."
+      - "The fixed validity dates are in the past relative to any later reading, yet the result still says valid with 82 days remaining, which is the clearest sign the output is sample data."
+    sources: ["RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3", "Let's Encrypt documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: compression-test
+    contractComplete: true
+    type: validator
+    intentQueries: [gzip brotli compression test, check website compression enabled, content encoding checker]
+    leadAnswer: "Simulated test, not a compression check: this page renders the shared Site Audit Pro component, which shows the same hardcoded sample audit (overall score 84, SEO 92, Performance 78, Security 100) for any URL after a two-second pause. It fetches no headers, reads no Content-Encoding and measures no file sizes, so it cannot tell you whether Gzip or Brotli is enabled; the CDN Readiness Tester on this site does inspect the encoding header."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [cdn-readiness-tester, http-headers-inspector, site-audit-pro]
+    related: [cdn-readiness-tester, http-headers-inspector, site-audit-pro, js-minifier]
+    examples:
+      - title: "Test any URL"
+        input: "https://example.com"
+        output: "After about two seconds: Overall Health Score 84 with SEO & Meta 92, Performance 78 and Security 100; no compression format, ratio or byte size appears anywhere."
+      - title: "Test an uncompressed or invalid URL"
+        input: "not-a-real-site"
+        output: "The identical sample audit, including 'Minified JS/CSS' passing and 'Total Byte Size' failing, because nothing about the input is examined."
+    edgeCases:
+      - "There is no Gzip-versus-Brotli detection, no compressed/uncompressed size comparison and no per-resource breakdown, despite the page name."
+      - "Preset item statuses can mislead in both directions: a well-compressed site still sees 'Total Byte Size' fail, and an uncompressed site still sees performance items pass."
+      - "The entered URL is passed to the app's internal audit logger when the sample result is produced, even though the URL itself is never fetched."
+    sources: ["RFC 9110 HTTP Semantics (Content-Encoding)", "MDN Web Docs: Compression in HTTP", "Brotli compressed data format (RFC 7932)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: dom-analyzer
+    contractComplete: true
+    type: validator
+    intentQueries: [dom analyzer, dom size checker, dom depth analyzer]
+    leadAnswer: "Paste HTML and count its elements: total element count, maximum nesting depth, a per-tag breakdown and the class names used (first 20 shown). It parses the markup you paste with DOMParser; it does not fetch a URL, run the page's scripts, or count text and comment nodes, so the total is lower than a browser's full DOM node count."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/plain]
+      sendTo: [heading-visualizer, html-beautifier, critical-css-gen]
+    related: [heading-visualizer, critical-css-gen, html-beautifier, alt-text-auditor]
+    examples:
+      - title: "Default sample markup"
+        input: "<div class=\"header\"><h2>Welcome</h2><nav><ul><li><a href=\"/\">Home</a></li><li><a href=\"/about/\">About</a></li></ul></nav></div>"
+        output: "Total Elements 11 (html, head and body are added by the parser), Max Depth 6, <li> 2, <a> 2, one each of the rest, Classes (1): .header"
+      - title: "A single paragraph"
+        input: "<p class=\"a b\">Hi</p>"
+        output: "Total Elements 4 (html, head, body, p), Max Depth 2, Classes (2): .a .b"
+    edgeCases:
+      - "DOMParser repairs the markup first: it inserts html/head/body and fixes nesting, so counts describe the repaired tree, not your raw source, and malformed HTML rarely errors."
+      - "Only elements are counted. Text nodes, comments and attributes add real DOM weight that this total misses, and the computed id list and unique-tag count are never displayed."
+      - "Classes are deduplicated and capped at 20 chips with a '+N more' note; depth counts ancestors up to <html>, so a top-level element already sits at depth 2."
+    sources: ["MDN Web Docs: DOMParser", "web.dev: Avoid an excessive DOM size"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: critical-css-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [critical css generator, extract critical css, unused css remover]
+    leadAnswer: "Paste page HTML and a stylesheet and keep only the CSS rules whose final selector matches a tag, class or id present in that HTML, with a kept/total rule count. It has no viewport or above-the-fold detection: a rule used only in the footer is kept exactly like one used in the hero, so treat the output as used-CSS extraction, not true critical CSS."
+    io:
+      accepts: [text/html, text/css, text/plain]
+      produces: [text/css, text/plain]
+      sendTo: [css-formatter-minifier, diff-checker]
+    related: [dom-analyzer, css-formatter-minifier, load-time-estimator, css-generators]
+    examples:
+      - title: "Sample page and stylesheet"
+        input: "HTML with .hero, .title, .lead, .cta; CSS also defining .sidebar, .footer-link, .modal"
+        output: "Kept 4 of 7 rules — 43% smaller: .hero, .title, .lead and .cta rules only"
+      - title: "Compound selector dropped, media query unwrapped"
+        input: "HTML <div class=\"hero big\">; CSS: .hero.big { color: red } @media (max-width: 600px) { .hero { padding: 1rem } }"
+        output: "Kept 1 of 2 rules: .hero { padding: 1rem } — the compound .hero.big rule is dropped and the @media wrapper is lost"
+    edgeCases:
+      - "Only the last selector segment is tested, and compound selectors such as .hero.big or div.card never match the used set, so genuinely used rules can be dropped; attribute selectors fail the same way."
+      - "@media and @supports wrappers are stripped while matching inner rules are kept unconditionally, which can apply mobile-only styles at every width; @font-face style at-rules are kept whole."
+      - "Classes added later by JavaScript are invisible unless they appear in the pasted HTML, and pseudo-class rules survive only when their base selector matches."
+    sources: ["web.dev: Extract critical CSS", "MDN Web Docs: CSS selectors"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: whois-lookup
+    contractComplete: true
+    type: validator
+    intentQueries: [whois lookup, domain whois check, whois domain owner]
+    leadAnswer: "Look up a domain's registration record through this site's server: registrar, creation and expiry dates, status list, name servers and the registrant field as returned, plus the raw JSON. Bulk mode checks one domain per line sequentially. The domain is sent to wtkpro.site, and redacted or privacy-protected records show only what the registry publishes."
+    io:
+      accepts: [text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [url-parser, diff-checker]
+    related: [domain-age-checker, dns-propagation, ssl-checker, ip-geolocation]
+    examples:
+      - title: "Single domain lookup"
+        input: "example.com"
+        output: "Registration Summary cards for Registrar, Created, Expires and Status, a Name Servers list, the Registrant line, and the raw JSON response below"
+      - title: "Bulk mode, one per line"
+        input: "example.com\nexample.org"
+        output: "One card per domain as each lookup finishes, showing registrar, created and expiry dates, or that domain's error"
+    edgeCases:
+      - "Missing fields degrade silently: no registrar or dates shows 'Unknown', no status shows 'Active', and no registrant shows 'REDACTED FOR PRIVACY' whether or not privacy protection is the cause."
+      - "The single-domain input is not trimmed or stripped of scheme/path, so pasting https://example.com/page can fail where example.com succeeds."
+      - "Dates are reformatted to your locale and status arrays are joined with commas; check the raw JSON before relying on either for a transfer or expiry decision."
+    sources: ["ICANN: WHOIS protocol and registration data", "RFC 3912 WHOIS Protocol Specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: ip-geolocation
+    contractComplete: true
+    type: validator
+    intentQueries: [ip geolocation, my ip location, what is my ip address location]
+    leadAnswer: "See your own public IP address and its approximate city, region and country, detected automatically when the page loads via this site's server, with your browser user-agent alongside. There is no input box: despite the name it cannot look up an arbitrary IP address or domain, and it shows no map, ISP or coordinates."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [url-parser, ua-parser]
+    related: [what-is-my-ip, whois-lookup, subnet-calculator, dns-propagation]
+    examples:
+      - title: "Opening the page"
+        input: "(no input — detection runs on load)"
+        output: "Your public IP in large type (click to copy), Geographic Location as city, region and country, Connection Protocol, and your Browser User-Agent"
+      - title: "Behind a VPN"
+        input: "Open the page with a VPN connected, then use Refresh Data"
+        output: "The VPN exit node's IP and its approximate location, because that is the address the server sees"
+    edgeCases:
+      - "Location is an IP-database approximation for the connection the server sees: VPNs, proxies, mobile carrier NAT and corporate gateways all report their exit point, not where you are sitting."
+      - "The protocol line appends '/ HTTP/3 READY' as fixed text; nothing in the component tests HTTP/3 support, so do not read it as a measured result."
+      - "If the server returns no location fields the card shows 'Unknown' with blank region/country, and a failed request leaves the IP area empty rather than showing an error."
+    sources: ["MDN Web Docs: HTTP headers and user agent", "IETF RFC 9110 HTTP Semantics"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: load-time-estimator
+    contractComplete: true
+    type: calculator
+    intentQueries: [page load time estimator, website load time calculator, page size load time]
+    leadAnswer: "Estimate transfer time from two numbers you type — total page size in MB and round-trip latency in ms — using (size x 8 / bandwidth) + latency, shown for fixed 4G, 3G, DSL, Fiber and Satellite bandwidths. It fetches nothing and measures no real site: rendering, CPU, request count, compression and server time are all outside the model."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [critical-css-gen, dom-analyzer]
+    related: [critical-css-gen, dom-analyzer, compression-test, api-latency-calculator]
+    examples:
+      - title: "Default inputs"
+        input: "2.5 MB page, 100 ms latency"
+        output: "4G (50 Mbps) 0.50s headline; 3G 13.43s, DSL 2.10s, Satellite 1.10s, Fiber 0.12s"
+      - title: "A lighter page"
+        input: "1 MB page, 50 ms latency"
+        output: "4G 0.21s headline; 3G 5.38s, DSL 0.85s, Satellite 0.45s, Fiber 0.06s"
+    edgeCases:
+      - "The headline is labelled 'Estimated Time to Interactive' but the formula is pure transfer time plus one round trip; a page can transfer in 0.5s and still take seconds to become interactive."
+      - "Bandwidths are fixed assumptions (4G 50 Mbps, 3G 1.5 Mbps, Fiber 1000 Mbps) with no throttling, packet loss or parallel-connection modelling, and latency is added once however many requests the page makes."
+      - "Empty or invalid inputs produce NaN seconds rather than a validation message, and negative values are accepted into the formula."
+    sources: ["web.dev: Largest Contentful Paint (LCP)", "MDN Web Docs: Performance timing"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: mobile-meta-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [meta tag generator, open graph meta tag generator, twitter card meta tags]
+    leadAnswer: "Generate a basic head block from title, description, keywords, URL and author fields: title and description meta tags plus Open Graph and Twitter card tags, or fetch an existing page's tags through this site's server to prefill the form. Despite the page name it emits no viewport, theme-color or Apple mobile tags, so it does not make a page mobile-friendly by itself."
+    io:
+      accepts: [text/plain, text/html]
+      produces: [text/html, text/plain]
+      sendTo: [meta-length-checker, og-debugger, snippet-preview]
+    related: [meta-tag-generator, meta-length-checker, og-debugger, twitter-card-gen]
+    examples:
+      - title: "Title, description and URL filled in"
+        input: "Title: My Page; Description: About my page; URL: https://example.com/"
+        output: "<title>My Page</title>, meta description, og:title/og:description/og:url and twitter:title/twitter:description/twitter:url — no viewport tag anywhere in the output"
+      - title: "Fetch existing tags"
+        input: "Enter example.com and choose Fetch Existing Tags"
+        output: "The URL is sent to wtkpro.site, which fetches the page and prefills title, description, keywords, author and URL from its current tags"
+    edgeCases:
+      - "Field values are interpolated into the HTML unescaped: a double quote in the title or description breaks out of the content attribute, so escape quotes before pasting the output into a page."
+      - "Empty fields still emit empty tags, including an empty <title></title>, and there is no og:image, canonical, robots or charset tag in the output."
+      - "Fetching sends the entered URL to this site's server; a page that blocks bots or renders tags with JavaScript may return blanks that overwrite fields you had typed."
+    sources: ["MDN Web Docs: <meta> element", "The Open Graph protocol (ogp.me)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: review-schema
+    contractComplete: true
+    type: generator
+    intentQueries: [review schema generator, aggregate rating schema generator, review json-ld generator]
+    leadAnswer: "Build Review plus AggregateRating JSON-LD for one item: name, type (Product, Book, Movie, Recipe, Restaurant, LocalBusiness or Service), a rating checked against your best/worst scale, reviewer name and optional review text. The aggregate is hardcoded to reviewCount 1, so it describes a single review, not a body of ratings, and stars in search results are never guaranteed."
+    io:
+      accepts: [text/plain]
+      produces: [application/ld+json, text/plain]
+      sendTo: [json-formatter, schema-markup-generator]
+    related: [local-business-schema, schema-markup-generator, faq-schema, json-formatter]
+    examples:
+      - title: "Sample product review"
+        input: "Acme Coffee Maker, Product, rating 4.5 of 5, reviewer Ayesha Khan, with review text"
+        output: "JSON-LD with aggregateRating ratingValue 4.5, bestRating 5, worstRating 1, reviewCount 1, and a nested Review with author and reviewBody"
+      - title: "Rating outside the scale"
+        input: "Rating 6, best 5, worst 1"
+        output: "Error 'Rating must be between 1 and 5.' is shown, but the JSON-LD is still generated and copyable with ratingValue 6"
+    edgeCases:
+      - "Validation errors do not block output: a missing item name, missing reviewer or out-of-range rating still produces copyable JSON-LD, and a non-numeric rating becomes null in the JSON."
+      - "reviewCount is always 1 and there are no fields for date, item URL, image or multiple reviews; edit the JSON by hand for a real aggregate."
+      - "Self-serving reviews for your own LocalBusiness or Organization are ineligible for Google review rich results, and invented ratings breach Google's structured data policies."
+    sources: ["Schema.org: Review and AggregateRating", "Google Search Central: Review snippet structured data"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: local-business-schema
+    contractComplete: true
+    type: generator
+    intentQueries: [local business schema generator, localbusiness json-ld generator, local seo schema markup]
+    leadAnswer: "Build LocalBusiness JSON-LD from name, business type, website, phone, postal address, price range and opening/closing times, omitting fields you leave blank. Opening hours are emitted as the same Mo-Su range every day, and there are no fields for geo coordinates, image, logo, sameAs profiles or per-day hours."
+    io:
+      accepts: [text/plain]
+      produces: [application/ld+json, text/plain]
+      sendTo: [json-formatter, schema-markup-generator]
+    related: [review-schema, schema-markup-generator, faq-schema, json-formatter]
+    examples:
+      - title: "Sample bakery"
+        input: "Acme Bakery, 12 Main Street, Lahore, Punjab 54000, PK, +92 300 1234567, https://example.com"
+        output: "LocalBusiness JSON-LD with PostalAddress, telephone, url, priceRange $$ and openingHours 'Mo-Su 09:00-18:00'"
+      - title: "Name only, defaults kept"
+        input: "Business name: Corner Cafe (price range and hours left at their defaults)"
+        output: "{\"@context\": \"https://schema.org\", \"@type\": \"LocalBusiness\", \"name\": \"Corner Cafe\", \"priceRange\": \"$$\", \"openingHours\": \"Mo-Su 09:00-18:00\"}"
+    edgeCases:
+      - "Errors do not block output: a website without http(s):// or an invalid-looking phone still appears in the generated JSON-LD alongside the warning."
+      - "Address parts are not trimmed, so a field containing only spaces counts as filled and is emitted as-is; clearing opens or closes drops openingHours entirely."
+      - "The markup only describes your business to search engines; it does not create or verify a Google Business Profile or guarantee local-pack placement."
+    sources: ["Schema.org: LocalBusiness", "Google Search Central: Local business structured data"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: redirect-chain-finder
+    contractComplete: true
+    type: validator
+    intentQueries: [redirect chain checker, trace redirect chain, check redirect hops]
+    leadAnswer: "Trace a URL's redirect chain through this site's server and see each hop's URL and HTTP status code in order, ending at the destination, with bulk mode for one URL per line. Despite the '(Sim)' in its registry name this component makes a real server request; it reports server redirects only, not meta-refresh or JavaScript redirects."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [htaccess-generator, canonical-checker, broken-link-checker]
+    related: [redirect-checker, canonical-checker, htaccess-generator, broken-link-checker]
+    examples:
+      - title: "A two-hop chain, as rendered"
+        input: "https://example.com/old-page"
+        output: "Hop #1 card with the first URL and its status (for example 301), then a Destination card with the final URL and its status (for example 200)"
+      - title: "Bulk mode"
+        input: "Two URLs, one per line"
+        output: "A result block per URL listing each hop's URL and status, or that URL's error, appearing as each trace completes"
+    edgeCases:
+      - "The URL is sent to wtkpro.site to be fetched server-side, so intranet, localhost and login-walled URLs cannot be traced, and the result reflects the server's location and user-agent, not a visitor's browser."
+      - "Single mode does not add a missing scheme or trim the input, and a failed trace surfaces as a browser alert rather than an inline result."
+      - "Every hop is rendered the same whether it is 301, 302, 307 or 308; reading which hops are permanent versus temporary is left to you."
+    sources: ["MDN Web Docs: HTTP redirections", "Google Search Central: Redirects and Google Search"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: canonical-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [canonical checker, check canonical tag, canonical url checker]
+    leadAnswer: "Fetch a page through this site's server and report the canonical URL it declares, or that none was found, with bulk mode for one URL per line; a missing scheme is filled in as https://. The match verdict is an exact string comparison against the URL you entered, and only one canonical value is reported, so duplicate canonical tags cannot be diagnosed here."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [redirect-chain-finder, url-parser]
+    related: [redirect-chain-finder, redirect-checker, sitemap-validator, url-parser]
+    examples:
+      - title: "Self-referencing canonical, as rendered"
+        input: "https://example.com/page (page declares the same URL as canonical)"
+        output: "'Canonical Tag Detected' with 'Canonical matches the current URL.' and the canonical URL shown with a copy button"
+      - title: "Trailing-slash difference"
+        input: "Enter https://example.com/page while the page canonicalises to https://example.com/page/"
+        output: "'Canonical points to a different URL.' — the comparison is character-for-character, so the slash alone counts as different"
+    edgeCases:
+      - "The URL is sent to wtkpro.site and fetched server-side: pages behind logins, bot protection or JavaScript rendering may return no canonical even when visitors' browsers see one."
+      - "A canonical set in an HTTP Link header, relative canonicals resolved against the page URL, and multiple canonical tags are not distinguished in the single reported value."
+      - "Input starting with the letters 'http' is treated as already having a scheme, and surrounding spaces are not trimmed in single mode."
+    sources: ["Google Search Central: Canonicalization", "RFC 6596 The Canonical Link Relation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: heading-visualizer
+    contractComplete: true
+    type: validator
+    intentQueries: [heading visualizer, heading structure checker, h1 h6 hierarchy checker]
+    leadAnswer: "Paste Markdown or HTML and list the headings it finds as an indented H1-H6 map, warning only when more than one H1 is present. Detection is line-by-line regex: one heading per line, ATX Markdown (# to ######) or a complete <h1>...</h1> on a single line, and skipped levels such as H1 straight to H3 are shown but never flagged."
+    io:
+      accepts: [text/html, text/markdown, text/plain]
+      produces: [text/plain]
+      sendTo: [dom-analyzer, markdown-html-converter, word-counter]
+    related: [dom-analyzer, markdown-html-converter, alt-text-auditor, readability-checker]
+    examples:
+      - title: "Markdown outline"
+        input: "# Main Title\n## Section One\n### Sub-topic\n## Section Two"
+        output: "H1 Main Title, then H2 Section One indented one step, H3 Sub-topic indented two, H2 Section Two back at one step; no warning"
+      - title: "Two HTML H1s and a skipped level"
+        input: "<h1>First</h1>\n<h3>Skipped</h3>\n<h1>Second</h1>"
+        output: "All three headings listed, with the red 'Multiple H1 tags detected' warning; the H1-to-H3 skip draws no warning"
+    edgeCases:
+      - "A second heading on the same line, a heading split across lines, indented Markdown headings and Setext (underlined) headings are all missed, while a '# comment' inside a code block is counted as a heading."
+      - "Inline markup inside an HTML heading is shown as literal text, so <h2>Our <em>best</em> work</h2> displays the <em> tags."
+      - "Finding no headings shows nothing at all — no empty-state message — which looks identical to the button not having run."
+    sources: ["WHATWG HTML Standard: headings and sections", "WCAG 2.2: Headings and Labels (2.4.6)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: slug-optimizer
+    contractComplete: true
+    type: generator
+    intentQueries: [url slug optimizer, slug generator from title, seo friendly url slug]
+    leadAnswer: "Turn a page title into a lowercase hyphenated slug, or a list of titles one per line in bulk mode: punctuation is deleted, spaces and underscores collapse to single hyphens, and edge hyphens are trimmed. No stop words are removed and nothing is shortened, so 'the' and 'for' stay in the slug exactly as written."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [url-encoder, text-case-formatter, character-counter]
+    related: [slug-generator, url-encoder, url-parser, meta-tag-generator]
+    examples:
+      - title: "A typical post title"
+        input: "10 Best SEO Tools for 2026!"
+        output: "10-best-seo-tools-for-2026"
+      - title: "Stop words and accents"
+        input: "The Café Menu for the Job"
+        output: "the-caf-menu-for-the-job — stop words kept, and é is deleted rather than transliterated to e"
+    edgeCases:
+      - "Non-ASCII letters are removed, not transliterated: Café becomes caf and a fully non-Latin title can slugify to an empty string, which then shows no result panel at all."
+      - "Apostrophes are deleted without a separator, so \"don't\" becomes 'dont', and existing URL paths are not parsed — slashes vanish and the segments run together."
+      - "Bulk mode preserves blank lines as blank lines, and duplicate titles produce duplicate slugs with no deduplication warning."
+    sources: ["Google Search Central: URL structure best practices", "RFC 3986 Uniform Resource Identifier (URI): Generic Syntax"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: port-scanner
+    contractComplete: true
+    type: validator
+    intentQueries: [port scanner, open port checker, check open ports]
+    leadAnswer: "Send a hostname or IP to this site's server, which attempts TCP connections to a fixed set of common ports and reports each as Open or closed with its usual service name, with bulk mode for one target per line. Only scan hosts you own or are authorised to test: the attempts come from wtkpro.site's server and can trigger the target's firewall alerts."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [whois-lookup, ip-geolocation, dns-propagation]
+    related: [whois-lookup, ip-geolocation, ssl-checker, http-headers-inspector]
+    examples:
+      - title: "Single host, as rendered"
+        input: "example.com"
+        output: "A 'Common Port Audit' grid with one card per probed port — Port number, service name, and an Open or closed badge"
+      - title: "Bulk mode"
+        input: "Two hostnames, one per line"
+        output: "One card per target listing each probed port and its status, or that target's scan error"
+    edgeCases:
+      - "The registry calls this a simulation but the component's own security notice says real TCP attempts are made from the server; the probed port list is chosen server-side and is not shown or configurable in the UI."
+      - "A port reported closed may be filtered by a firewall rather than truly closed, and UDP services are not probed by a TCP connect scan at all."
+      - "Results describe reachability from this site's server at that moment, not from your network; a service bound to localhost or an allow-listed range will not show as open."
+    sources: ["IANA Service Name and Transport Protocol Port Number Registry", "Nmap documentation: TCP connect scan"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: js-obfuscator
+    contractComplete: true
+    type: converter
+    intentQueries: [js obfuscator, javascript obfuscator, obfuscate javascript code]
+    leadAnswer: "Wrap JavaScript in a Base64 eval(atob('...')) call so the source is not readable at a glance, with bulk mode encoding each line separately. This is encoding, not protection: anyone can paste the string into atob and recover the exact original, and the eval wrapper is blocked by strict Content Security Policies."
+    io:
+      accepts: [text/javascript, text/plain]
+      produces: [text/javascript, text/plain]
+      sendTo: [js-minifier, base64-encoder-decoder, diff-checker]
+    related: [js-minifier, base64-encoder-decoder, csp-builder, diff-checker]
+    examples:
+      - title: "A one-line script"
+        input: "console.log('hi')"
+        output: "eval(atob('Y29uc29sZS5sb2coJ2hpJyk='));"
+      - title: "A variable declaration"
+        input: "let x=1;"
+        output: "eval(atob('bGV0IHg9MTs=')); — decode the Base64 and the original line returns verbatim"
+    edgeCases:
+      - "Characters outside Latin-1 (emoji, accented text in strings, most non-English scripts) make btoa throw, and the output is an '// Error encoding:' comment instead of code."
+      - "Bulk mode encodes line by line, so multi-line functions, template literals and block comments are split into separate eval calls that generally no longer run."
+      - "Output is roughly a third larger than the input, defeats browser caching and source maps, and 'use strict' or module semantics of the original are lost inside eval."
+    sources: ["MDN Web Docs: Window.btoa()", "OWASP: JavaScript obfuscation is not a security control"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: code-diff
+    contractComplete: true
+    type: editor
+    intentQueries: [code diff checker, compare code online, text diff checker]
+    leadAnswer: "Compare an original and a modified text side by side in the input panes and see a single inline result with removed lines in red and added lines in green. Comparison is purely positional — line 5 against line 5, with no Myers/LCS alignment — so inserting one line near the top makes every following line show as changed."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [diff-checker, json-formatter, base64-encoder-decoder]
+    related: [diff-checker, text-similarity, json-formatter, regex-tester]
+    examples:
+      - title: "One line changed in place"
+        input: "Original: a / b / c — Modified: a / B / c"
+        output: "Line 1 unchanged, line 2 shown as - b then + B, line 3 unchanged"
+      - title: "One line inserted at the top"
+        input: "Original: a / b — Modified: x / a / b"
+        output: "Every position differs: - a + x, - b + a, then + b — three changed rows for a one-line insertion"
+    edgeCases:
+      - "There is no side-by-side or unified-diff view toggle and no word-level highlighting within a changed line; the whole line is marked removed and re-added."
+      - "Trailing-newline differences create a final empty-line row, and whitespace-only changes are shown as full line replacements with the spaces invisible."
+      - "Both inputs are replaced by the result view after comparing; use Edit Code to get the panes back, and Clear All wipes both texts."
+    sources: ["Git documentation: diff output format", "MDN Web Docs: String.prototype.split()"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: html-entities
+    contractComplete: true
+    type: converter
+    intentQueries: [html entities encoder, html entity decoder, numeric character reference converter]
+    leadAnswer: "Encode <, >, & and characters from U+00A0 to U+9999 as decimal numeric references such as &#169; for ©, or decode named and numeric entities back to text via a textarea. Quotes are not encoded, so this is for displaying symbols and markup as text, not for making attribute values safe."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [html-encoder, url-encoder, diff-checker]
+    related: [html-encoder, url-encoder, xss-scanner, html-beautifier]
+    examples:
+      - title: "Encoding symbols and markup"
+        input: "© <b> & \"quoted\""
+        output: "&#169; &#60;b&#62; &#38; \"quoted\" — the double quotes pass through unchanged"
+      - title: "Decoding entities"
+        input: "&copy; &lt;tag&gt; &#65;"
+        output: "© <tag> A"
+    edgeCases:
+      - "Emoji and other characters above U+9999 are left as-is, so encoding is partial for modern text; already-encoded input double-encodes the ampersand (&#169; becomes &#38;#169;)."
+      - "Because quotes survive encoding, the output is not safe to drop into a quoted attribute value; use the HTML entity encoder tool, which encodes both quote types, for that context."
+      - "Decoding assigns the input to a textarea's innerHTML, so entity forms the browser recognises are resolved but unknown entities such as &nosuch; pass through literally."
+    sources: ["WHATWG HTML Standard: named character references", "MDN Web Docs: HTML entities"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: webhook-visualizer
+    contractComplete: true
+    type: formatter
+    intentQueries: [webhook payload visualizer, webhook json viewer, inspect webhook payload]
+    leadAnswer: "Paste a webhook JSON payload and pretty-print it with two-space indentation so nested objects and arrays are readable, with the parser's error shown for invalid JSON. It does not receive live webhooks, check signatures or headers, or draw a tree: it is a JSON formatter prefilled with a sample order.created event."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, json-schema-gen, diff-checker]
+    related: [json-formatter, json-schema-validator, jwt-decoder-generator, curl-converter]
+    examples:
+      - title: "The sample payload, compacted"
+        input: "{\"event\":\"order.created\",\"data\":{\"id\":\"ord_12345\",\"amount\":99.99}}"
+        output: "The same object re-indented over multiple lines with two spaces per level, keys in their original order"
+      - title: "Invalid JSON"
+        input: "{\"event\": \"order.created\",}"
+        output: "The JSON.parse error message in the output pane and no formatted result — the trailing comma must be removed"
+    edgeCases:
+      - "Numbers are re-serialised from JavaScript values: 99.90 becomes 99.9, large integers lose precision beyond 2^53, and duplicate keys keep only the last value."
+      - "Signature headers, timestamps and delivery metadata from Stripe, GitHub or Shopify cannot be verified here; only the body text you paste is examined."
+      - "The copy button copies whatever is in the output pane, including an empty string before you have run the visualizer."
+    sources: ["RFC 8259 The JSON Data Interchange Format", "MDN Web Docs: JSON.parse()"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: storage-auditor
+    contractComplete: true
+    type: validator
+    intentQueries: [localstorage auditor, browser storage checker, localstorage size checker]
+    leadAnswer: "Count the localStorage and sessionStorage keys stored for this site's origin in your browser and estimate localStorage size as (key + value length) x 2 bytes, shown in KB. It cannot see other websites' storage, does not display key names or values, and offers no delete or edit controls."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [jwt-decoder-generator, ua-parser]
+    related: [jwt-decoder-generator, ua-parser, xss-scanner, password-entropy-tester]
+    examples:
+      - title: "How the size estimate is built"
+        input: "One localStorage entry, key 'theme' with value 'dark'"
+        output: "That entry contributes (5 + 4) x 2 = 18 bytes to the estimate; the card shows the total for this origin divided by 1024, to two decimals, as KB"
+      - title: "Session storage"
+        input: "Click Audit My Storage with items in both stores"
+        output: "Three cards: Local Storage Keys, Estimated Size (localStorage only) and Session Keys — session size is not estimated"
+    edgeCases:
+      - "Browsers isolate storage per origin, so the counts describe wtkpro.site's own storage in this browser profile, not 'websites' in general and not your other devices."
+      - "The x2-bytes estimate assumes UTF-16 storage and ignores browser overhead and quota accounting, so it will not match DevTools' storage figures exactly."
+      - "Key names are collected in state but never rendered, and there is no way to inspect values or clear entries from this page; use browser DevTools for that."
+    sources: ["MDN Web Docs: Window.localStorage", "WHATWG HTML Standard: Web storage"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: site-audit-pro
+    contractComplete: true
+    type: validator
+    intentQueries: [site audit demo, website audit simulation, sample seo audit report]
+    leadAnswer: "A demonstration of what a site audit report looks like, not an audit: any non-empty input produces the same hardcoded report after a two-second pause — overall score 84, SEO & Meta 92, Performance 78, Security 100, with the same twelve pass/warn/fail items. The entered URL is never fetched, so the scores say nothing about that site."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [canonical-checker, heading-visualizer, dom-analyzer]
+    related: [canonical-checker, heading-visualizer, dom-analyzer, broken-link-checker]
+    examples:
+      - title: "Auditing a real URL"
+        input: "https://example.com"
+        output: "Overall Health Score 84; SEO & Meta 92, Performance 78, Security 100, with items such as 'Image Alt attributes' warn and 'Total Byte Size' fail"
+      - title: "Auditing nonsense"
+        input: "not a url at all"
+        output: "Exactly the same score 84 report — the input is not validated or fetched, only checked to be non-empty"
+    edgeCases:
+      - "Every result is predetermined, including 'SSL Validity' and 'HSTS Header' passes for sites that may have neither; do not quote any figure from this page as a measurement."
+      - "The same component backs the compression-test and js-execution-audit pages, so those pages show this identical sample report rather than compression or JavaScript analysis."
+      - "The entered URL is passed to the site's audit logger even though no audit runs; for a real check use PageSpeed Insights or the individual checker tools linked here."
+    sources: ["Google PageSpeed Insights documentation", "web.dev: Core Web Vitals"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: broken-link-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [broken link checker simulation, broken link checker demo, simulated link status checker]
+    leadAnswer: "A simulation of a broken-link report, not a crawler: single mode always returns the same six invented results built from your input (about, contact, missing-page, old-post and two external examples), and bulk mode assigns each pasted URL a random status. No page is fetched and no link on any site is actually checked."
+    io:
+      accepts: [text/uri-list, text/plain]
+      produces: [text/plain]
+      sendTo: [redirect-chain-finder, canonical-checker, sitemap-validator]
+    related: [redirect-chain-finder, canonical-checker, sitemap-validator, site-audit-pro]
+    examples:
+      - title: "Single mode with any URL"
+        input: "https://example.com"
+        output: "Six rows after two seconds: /about 200, /contact 200, twitter.com/example 200, /missing-page 404, broken-legacy-site.com 503, /old-post 301 — Health Report: 2 broken of 6"
+      - title: "Bulk mode"
+        input: "Three URLs, one per line"
+        output: "Each URL labelled External with a random status: about 80% chance of 200, otherwise 404 or 503 with equal probability; re-running reshuffles the results"
+    edgeCases:
+      - "Results are fabricated, so a healthy site will always show a 404 and a 503 in single mode, and bulk statuses change between runs of the same list."
+      - "Entering a URL with a trailing slash produces double-slash paths such as https://example.com//about in the invented rows."
+      - "For a real check, crawl the site with a desktop spider or check individual URLs with the redirect chain checker, which does fetch server-side."
+    sources: ["MDN Web Docs: HTTP response status codes", "Google Search Central: HTTP status codes and network errors"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: pdf-to-text-extractor
+    contractComplete: true
+    type: converter
+    intentQueries: [pdf to text extractor, extract text from pdf, pdf to text online]
+    leadAnswer: "Placeholder demo only: this page does not extract text from your PDF. Choosing any PDF shows the same hard-coded sample report after a 2.5-second delay; the file is never read, parsed or OCRed, so do not use the output as your document's text."
+    io:
+      accepts: [application/pdf]
+      produces: [text/plain]
+      sendTo: [word-counter, rag-optimizer]
+    related: [word-counter, character-counter, html-to-markdown, readability-checker]
+    examples:
+      - title: "Any PDF gives the same sample"
+        input: "Upload invoice.pdf (application/pdf)"
+        output: "After ~2.5s: '[EXTRACTED CONTENT FROM PDF] Document Title: Annual Financial Report 2025 ...' — identical for every file."
+      - title: "A second, different PDF"
+        input: "Upload scanned-contract.pdf"
+        output: "The same Annual Financial Report 2025 sample again; nothing from the contract appears."
+    edgeCases:
+      - "There is no PDF parser or OCR in the component: no PDF.js, no FileReader, no text layer reading. The Download button also has no handler and does nothing."
+      - "Only files whose browser-reported type is exactly application/pdf are accepted; other files are silently ignored with no error message."
+      - "Because the file is never read, nothing is uploaded — but that privacy property comes from the tool not working yet, not from local extraction."
+    sources: ["ISO 32000 PDF specification", "Mozilla PDF.js documentation (not used by this component)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: text-to-speech-pro
+    contractComplete: true
+    type: converter
+    intentQueries: [text to speech online, text to speech reader, speech synthesis online]
+    leadAnswer: "Read pasted text aloud with your browser's built-in speechSynthesis voices, choosing a voice and adjusting rate (0.5-2x) and pitch (0-2). Playback only: there is no MP3/WAV export, no pause/resume control, and voice quality depends entirely on your device and browser."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [word-counter, readability-checker]
+    related: [word-counter, readability-checker, character-counter, lorem-ipsum]
+    examples:
+      - title: "Read a sentence aloud"
+        input: "Text 'Hello from WebToolkit Pro', default voice, rate 1, pitch 1, then Synthesize Speech"
+        output: "The selected system voice speaks the sentence; a Now Playing bar shows the voice name until playback ends."
+      - title: "Empty text cannot start"
+        input: "Text box left empty"
+        output: "Synthesize Speech stays disabled; Stop Playback cancels any current utterance via speechSynthesis.cancel()."
+    edgeCases:
+      - "Voices come from speechSynthesis.getVoices() on your device, so the list, languages and naturalness vary by OS/browser; some Chrome voices are network voices, so text may be sent to the voice provider by the browser."
+      - "There is a volume value in code but no volume slider in the UI, and no pause button despite the imported Pause icon; long texts are sent as one utterance, which some browsers truncate or stall on."
+      - "Changing rate/pitch/voice mid-playback does not affect the utterance already speaking; press Stop and start again."
+    sources: ["W3C Web Speech API specification", "MDN Web Docs: SpeechSynthesis"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: js-evaluator
+    contractComplete: true
+    type: editor
+    intentQueries: [javascript evaluator online, run javascript online, js console online]
+    leadAnswer: "Run a JavaScript snippet in this page with console.log/warn/error/info captured, the return value shown, and execution time in milliseconds. It is not a sandbox: code runs via new Function in the page itself with full access to window, document and fetch, so only run code you trust."
+    io:
+      accepts: [text/javascript, text/plain]
+      produces: [text/plain]
+      sendTo: [js-minifier, diff-checker]
+    related: [js-minifier, regex-tester, json-formatter, browser-compat-checker]
+    examples:
+      - title: "Log and return a value"
+        input: "console.log(2 + 3); return 2 + 3;"
+        output: "Console shows '5', Expression Return Value shows '5', status Passed with a duration in ms."
+      - title: "Fibonacci preset"
+        input: "Load 'Fibonacci Benchmark' and Evaluate & Run"
+        output: "Logs 'Fibonacci(25) = 75025' and returns 'Fibonacci term: 75025'."
+    edgeCases:
+      - "Not isolated: pasted code can read/modify this page, use localStorage and make network requests as you. Never run untrusted snippets here; 'use strict' is the only restriction added."
+      - "Execution is synchronous with no timeout or worker, so an infinite loop or heavy recursion freezes the tab; async code is not awaited (a returned Promise displays as {}), and import/export and top-level await are syntax errors."
+      - "Only log/warn/error/info are captured; console.table, console.time and similar methods are undefined. Objects are JSON-stringified, so circular structures throw and functions/undefined values disappear."
+    sources: ["ECMAScript Language Specification", "MDN Web Docs: Function constructor"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: random-user-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [random user generator, fake user profile generator, mock user data generator]
+    leadAnswer: "Generate one mock identity at a time from five hard-coded name/city pairs, with an example.com email, a random 555-style phone number and an avatar image loaded from i.pravatar.cc, then copy it as JSON. There is no bulk mode, CSV export, address, username or password generation."
+    io:
+      accepts: [text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, csv-json-xml-converter]
+    related: [bulk-uuid-v4-v7-generator, lorem-ipsum, nanoid-gen, json-formatter]
+    examples:
+      - title: "Initial profile on page load"
+        input: "Open the tool"
+        output: "John Doe, john.doe@example.com, +1 (555) 0123, New York, USA, with a pravatar avatar; Copy JSON Identity copies those fields."
+      - title: "Regenerate"
+        input: "Click the refresh button"
+        output: "One of Alice Smith/London, Bob Johnson/Tokyo, Charlie Brown/Berlin, Diana Prince/Paris or Ethan Hunt/Sydney, email firstname.lastname@example.com, phone like +42 (555) 1234."
+    edgeCases:
+      - "Only five identities exist and name/city are paired by the same random index, so repeats are frequent and combinations never mix; Math.random is not suitable for passwords or tokens."
+      - "The avatar is fetched from i.pravatar.cc on load and on every regeneration (the URL includes a timestamp), so that host sees your IP address; the generated fields themselves stay local."
+      - "Names include well-known fictional characters (Diana Prince, Ethan Hunt, Charlie Brown); treat output as placeholder test data, not realistic seed data."
+    sources: ["RFC 2606 Reserved Top Level DNS Names (example.com)", "MDN Web Docs: Math.random"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: barcode-gen
+    contractComplete: true
+    type: generator
+    intentQueries: [barcode generator online, code 128 barcode generator, ean-13 barcode generator]
+    leadAnswer: "Draw a Code 128, EAN-13, UPC or Code 39 barcode on a canvas with the JsBarcode library and download it as a PNG. Output is PNG only (no SVG), size and colours are fixed, and invalid values for the chosen symbology fail silently, leaving the previous barcode on screen."
+    io:
+      accepts: [text/plain]
+      produces: [image/png, text/plain]
+      sendTo: [image-resizer, qr-code-generator]
+    related: [qr-code-generator, image-resizer, image-compressor-pro, favicon-generator]
+    examples:
+      - title: "Code 128 label"
+        input: "Value HELLO-123, symbology Code 128, Generate Barcode"
+        output: "A black-on-white Code 128 barcode with HELLO-123 printed beneath it; Download PNG saves barcode-CODE128.png."
+      - title: "EAN-13 with calculated check digit"
+        input: "Value 590123412345 (12 digits), symbology EAN-13"
+        output: "JsBarcode appends check digit 7 and renders the 13-digit EAN 5901234123457."
+    edgeCases:
+      - "EAN-13 needs 12 digits (check digit calculated) or a valid 13, UPC needs 11/12 digits, and Code 39 accepts only its limited character set; letters in EAN/UPC or a wrong length throw inside JsBarcode and are only logged to the console, with no on-screen error."
+      - "Editing the value or symbology does not redraw until Generate Barcode is clicked, so the preview and PNG can show a stale value."
+      - "A generated barcode does not register a product: retail EAN/UPC numbers must be licensed through GS1, and print size/quiet zones are not controlled here."
+    sources: ["GS1 General Specifications (EAN/UPC check digit)", "JsBarcode documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: domain-age-checker
+    contractComplete: true
+    type: calculator
+    intentQueries: [domain age checker, check domain age, domain expiry checker]
+    leadAnswer: "Look up a domain's registry creation and expiry dates and registrar through this site's /api/whois endpoint, then show its calendar age in years, months and days; bulk mode checks one domain per line sequentially. The domain you enter is sent to wtkpro.site for the WHOIS lookup, so this is not a local-only check."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [whois-lookup, authority-simulator]
+    related: [whois-lookup, dns-propagation, ssl-checker, authority-simulator]
+    examples:
+      - title: "URL input is cleaned before lookup"
+        input: "https://www.example.com/some/path"
+        output: "The scheme, www. and path are stripped and example.com is queried; the result cards show Age, Created On, Expires On and Registrar from the WHOIS response."
+      - title: "Bulk mode"
+        input: "Bulk on, two domains on separate lines"
+        output: "One card per domain appears as each lookup finishes, showing age as 'Xy Xm' and the created date; expiry and registrar are not shown on bulk cards."
+    edgeCases:
+      - "Accuracy depends on the upstream WHOIS data behind /api/whois: privacy-redacted, ccTLD or newly registered domains may return no registry_created_date, which shows an alert (single) or 'Could not retrieve data' (bulk)."
+      - "Age is a calendar subtraction from the creation date, not evidence of continuous ownership, content history or SEO value; a dropped-and-re-registered domain restarts the clock."
+      - "Bulk lookups run one at a time with no cap in the component, so long lists are slow and may hit upstream rate limits; subdomains are queried as entered after cleaning, which usually fails."
+    sources: ["RFC 3912 WHOIS Protocol Specification", "ICANN WHOIS / RDAP lookup guidance"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: http-headers-inspector
+    contractComplete: true
+    type: validator
+    intentQueries: [http headers inspector, check http response headers, security headers checker]
+    leadAnswer: "Demo placeholder only: this page never fetches the URL you enter and does not parse pasted headers. Any input returns the same hard-coded example header set (Vercel, Next.js, HSTS, CSP, ETag) after a delay, so it cannot tell you anything about a real site's headers, caching or security posture."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [api-endpoint-verifier, redirect-checker]
+    related: [api-endpoint-verifier, redirect-checker, ssl-checker, csp-builder]
+    examples:
+      - title: "Any URL, same headers"
+        input: "https://example.com, Fetch Headers"
+        output: "After ~1.5s: 200 OK with server: Vercel, x-powered-by: Next.js, strict-transport-security max-age=63072000, etag W/\"123456789\" and last-modified Wed, 21 Oct 2026 — the fixed sample."
+      - title: "Bulk mode"
+        input: "Bulk on, two URLs on separate lines"
+        output: "Two cards, both '200 OK', server Vercel, content-type text/html, powered-by Next.js, regardless of the sites entered."
+    edgeCases:
+      - "No network request is made and the entered URL is not even validated; a nonsense string gets the same 200 OK sample, including green security-header indicators that say nothing about your site."
+      - "The cache/security analysis panels only read the hard-coded sample object, so their 'insight' text is fixed copy, not an audit."
+      - "Use the API Endpoint Verifier (real proxied request) or your browser DevTools Network tab for actual response headers until this tool is wired to a fetcher."
+    sources: ["RFC 9110 HTTP Semantics (header fields)", "OWASP HTTP Headers Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: responsive-checker-pro
+    contractComplete: true
+    type: validator
+    intentQueries: [responsive checker, mobile viewport simulator, test responsive design online]
+    leadAnswer: "Load a URL in an iframe sized 375x667 (Mobile), 768x1024 (Tablet) or 1280x800 (Desktop) to eyeball how the layout responds at those widths. It is your own browser rendering the live site at a narrower width: no device emulation, user-agent switching, touch, pixel-ratio or network throttling."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: []
+    related: [meta-tag-generator, dom-analyzer, heading-visualizer, browser-compat-checker]
+    examples:
+      - title: "Mobile width preview"
+        input: "Enter example.com, Load Site, Mobile (375px) selected"
+        output: "https://example.com loads in a 375x667 iframe; switching to Tablet/Desktop resizes the same frame to 768x1024 / 1280x800."
+      - title: "Framing-blocked site"
+        input: "Enter a site sending X-Frame-Options: DENY or CSP frame-ancestors 'none'"
+        output: "The frame stays blank/refused by the browser; the tool shows no error or fallback screenshot."
+    edgeCases:
+      - "Sites that forbid framing cannot be previewed at all, and there is no proxy or screenshot service behind the iframe."
+      - "The frame is capped at maxWidth 100%, so on a narrow screen the 'Desktop 1280px' preview is actually narrower than 1280px and media queries respond to the real rendered width."
+      - "The entered site is loaded directly by your browser (it sees your IP and may set cookies in the frame), and a bare domain is forced to https://, so http-only or localhost dev servers need the full URL typed."
+    sources: ["MDN Web Docs: iframe element and X-Frame-Options", "W3C Media Queries specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: color-blind-simulator
+    contractComplete: true
+    type: editor
+    intentQueries: [color blindness simulator, deuteranopia simulator, color blind image simulator]
+    leadAnswer: "Preview an uploaded image through SVG colour-matrix approximations of deuteranopia, protanopia and tritanopia, or grayscale for achromatopsia, to check whether charts and UI screenshots stay distinguishable. It works on one uploaded image at a time, with no URL input, palette checker or downloadable result."
+    io:
+      accepts: [image/png, image/jpeg, image/webp]
+      produces: [text/plain]
+      sendTo: [color-contrast]
+    related: [color-contrast, color-converter, alt-text-auditor, image-compressor-pro]
+    examples:
+      - title: "Red-green chart under deuteranopia"
+        input: "Upload a red/green chart PNG, select Deuteranopia"
+        output: "The image is redrawn through the deuteranopia feColorMatrix (0.625/0.375, 0.7/0.3, 0.3/0.7 rows), so red and green series converge toward similar yellow-brown tones."
+      - title: "Total colour blindness approximation"
+        input: "Same image, select Achromatopsia"
+        output: "The preview switches to grayscale(100%); only luminance differences remain."
+    edgeCases:
+      - "These are fixed matrix approximations of complete dichromacy; anomalous trichromacy (deuteranomaly/protanomaly/tritanomaly, the more common conditions) is not simulated, and individual perception varies."
+      - "The image is read locally as a data URL and never uploaded, but the filtered preview cannot be downloaded or copied from the tool — screenshot it if you need a file."
+      - "Simulation does not check contrast ratios or tell you if text is readable; pair it with the colour contrast checker and non-colour cues such as labels and patterns."
+    sources: ["SVG 2 specification: feColorMatrix", "WCAG 2.1 Use of Color (1.4.1)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: alt-text-auditor
+    contractComplete: true
+    type: validator
+    intentQueries: [alt text auditor, find missing alt text, image alt checker]
+    leadAnswer: "Audit pasted HTML for img alt problems with four rules: missing alt fails, empty alt warns, alt over 125 characters warns, and alt starting with image/img/picture/photo warns. It parses the markup you paste (bulk mode splits snippets on ---); it does not fetch a URL, render the page or judge whether the alt text actually describes the image."
+    io:
+      accepts: [text/html, text/plain]
+      produces: [text/plain]
+      sendTo: [html-beautifier, meta-tag-generator]
+    related: [heading-visualizer, dom-analyzer, meta-tag-generator, color-blind-simulator]
+    examples:
+      - title: "Missing vs present alt"
+        input: "<img src=\"banner.jpg\" alt=\"Summer Sale 2025\"> <img src=\"icon.png\">"
+        output: "2 images: banner.jpg Pass/Optimized; icon.png Fail with 'Missing ALT attribute (CRITICAL)' and ALT shown as [None]."
+      - title: "Redundant prefix warning"
+        input: "<img src=\"team.jpg\" alt=\"Photo of the support team\">"
+        output: "Warn: 'Redundant words like \"image of\" detected' — the check is a prefix match on photo/image/img/picture."
+    edgeCases:
+      - "Only img elements are checked: input type=image, svg role=img, picture/source, CSS background images and aria-label naming are invisible to it, and images added by JavaScript only count if present in the pasted markup."
+      - "Weak alt text passes: a filename like alt=\"IMG_2041.jpg\", keyword stuffing under 125 characters, or alt identical across images all report Optimized."
+      - "Empty alt always warns even though alt=\"\" is correct for decorative images; the 125-character limit is a rule of thumb, not a WCAG requirement."
+    sources: ["WCAG 2.1 Non-text Content (1.1.1)", "WHATWG HTML Standard: img alt attribute"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: authority-simulator
+    contractComplete: true
+    type: calculator
+    intentQueries: [domain authority checker, domain authority simulator, backlink impact calculator]
+    leadAnswer: "Placeholder demo only: every domain entered returns the same hard-coded sample (authority score 68, 12.4K backlinks, 45K traffic, github.com/stackoverflow.com/npm.js competitors). Nothing is looked up, no backlink inputs exist, and the numbers are not Moz DA, Ahrefs DR or any real metric for your domain."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [domain-age-checker, whois-lookup]
+    related: [domain-age-checker, whois-lookup, dns-propagation, keyword-density]
+    examples:
+      - title: "Any domain, same score"
+        input: "example.com, Calculate Authority"
+        output: "After ~2s: Authority Score 68, Total Backlinks 12.4K, Est. Traffic 45K, Trust Flow 54, growth chart 40-45-42-55-60-68."
+      - title: "A different domain"
+        input: "a-brand-new-site.example, Calculate Authority"
+        output: "Identical 68 / 12.4K / 45K / 54 sample with the same three competitors; the entered domain is never used."
+    edgeCases:
+      - "There is no data source, logarithmic model or link simulation in the component — the result object is a literal, and referring domains (1.2K), ranking keywords (4.5K) and growth (+12.5%) are set but not even displayed."
+      - "Domain Authority (Moz) and Domain Rating (Ahrefs) are proprietary third-party metrics; Google does not publish or use a domain authority score, and this page cannot estimate either."
+      - "Do not quote these numbers in reports or outreach; use Search Console, server logs and a real backlink index for link-profile decisions."
+    sources: ["Google Search Central: ranking systems guide", "Moz Domain Authority documentation (proprietary metric, not reproduced here)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: browser-compat-checker
+    contractComplete: true
+    type: validator
+    intentQueries: [browser compatibility checker, css browser support checker, can i use checker]
+    leadAnswer: "Search a hard-coded table of just five features — WebGPU, SharedArrayBuffer, View Transitions API, CSS Subgrid and Progressive Web Apps — for a supported/partial/unsupported flag per Chrome, Safari, Firefox and Edge. There are no version numbers, no other CSS/JS features, and the table is not updated from Can I Use or MDN data."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [css-formatter-minifier, js-minifier]
+    related: [ua-parser, responsive-checker-pro, css-generators, js-evaluator]
+    examples:
+      - title: "Search narrows the five rows"
+        input: "Type 'sub' in the search box"
+        output: "Only the CSS Subgrid card remains, marked supported in Chrome, Safari, Firefox and Edge."
+      - title: "Feature outside the table"
+        input: "Type 'flexbox' (or Object.fromEntries, display: grid)"
+        output: "No cards at all: search is a substring match on the five feature names only, with no 'not found' message."
+    edgeCases:
+      - "Every card is labelled 'Baseline 2025' and 'Widely Supported' in the markup, including View Transitions (shown unsupported in Firefox) — those labels are decoration, not a Baseline status, and the flags themselves can go stale as browsers ship."
+      - "Partial support is unexplained: no versions, flags, prefixes, platform splits (e.g. Safari iOS vs macOS) or caveats such as SharedArrayBuffer requiring cross-origin isolation headers."
+      - "For production decisions check MDN browser-compat-data / Can I Use for the exact feature and your audience's versions, and feature-detect with @supports or JS checks at runtime."
+    sources: ["MDN Browser Compat Data", "Web Platform Baseline (web.dev)"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: rag-optimizer
+    contractComplete: true
+    type: formatter
+    intentQueries: [rag context optimizer, minify text for llm, strip html for llm tokens]
+    leadAnswer: "Shrink retrieved RAG context with four regex toggles — strip HTML tags, strip basic Markdown, remove line breaks, collapse whitespace — and compare GPT-4o token counts (js-tiktoken) before and after, with savings priced at a hard-coded $5 per million tokens. It minifies text only; it does not chunk, rank, deduplicate or check that meaning survived."
+    io:
+      accepts: [text/plain, text/html, text/markdown]
+      produces: [text/plain]
+      sendTo: [prompt-token-calculator, word-counter]
+    related: [prompt-token-calculator, html-to-markdown, word-counter, text-similarity]
+    examples:
+      - title: "HTML and whitespace stripped (defaults)"
+        input: "<p>Hello   world</p>\\n<p>Again</p> with Strip HTML, Remove Line Breaks, Collapse Whitespace on"
+        output: "Output: 'Hello world Again'. Token cards show original vs optimized GPT-4o counts after Minify Context is clicked."
+      - title: "Markdown stripping"
+        input: "**Bold** and [the docs](https://example.com) with Strip Markdown on"
+        output: "Output: 'Bold and the docs' — link URL is discarded, bold markers removed."
+    edgeCases:
+      - "Tag stripping is a regex: script/style text content remains, entities such as &amp; are not decoded, attributes (including useful href/alt) vanish, and a stray < in text can swallow everything to the next >."
+      - "Removing line breaks and collapsing whitespace destroys code indentation, tables, lists and paragraph structure that retrieval and the model may rely on; Markdown stripping is basic (no code fences, tables or nested emphasis handling) and snake_case words can lose underscores."
+      - "Counts use the GPT-4o tokenizer only and show 0 until the tokenizer chunk loads; output does not refresh until Minify Context is clicked again, and the $5/1M price is hard-coded, not a live price. The Monaco editors may load from a CDN."
+    sources: ["OpenAI tiktoken / js-tiktoken documentation", "OpenAI API pricing documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: prompt-token-calculator
+    contractComplete: true
+    type: calculator
+    intentQueries: [prompt token calculator, gpt-4o token counter, llm token cost calculator]
+    leadAnswer: "Count prompt tokens in the browser with js-tiktoken and estimate input cost at hard-coded per-million prices for GPT-4o, GPT-4, GPT-3.5 Turbo, Claude 3.5 Sonnet and Gemini 1.5 Pro. OpenAI counts use that model's tokenizer; Claude and Gemini are approximations counted with the GPT-4o tokenizer, and only the pasted input text is counted — no system prompt, tools, images or output tokens."
+    io:
+      accepts: [text/plain]
+      produces: [text/plain]
+      sendTo: [rag-optimizer, word-counter]
+    related: [rag-optimizer, word-counter, character-counter, line-counter]
+    examples:
+      - title: "Short prompt, GPT-4o"
+        input: "Replace the sample with 'Hello world', model GPT-4o ($5.00/1M)"
+        output: "Total Tokens: 2. Estimated API Cost: $0.0000 (2 tokens at $5/1M rounds to zero at 4 decimals)."
+      - title: "Same text as Claude (approximation)"
+        input: "'Hello world', model Anthropic Claude 3.5 Sonnet ($3.00/1M)"
+        output: "Still counted with the GPT-4o tokenizer, repriced at $3/1M: 2 tokens, $0.0000. Real Claude tokenization can differ, especially for code and non-English text."
+    edgeCases:
+      - "Prices are constants in the component and go stale when providers reprice or retire models; verify against the provider's current pricing page before budgeting."
+      - "Chat APIs add per-message and formatting overhead tokens, and vision/audio/tool inputs are billed differently — none of that is included, so treat the figure as input-text-only."
+      - "The count shows 0 until the tokenizer loads, and text containing special-token strings can make encoding throw, which the component reports as 0. The Monaco editor may load from a CDN; the prompt itself is not sent to an LLM provider by this component."
+    sources: ["OpenAI tiktoken documentation", "Anthropic and Google token counting documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: k8s-yaml-validator
+    contractComplete: true
+    type: validator
+    intentQueries: [kubernetes yaml validator, k8s manifest linter, validate kubernetes deployment yaml]
+    leadAnswer: "Parse multi-document Kubernetes YAML with js-yaml and run a short checklist: apiVersion, kind and metadata.name present, three deprecated apiVersions flagged, and Deployment/Pod/StatefulSet containers warned when resources requests or limits are missing. It is not schema validation — unknown fields, wrong types, bad selectors and invalid values pass if the checklist passes."
+    io:
+      accepts: [application/yaml, text/plain]
+      produces: [text/plain]
+      sendTo: [yaml-formatter, cron-to-k8s]
+    related: [yaml-formatter, yaml-to-json, cron-to-k8s, docker-compose-gen]
+    examples:
+      - title: "Bundled nginx Deployment example"
+        input: "Validate the prefilled apps/v1 Deployment (nginx:1.14.2, no resources)"
+        output: "One warning: \"Container 'nginx' is missing CPU/Memory resources limits or requests. This is an anti-pattern.\""
+      - title: "Missing identity fields"
+        input: "apiVersion: v1\\nspec: {}"
+        output: "Errors: \"Missing mandatory 'kind' field\" and \"Missing mandatory 'metadata.name' field\" (Document 1)."
+    edgeCases:
+      - "A green 'All YAML documents are valid Kubernetes manifests' only means the checklist found nothing; it does not run kubeconform/kubectl schema checks, admission policies or dry-run, so the API server can still reject the manifest."
+      - "Resource warnings cover only Deployment, Pod and StatefulSet containers — DaemonSet, Job, CronJob and initContainers are skipped — and a resources block with empty requests/limits objects satisfies the check."
+      - "Kinds without metadata.name such as List are reported as errors, only extensions/v1beta1, apps/v1beta1/v1beta2 and networking.k8s.io/v1beta1 deprecations are known, and YAML syntax errors report the parser message and line."
+    sources: ["Kubernetes documentation: object management and deprecated APIs", "js-yaml documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: aws-iam-generator
+    contractComplete: true
+    type: generator
+    intentQueries: [aws iam policy generator, iam policy json builder, create aws iam policy]
+    leadAnswer: "Build an IAM policy JSON (Version 2012-10-17) from statement blocks with Effect Allow/Deny and comma-separated Action and Resource lists, collapsing single-item lists to plain strings. It is a JSON formatter for what you type: no action catalogue, ARN validation, Condition, Sid, Principal or least-privilege analysis."
+    io:
+      accepts: [text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, json-schema-validator]
+    related: [json-formatter, csp-builder, permissions-policy, dotenv-generator]
+    examples:
+      - title: "Prefilled S3 statement"
+        input: "Allow, Actions s3:GetObject, s3:ListBucket, Resources arn:aws:s3:::my-bucket, arn:aws:s3:::my-bucket/*"
+        output: "{ \"Version\": \"2012-10-17\", \"Statement\": [{ \"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"], \"Resource\": [\"arn:aws:s3:::my-bucket\", \"arn:aws:s3:::my-bucket/*\"] }] }"
+      - title: "Single action collapses to a string"
+        input: "One statement, Allow, Action dynamodb:GetItem, Resource arn:aws:dynamodb:us-east-1:123456789012:table/Users"
+        output: "Action and Resource are emitted as single strings, not one-item arrays — valid IAM JSON, but note it when diffing policies."
+    edgeCases:
+      - "Typos and invented actions (s3:GetObjekt) are emitted verbatim; AWS will reject or silently never match them. Validate with IAM Access Analyzer policy checks before deploying."
+      - "Resource-based policies such as S3 bucket policies also need a Principal element, which this builder cannot add, so its output alone is not a complete bucket policy."
+      - "Empty Action/Resource fields produce empty arrays, wildcards are not warned about, and bucket-level vs object-level ARN mistakes (ListBucket on /*) are not detected."
+    sources: ["AWS IAM documentation: policies and permissions", "AWS IAM Access Analyzer policy validation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: cron-to-k8s
+    contractComplete: true
+    type: converter
+    intentQueries: [cron to kubernetes cronjob, kubernetes cronjob generator, cronjob yaml generator]
+    leadAnswer: "Turn a 5-field cron schedule, job name, image and comma-separated command into a batch/v1 CronJob manifest with concurrencyPolicy Forbid, history limits and fixed 64Mi/50m requests and 128Mi/100m limits. Only the field count is validated: out-of-range values, bad images and unquoted YAML hazards in the command pass straight through."
+    io:
+      accepts: [text/plain]
+      produces: [application/yaml, text/plain]
+      sendTo: [k8s-yaml-validator, yaml-formatter]
+    related: [cron-generator, cron-descriptor, k8s-yaml-validator, dockerfile-generator]
+    examples:
+      - title: "Prefilled daily backup"
+        input: "Schedule 0 2 * * *, name daily-backup, image busybox:1.28, command /bin/sh, -c, date; echo Hello from the Kubernetes cluster"
+        output: "batch/v1 CronJob named daily-backup, schedule \"0 2 * * *\", container command list [/bin/sh, -c, date; echo Hello from the Kubernetes cluster], restartPolicy OnFailure."
+      - title: "Six-field expression rejected"
+        input: "Schedule 0 0 2 * * * (with seconds)"
+        output: "Output is an error comment: Kubernetes CronJobs require exactly 5 fields, with example 0 2 * * *. Copy is disabled for the error text."
+    edgeCases:
+      - "Values are not range-checked, so 99 99 99 99 99 generates a manifest the API server rejects; @daily-style shortcuts and timezone (spec.timeZone) are not supported, so schedules run in the controller's timezone."
+      - "Command splitting is by comma with quotes stripped: an argument containing a comma is split in two, and an argument containing ': ' or starting with special YAML characters is emitted unquoted and can break the YAML."
+      - "The name is lowercased and non [a-z0-9-] characters become hyphens, but leading digits/hyphens, trailing hyphens and names over the 52-character CronJob limit are not fixed; fixed resource limits may be far too small for real jobs."
+    sources: ["Kubernetes documentation: CronJob", "POSIX crontab specification"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: compliance-audit-logger
+    contractComplete: true
+    type: editor
+    intentQueries: [compliance audit log, local audit log viewer, export audit logs json]
+    leadAnswer: "View, export as JSON, or clear the in-app audit log entries (timestamp, tool, action, status, details) recorded by other tools on this site, such as the Password Entropy Tester. This page only displays what the app's audit context holds: it does not ingest files, hash rows, or make the log SOC 2, HIPAA or ISO 27001 compliant, and entries can be cleared by anyone with the browser."
+    io:
+      accepts: [application/json, text/plain]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter]
+    related: [password-entropy-tester, data-anonymizer, json-formatter, file-checksum]
+    examples:
+      - title: "Empty log state"
+        input: "Open the tool before running any sensitive utility"
+        output: "'No audit logs generated yet. Run a sensitive tool like the Password Entropy Tester to generate logs.' Export JSON and Clear are disabled."
+      - title: "After logged activity"
+        input: "Run a tool that records an audit entry, then return here"
+        output: "A table row per entry with localised timestamp, tool name, action code, SUCCESS/ERROR status pill and details; Export JSON downloads the entries, Clear empties the list."
+    edgeCases:
+      - "The log's storage, retention and exact export format live in AuditLoggerContext, which is not part of this component; from this page alone, persistence across reloads/devices and any 'zero PII' guarantee cannot be verified — details text is whatever the logging tool recorded."
+      - "There is no user attribution, signing, hash chaining or tamper evidence in this component, and Clear deletes the whole log with no confirmation, so it is a convenience history, not an auditor-ready trail."
+      - "Timestamps render in the viewer's locale/timezone; export before clearing if the entries matter, and keep regulated records in your actual compliance system."
+    sources: ["NIST SP 800-92 Guide to Computer Security Log Management", "OWASP Logging Cheat Sheet"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: exif-metadata-viewer
+    contractComplete: true
+    type: editor
+    intentQueries: [exif metadata viewer, remove exif data online, strip photo metadata]
+    leadAnswer: "Read EXIF/TIFF/GPS/XMP tags from a JPEG, PNG, WebP or HEIC photo locally with the exifr library, flag GPS coordinates, and download a metadata-stripped copy re-encoded through a canvas at quality 1.0. Stripping re-encodes the pixels (not a lossless header removal), ICC profiles are not read, and the original file is left untouched."
+    io:
+      accepts: [image/jpeg, image/png, image/webp]
+      produces: [image/jpeg, image/png, image/webp, text/plain]
+      sendTo: [image-compressor-pro, color-blind-simulator]
+    related: [image-compressor-pro, image-resizer, data-anonymizer, color-blind-simulator]
+    examples:
+      - title: "Photo with GPS"
+        input: "Upload a phone JPEG containing GPS tags"
+        output: "A red 'Privacy Warning: GPS Location Found' panel plus a tag/value table (Make, Model, DateTimeOriginal, latitude, longitude and other parsed tags)."
+      - title: "Strip and download"
+        input: "Click Strip Metadata & Download on photo.jpg"
+        output: "Downloads photo-stripped.jpg: the image redrawn on canvas and re-encoded as JPEG at quality 1.0, with no EXIF/GPS/XMP carried over."
+    edgeCases:
+      - "Re-encoding changes the file: JPEG artefacts are re-compressed even at quality 1.0, PNG/WebP handling depends on browser canvas support, animation and transparency can be lost, and a HEIC input downloads PNG bytes under a .heic filename in browsers without HEIC canvas encoding."
+      - "Only TIFF/EXIF/GPS/XMP segments are parsed (icc: false, no MakerNotes/thumbnail focus), so 'No EXIF data found' does not prove a file carries no other metadata; conversely the canvas copy drops metadata whether or not it was displayed."
+      - "Processing is local via object URLs in this component, but check the filename itself before sharing — names can leak dates, places or device info that stripping does not rename beyond adding -stripped."
+    sources: ["CIPA EXIF specification", "exifr library documentation"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live
+
+  - slug: api-endpoint-verifier
+    contractComplete: true
+    type: validator
+    intentQueries: [api endpoint tester online, rest api client online, test api endpoint]
+    leadAnswer: "Send GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS requests with custom headers and a raw body through this site's /api/proxy-request server proxy, then inspect status, server-measured time, response headers and pretty-printed JSON body. Because requests are proxied, your URL, headers (including API keys) and body pass through wtkpro.site and the target sees the server's IP, not yours."
+    io:
+      accepts: [text/plain, application/json]
+      produces: [application/json, text/plain]
+      sendTo: [json-formatter, http-headers-inspector]
+    related: [http-headers-inspector, curl-converter, http-status-codes, json-formatter]
+    examples:
+      - title: "Prefilled GET request"
+        input: "GET https://jsonplaceholder.typicode.com/todos/1 with Accept: application/json, Send"
+        output: "Status, time in ms, response headers tab, and the endpoint's JSON body pretty-printed with 2-space indent."
+      - title: "POST with JSON body"
+        input: "POST to your API URL, header Content-Type: application/json, Body tab {\"name\": \"Ada\"}"
+        output: "The proxy forwards method, headers and raw body; GET/HEAD bodies are dropped by the component even if typed."
+    edgeCases:
+      - "Not a local/private client: credentials in headers or body are sent to wtkpro.site's proxy to be forwarded, so use test keys, not production secrets, and expect IP-allowlisted or localhost/intranet endpoints to fail or be blocked server-side."
+      - "No auth helpers, environments, collections, form-data/file upload, redirects display or request history; duplicate header names collapse when the proxy builds the request, and non-JSON bodies are shown raw."
+      - "Timing is the proxy's server-side measurement, not your browser's round trip, and large or streaming responses depend on proxy limits rather than this page."
+    sources: ["RFC 9110 HTTP Semantics", "MDN Web Docs: CORS"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-22"
+    index: true
+    status: live

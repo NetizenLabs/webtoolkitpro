@@ -286,7 +286,7 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: CSS Shadow, Gradient & Animation Generator
+      title: "CSS Box Shadow, Gradient & Keyframes Generator"
       description: Instantly generate cross-browser CSS code for complex box-shadows, linear gradients, and keyframe animations.
     content:
       title: CSS Generators Toolkit
@@ -298,11 +298,11 @@ tools:
         - css keyframes animation generator
       faq:
         - question: Do the generated styles include vendor prefixes?
-          answer: Yes, where necessary. While modern CSS support is excellent, the generator includes standard fallbacks (like -webkit- properties) for complex gradients and animations to ensure broad browser compatibility.
+          answer: "Only partly. The box-shadow output includes -webkit- and -moz- prefixed lines alongside the standard property. The gradient and keyframes outputs have no vendor prefixes or fallbacks, which is fine for current browsers but worth knowing if you support very old ones."
         - question: What is a CSS box-shadow spread radius?
           answer: The spread radius dictates how much larger (or smaller) the shadow is compared to the element itself. A positive spread expands the shadow outward, while a negative spread shrinks it inward.
         - question: Can I generate multiple overlapping shadows?
-          answer: Yes, the CSS specification allows for multiple comma-separated box shadows on a single element, which is the technique used to create modern 'smooth' or 'layered' elevation effects.
+          answer: "CSS allows multiple comma-separated box-shadows on one element, which is how layered elevation effects are built, but this generator only produces a single shadow and has no inset option. Generate each layer separately and join them with commas in your stylesheet."
       practical_application: Hand-coding complex CSS3 properties like multi-layered box-shadows or intricate linear gradients often results in mathematical errors, inconsistent rendering across different browsers, and hours of wasted trial and error. For UI engineers focused on rapid prototyping and building high-fidelity design systems, writing out vendor-prefixed CSS for a buttery-smooth animation keyframe is highly inefficient. This visual generator acts as a low-level compiler—translating your visual slider adjustments into heavily optimized, cross-browser compatible CSS blocks, dramatically accelerating the workflow from design mockup to production code.
       code_blueprints:
         - language: css
@@ -1271,7 +1271,7 @@ tools:
         - txt
       processing: server-side
     meta:
-      title: Check My Public IPv4 & IPv6 Address — Real-time Location Audit
+      title: "What Is My IP Address — Public IP & Approximate Location"
       description: Instantly find your public IPv4/IPv6 address, approximate geographic location, and connection details with our secure, real-time IP checker.
     content:
       title: What is my IP Address? — Instant Public IP Checker
@@ -1299,9 +1299,9 @@ tools:
         - question: Why does my IP address change periodically?
           answer: Most residential Internet Service Providers (ISPs) use 'Dynamic IPs', meaning they lease an IP address to your router for a specific duration. When your router reboots or the lease expires, you may be assigned a new IP address from their available pool.
         - question: Is my private network IP (like 192.168.1.1) the same as my public IP?
-          answer: No. Your router assigns private IPs (usually starting with 192.168.x.x or 10.x.x.x) to devices inside your home network. However, when those devices access the internet, the router translates them all into one single 'Public IP' via a process called NAT (Network Address Translation). This tool shows your Public IP.
+          answer: "No. Your router assigns private IPs (such as 192.168.x.x or 10.x.x.x) inside your home network and translates them to one public IP via NAT. This tool shows the public address this site's server sees for your connection, which is your VPN or proxy exit address if you use one, and only for the address family (IPv4 or IPv6) that connection used."
         - question: Can someone find my exact physical house address from my IP?
-          answer: No. A public IP address can only provide an approximate location, typically narrowing it down to your city or the location of your ISP's nearest data center. It cannot pinpoint your exact street address.
+          answer: "No. The city, region and country shown come from the server's lookup of your public IP and are approximate, often pointing at your ISP's nearest hub rather than your home. It cannot pinpoint a street address, and it may show as Unknown when the lookup has no location for the address."
       practical_application: IP Address identification is critical for network debugging, configuring firewall whitelists (like AWS Security Groups), and setting up local development tunnels (like Ngrok or Cloudflare Tunnels). Knowing your public IPv4 and IPv6 addresses ensures you can securely restrict access to staging environments.
       code_blueprints:
         - language: bash
@@ -1908,7 +1908,7 @@ tools:
         - currency
       processing: client-side
     meta:
-      title: API Latency Cost Calculator — Revenue Loss Projection for Slow APIs
+      title: "API Latency Cost Calculator — Estimate Revenue Loss from Slow APIs"
       description: Analyze the financial impact of network latency on your business revenue. Calculate conversion drops and projected revenue loss caused by slow API response times.
     content:
       title: API Latency Cost Calculator — Analyze Business Impact
@@ -1934,11 +1934,11 @@ tools:
         - 100% client-side calculation ensuring your financial data remains entirely private.
       faq:
         - question: Is the '100ms of latency costs 1% of sales' rule still accurate?
-          answer: Yes, and in many mobile-first environments, it's actually worse. Recent studies by Akamai and Google indicate that a 100-millisecond delay in website load time can hurt conversion rates by up to 7%. For mobile users, a 1-second delay can drop conversions by over 20%.
+          answer: "Treat it as a rule of thumb, not a constant. This calculator hard-codes exactly that assumption: 1% conversion loss per 100ms, growing linearly with no cap and with no baseline latency subtracted. Real sensitivity varies widely by audience, device and how much of the page the API blocks, so use the output to compare scenarios, not as a measured loss."
         - question: Does API latency affect my SEO rankings?
-          answer: Absolutely. Google explicitly uses 'Core Web Vitals' (specifically Time to First Byte and Largest Contentful Paint) as primary ranking signals. Slow APIs directly damage these metrics, leading to lower search visibility and fewer organic visitors.
+          answer: "Indirectly. Largest Contentful Paint is a Core Web Vital and slow APIs can delay the content it measures; Time to First Byte is a useful diagnostic but is not itself a Core Web Vital. This calculator does not measure either metric, it only models revenue sensitivity to a latency number you type in."
         - question: What is considered a 'good' API response time?
-          answer: For a seamless user experience, API calls should return within 100ms to 200ms. Anything over 500ms becomes noticeable to the user, and response times exceeding 2 seconds drastically increase the probability of the user abandoning the session.
+          answer: "As a rough guide, interactive API calls feel instant under about 100-200ms and sluggish past 500ms, but the right budget depends on what the call blocks. Note this tool counts your full entered latency as harmful: entering 150ms assumes a 1.5% conversion drop even if 150ms is normal for your API."
       practical_application: API Latency directly impacts user retention and infrastructure costs. Measuring Time to First Byte (TTFB), DNS lookup time, and TCP handshake duration allows backend engineers to identify bottlenecks (e.g., slow database queries vs. geographic distance) and implement appropriate caching strategies via CDNs like Cloudflare.
       code_blueprints:
         - language: javascript
@@ -1991,7 +1991,7 @@ tools:
         - number
       processing: client-side
     meta:
-      title: PX to REM & EM Converter — CSS Responsive Units Calculator
+      title: "CSS Unit Converter — PX to REM, EM, PT, VW & VH"
       description: Convert between pixels, rem, em, and viewport units instantly. Essential for building accessible, fluid, and responsive web interfaces based on modern CSS standards.
     content:
       title: CSS Unit Converter — Responsive Web Design Calculator
@@ -2020,9 +2020,9 @@ tools:
         - question: Why should I use REM instead of PX for font sizes?
           answer: Pixels are absolute units. If a visually impaired user increases their browser's default font size (from 16px to 24px) to read better, any text hard-coded in PX will ignore their settings and remain small. REM units scale proportionally with the user's preference, ensuring your site remains accessible.
         - question: What is the difference between REM and EM?
-          answer: REM stands for 'Root EM' and is always relative to the root `<html>` font size. EM is relative to the font size of its *direct parent element*. EM can cause compounding sizing issues if nested deeply (e.g., an EM inside an EM), making REM the safer and more predictable choice for global layouts.
+          answer: "In CSS, rem is relative to the root html font size while em is relative to the element's parent font size, which can compound when nested. In this converter, however, both columns are calculated from the same base value you enter, so the em result is only correct where the parent size equals that base."
         - question: How do Viewport Units (VW/VH) work?
-          answer: Viewport Width (VW) and Viewport Height (VH) are relative to the size of the browser window itself. 1vw is exactly 1% of the screen's width. These units are incredibly powerful for creating full-screen hero sections or fonts that grow seamlessly as the browser stretches.
+          answer: "In CSS, 1vw is 1% of the viewport width and 1vh is 1% of the viewport height, so they change with the window. This converter does not read your window: its vw column assumes a 1920px-wide viewport and its vh column a 1080px-high one, so treat those two results as reference values for that screen size."
       practical_application: Modern web design demands responsive typography and layouts. Converting static pixels (px) to relative units (rem, em, vh, vw) ensures that web applications respect user accessibility settings (like default browser font sizes) and scale flawlessly across mobile, tablet, and desktop viewports.
       code_blueprints:
         - language: css
@@ -2161,7 +2161,7 @@ tools:
         - json
       processing: server-side
     meta:
-      title: CDN & Edge Readiness Checker — Audit Cache & Compression Status
+      title: "CDN Readiness Tester — Check Cache, Compression & Server Headers"
       description: Check if your website is correctly delivered via a Content Delivery Network. Analyze edge headers, compression (Brotli/Gzip), and cache HIT/MISS status for maximum performance.
     content:
       title: CDN & Edge Readiness Tester — Global Header Analysis
@@ -2190,9 +2190,9 @@ tools:
         - question: 'What does ''X-Cache: HIT'' mean?'
           answer: A 'HIT' means the CDN successfully found a saved copy of your file in its edge node's memory and served it directly to the user. This bypasses your origin server completely, resulting in lightning-fast load times and reduced bandwidth costs.
         - question: Why am I constantly getting a 'MISS'?
-          answer: 'A ''MISS'' occurs if the file was not in the cache, or if your origin server sent headers explicitly forbidding caching (like `Cache-Control: no-cache` or `private`). It can also happen if the file is rarely requested, causing the CDN to evict it from memory.'
+          answer: "A MISS means the edge did not serve a cached copy for that request: the file may be uncached, expired, evicted, or forbidden by Cache-Control headers such as no-cache or private. This tester makes one request through a server-side proxy, so a MISS can also be the first request warming the cache, and CDNs that hide cache headers show as MISS/NONE here even when caching works."
         - question: Is Brotli compression better than Gzip?
-          answer: Yes. Brotli is a modern compression algorithm developed by Google that consistently outperforms Gzip, resulting in file sizes that are roughly 15% to 20% smaller. Smaller files mean faster downloads and higher Core Web Vitals scores.
+          answer: "Generally yes for text: Brotli typically produces somewhat smaller files than Gzip at comparable settings, though the saving depends on content and compression level rather than being a fixed percentage. This tester only reads the Content-Encoding header of one response; it does not measure the actual size saving on your pages."
       practical_application: A robust Content Delivery Network (CDN) like Cloudflare or Fastly is required to survive traffic spikes and reduce global Time to First Byte (TTFB). Evaluating CDN readiness ensures your assets have appropriate Cache-Control headers, preventing expensive origin fetches and ensuring high availability during DDoS attacks.
       code_blueprints:
         - language: javascript
@@ -2510,7 +2510,7 @@ tools:
         - preview
       processing: server-side
     meta:
-      title: Social Media Preview Tester — Facebook, Twitter & LinkedIn OG Tool
+      title: "Social Preview Tester — Facebook & X Open Graph Preview"
       description: Verify how your website looks on Facebook, Twitter, LinkedIn, and Google Search. Test and optimize your Open Graph tags and meta descriptions.
     content:
       title: Social Preview Tester — Visual Open Graph Debugger
@@ -2542,7 +2542,7 @@ tools:
         - question: What is the best size for an OG Image?
           answer: The industry standard size for a social sharing image is 1200 x 630 pixels. This 1.91:1 aspect ratio ensures the image spans the full width of the feed on Facebook, LinkedIn, and X (Twitter) without vertical cropping.
         - question: Why doesn't my new image show up when I share the link?
-          answer: Social networks heavily cache metadata. If you change your `og:image`, Facebook or LinkedIn might still show the old one for days. You must force the networks to clear their cache by running your URL through the official Facebook Sharing Debugger or LinkedIn Post Inspector.
+          answer: "Social networks cache share metadata, so an updated og:image can take time to appear. This tester fetches the page fresh through our server and previews Facebook and X cards only; it does not clear any platform's cache. Use the Facebook Sharing Debugger or LinkedIn Post Inspector to force those networks to re-scrape the URL."
       practical_application: Social preview cards (OpenGraph and Twitter Cards) are the primary drivers of organic click-through rates (CTR) on platforms like X, LinkedIn, and iMessage. Missing or improperly sized `og:image` tags cause platforms to fall back to generic link previews, drastically reducing user engagement and viral coefficient.
       code_blueprints:
         - language: html
@@ -2689,7 +2689,7 @@ tools:
       processing: client-side
       library: Natural Language Pattern Matching
     meta:
-      title: Reddit Question Explorer — Find High-Intent Content Ideas for SEO
+      title: "Question Explorer — Content Question Ideas by Keyword"
       description: Discover the exact questions your customers are asking on Reddit. Analyze search intent and uncover long-tail content ideas that drive high-intent organic traffic.
     content:
       title: Reddit Question Explorer — Find Content Ideas & Search Intent
@@ -2716,9 +2716,11 @@ tools:
         - Real-time suggestion engine
       faq:
         - question: Does it actually scrape Reddit in real-time?
-          answer: It uses an advanced pattern-matching engine to simulate results based on Reddit's most common discussion structures for your specific niche.
+          answer: "No. The page sends your keyword to this site's own question-explorer endpoint and lists the question ideas it returns, tagged by intent. No subreddit, author, votes, links or dates are shown, so the results should be treated as generated content ideas to validate, not as real Reddit discussions you can cite."
         - question: How is this different from Google Autocomplete?
-          answer: Google Autocomplete focus on search volume; this tool focuses on 'Social Intent'—the actual problems and emotional triggers found in community discussions.
+          answer: "Autocomplete reflects phrases people type into Google. This tool returns generated question ideas organised by intent (Budget, Trust, Technical, Validation, Comparison) for content planning. It does not show search volume or community activity for any question, so check demand in Search Console or the actual community before building content around one."
+        - question: "Are these real questions from Reddit?"
+          answer: "They are not presented with any source: no subreddit, author, link, votes or date accompanies a result, and the list comes from this site's question-explorer endpoint. Use the ideas as content prompts, then confirm real demand and wording in the community itself or in Search Console before publishing."
       technical_specs:
         - label: Analysis Engine
           value: Social Pattern Matching
@@ -2973,7 +2975,7 @@ tools:
       primary: Generate a machine-readable llms.txt file to guide AI crawlers
       secondary: Optimize your site for Generative Engine Optimization (GEO)
     meta:
-      title: 'llms.txt Generator: Optimize Your Site for AI Crawlers'
+      title: "llms.txt Generator — Create an llms.txt File for Your Site"
       description: Generate a structured llms.txt file to help AI models like ChatGPT, Perplexity, and Gemini understand and cite your website accurately. Implement the new robots.txt for the AI era.
     content:
       title: llms.txt Generator — AI Crawler Optimization Tool
@@ -3002,11 +3004,11 @@ tools:
         - One-click copy output
       faq:
         - question: What is llms.txt?
-          answer: llms.txt is an emerging standard (like robots.txt but for AI) that provides structured context to LLMs about your website's content and purpose.
+          answer: "llms.txt is a community proposal for a Markdown file at a site's root that summarises the site and links to key content for language models. Unlike robots.txt it is not an adopted standard with crawler enforcement, and this generator adds URL, contact and indexing lines plus a usage-policy section beyond the proposal's basic format."
         - question: Where do I put the llms.txt file?
           answer: Place it in the root of your website so it is accessible at yoursite.com/llms.txt.
         - question: Will this help me appear in ChatGPT answers?
-          answer: It helps AI models understand your site's context and authority, which can improve how they reference your content in generated answers.
+          answer: "There is no guarantee. Publishing an llms.txt file makes a concise summary available to any AI system that chooses to fetch it, but no major assistant promises to read it or to cite sites that have one. The Allowed/Disallowed line this generator writes is a plain-text request, not a control any crawler must obey."
       technical_specs:
         - label: Format
           value: Markdown (GFM)
@@ -3261,7 +3263,7 @@ tools:
       primary: Convert between PHP Serialized data and JSON
       secondary: Repair and format PHP serialized strings
     meta:
-      title: PHP Serializer & Deserializer — Convert PHP Data to JSON
+      title: "PHP Serializer & Unserializer — JSON to PHP Serialized String"
       description: Convert PHP serialized strings to JSON and vice-versa instantly. Perfect for debugging database blobs or session data locally without needing a PHP server.
     content:
       title: PHP Serializer — Secure Data Conversion Tool
@@ -3291,9 +3293,9 @@ tools:
         - question: Why is the serialized string throwing a syntax error?
           answer: PHP serialization is incredibly fragile. It relies on strict byte-length markers (like `s:5:"apple"`). If you manually edit the word 'apple' to 'orange' (which is 6 letters) but forget to change the `s:5` to `s:6`, the entire string corrupts and will fail to parse.
         - question: Does this tool support custom PHP Classes?
-          answer: Yes and no. It will successfully parse custom class objects (indicated by `O:ClassName`), but because the tool runs in JavaScript, it converts them into generic JSON objects. When you re-serialize them, they will remain generic objects rather than retaining their original custom class bindings.
+          answer: "Only as plain data. Serialized objects (O:ClassName) are parsed in JavaScript and shown as JSON, so the class name, private/protected property mangling and any object behaviour do not survive. Re-serializing the JSON produces arrays and scalars, not instances of the original PHP class."
         - question: Can I use this to fix a broken WordPress database?
-          answer: Yes! A common issue when migrating WordPress sites is that changing URLs alters the string length, which breaks the serialization in the database. You can paste the broken blob here, fix the string lengths, convert it to JSON, and re-serialize it safely.
+          answer: "Not directly. If a URL change altered string lengths, the blob's s:length prefixes no longer match and this tool will reject it with a generic error rather than repairing it. Fix the lengths first (for example with a search-replace tool that understands serialization), then use this page to inspect or convert the valid result."
       technical_specs:
         - label: Library
           value: php-serialize
@@ -3792,7 +3794,7 @@ tools:
         - risk-report
       processing: client-side
     meta:
-      title: XSS Payload Scanner — Test for Injection Vulnerabilities
+      title: "XSS Pattern Scanner — Check Pasted Code for XSS Patterns"
       description: Identify potential Cross-Site Scripting (XSS) vulnerabilities in your text and code. A professional utility for auditing unescaped HTML tags and malicious script payloads in your applications.
     content:
       title: XSS Scanner — Audit Your Input Validation
@@ -3821,6 +3823,8 @@ tools:
           answer: No, it identifies risks. To fix XSS, you should always use a trusted sanitization library and properly escape output in your framework.
         - question: What is a 'Persistent' XSS?
           answer: An attack where the malicious script is stored on the server (e.g., in a database) and served to every user who views the page.
+        - question: "Which patterns does the scanner check, and does a clean result mean safe?"
+          answer: "It checks four regex patterns: script tags, double-quoted inline event handlers, javascript: URIs, and alert/prompt/confirm/eval calls. A clean result only means none of those matched; single-quoted handlers, encoded payloads and DOM sinks such as innerHTML are not detected, so it is not a safety guarantee."
       practical_application: Cross-Site Scripting (XSS) allows attackers to inject malicious scripts into trusted websites, often stealing session cookies or bypassing CSRF protections. Scanning raw HTML or user input for unescaped `<script>` tags and `javascript:` URIs is a mandatory defense-in-depth practice for any web application accepting rich text.
       code_blueprints:
         - language: javascript
@@ -3959,7 +3963,7 @@ tools:
         - masked-text
       processing: client-side
     meta:
-      title: Data Masking Utility — Redact PII for Screenshots
+      title: "Data Masking Tool — Redact Emails, Phones, IPs & Card Numbers"
       description: Protect user privacy by masking sensitive information (PII) from your text and code. Automatically redact emails, credit cards, and phone numbers before taking screenshots or sharing logs.
     content:
       title: Data Masking — Secure Your Shared Information
@@ -3985,9 +3989,11 @@ tools:
         - 100% Local processing for data security
       faq:
         - question: Can the masking be undone?
-          answer: No. This tool replaces the original text with placeholder characters, so the original data is removed from the output.
+          answer: "Not from the output: placeholders such as [EMAIL_REDACTED] contain none of the original characters. The original text remains in the input box on this page until you clear it, so clear the form before screen-sharing the result."
         - question: Does it support custom patterns?
-          answer: Yes, you can define custom words or patterns to be masked in the advanced settings.
+          answer: "No. There are no advanced settings or custom patterns: the tool runs four built-in patterns (email addresses, 10-digit phone numbers, IPv4 addresses and 16-digit card numbers) and replaces each match with a fixed placeholder. Names, addresses and other identifiers pass through, so review the output before sharing."
+        - question: "Exactly what gets masked?"
+          answer: "Email addresses become [EMAIL_REDACTED], 10-digit phone numbers [PHONE_REDACTED], IPv4 addresses [IP_REDACTED] and 16-digit card numbers [CREDIT_CARD_REDACTED]. Everything else, including names, postal addresses, IPv6 addresses and account numbers, is left unchanged."
       practical_application: Data masking is a critical compliance mechanism for GDPR, HIPAA, and CCPA. When dumping production databases for use in staging or development environments, masking obfuscates Personally Identifiable Information (PII) like credit card numbers and Social Security Numbers while preserving the structural validity of the data for QA testing.
       code_blueprints:
         - language: javascript
@@ -4636,7 +4642,7 @@ tools:
         - csv
       processing: client-side
     meta:
-      title: Data Anonymizer — Secure Sensitive Information Online
+      title: "Data Anonymizer — Replace Emails, Phones, IPs & Card Numbers in Text"
       description: Anonymize sensitive information (PII) in your JSON or CSV datasets. Replace names, emails, and phone numbers with realistic placeholders for secure application testing.
     content:
       title: Data Anonymizer — Privacy-First Testing Utility
@@ -4662,9 +4668,11 @@ tools:
         - 100% Local processing for data security
       faq:
         - question: Is this GDPR compliant?
-          answer: Yes, anonymizing data for testing is a core requirement of GDPR; however, always verify your specific legal requirements.
+          answer: "Not by itself. This tool redacts four patterns (emails, 10-digit phones, IPv4 addresses, 16-digit card numbers) from pasted text. Names, IPv6 addresses and other identifying details remain, and whether a dataset is anonymous under GDPR depends on whether anyone could still be re-identified from what is left. Assess the whole dataset; do not treat running this tool as compliance."
         - question: Can the data be reversed?
-          answer: No. This tool uses 'Masking' and 'Replacement', not encryption, so the original data is destroyed and cannot be recovered.
+          answer: "The placeholders cannot be reversed into the original values, and every match of a type becomes the same label, so even matching records across rows is impossible from the output. Keep in mind the original stays in the input box until cleared, and unredacted fields may still identify people."
+        - question: "Does it replace data with realistic fake values?"
+          answer: "No. Despite the name, it substitutes fixed placeholders such as [EMAIL_REDACTED] rather than realistic names, emails or numbers, and every match of a type gets the identical label. If you need realistic test data, generate it separately and keep real identifiers out entirely."
       practical_application: Unlike data masking (which preserves formats), anonymization permanently destroys the link between a dataset and the individual it represents. In machine learning and data science, high-quality anonymization is required before training models on healthcare or financial data to guarantee compliance with privacy laws like HIPAA.
       code_blueprints:
         - language: javascript
@@ -4719,7 +4727,7 @@ tools:
         - data-table
       processing: client-side
     meta:
-      title: User-Agent Parser — Decode Browser & OS Info Online
+      title: "User-Agent Parser — Identify Browser, OS & Device from a UA String"
       description: Parse any browser User-Agent string to identify the device type, operating system, and browser engine. A professional utility for debugging device-specific issues and analytics.
     content:
       title: UA Parser — Identify Modern Browser & Device Specs
@@ -4747,7 +4755,9 @@ tools:
         - question: What is a User-Agent string?
           answer: It is a line of text that identifies your browser and operating system to the web server you are visiting.
         - question: Why do some strings look identical?
-          answer: Many modern browsers use similar 'base' strings (like Chrome using Safari/WebKit strings) for compatibility reasons; our parser looks for specific tokens to differentiate them.
+          answer: "Many browsers include legacy tokens for compatibility, such as Chrome strings also containing Safari. This parser checks tokens in a fixed order (Firefox, then Edge, then Chrome, then Safari) and recognises only those four browsers, so Opera, Samsung Internet and Brave report as Chrome, and Chrome or Firefox on iOS report as Safari. It shows no version numbers or rendering engine."
+        - question: "Does it show browser version or rendering engine?"
+          answer: "No. It reports only a browser name (Firefox, Edge, Chrome or Safari, otherwise Unknown), an operating system, and Desktop or Mobile. Version numbers in the string are ignored, and no engine such as Blink or WebKit is displayed."
       practical_application: Parsing User-Agent strings is critical for conditional logic on the edge (e.g., serving WebP images only to supported browsers) and generating analytics telemetry. Since User-Agents are notoriously unreliable and frequently spoofed, relying on a strict parser ensures your server gracefully handles malicious requests or legacy web crawlers.
       code_blueprints:
         - language: javascript
@@ -4802,7 +4812,7 @@ tools:
         - visual-timeline
       processing: client-side
     meta:
-      title: JS Execution Time Audit — Visualize Main Thread Blocking
+      title: "JavaScript Execution Audit — Simulated Audit, Not a Real Measurement"
       description: Estimate and visualize the cost of JavaScript execution on the main thread. Identify potential Total Blocking Time (TBT) issues and optimize your script loading for better Core Web Vitals.
     content:
       title: JS Execution Auditor — Optimize Your Script Performance
@@ -4831,6 +4841,8 @@ tools:
           answer: In browser performance, any task that takes longer than 50ms is considered a long task because it blocks the user from interacting with the page.
         - question: Does script size equal execution time?
           answer: Not necessarily. A small script with a complex loop can block the thread longer than a large script with simple logic.
+        - question: "Does this audit actually measure my site's JavaScript?"
+          answer: "No. It is a simulated sample: after a two-second pause it shows the same hardcoded scores (overall 84, Performance 78) for any input, without loading the page or executing any script. For real main-thread and Total Blocking Time figures, run Lighthouse or record a DevTools performance trace."
       practical_application: Heavy JavaScript execution is the leading cause of poor Interaction to Next Paint (INP) and Total Blocking Time (TBT). Auditing execution chains helps pinpoint long tasks (>50ms) occupying the main thread. Deferring non-critical scripts ensures that user inputs (like clicks) are processed instantly.
       code_blueprints:
         - language: javascript
@@ -4888,7 +4900,7 @@ tools:
         - html-tags
       processing: client-side
     meta:
-      title: Resource Priority Mapper — Generate Preload & Prefetch Tags
+      title: "Meta Tag Generator — Title, Description, Open Graph & Twitter Tags"
       description: Generate perfectly formatted preload, prefetch, and preconnect tags. Tell browsers which assets to prioritize for near-instant page loads and better LCP scores.
     content:
       title: Priority Mapper — Optimize Your Resource Discovery
@@ -4914,9 +4926,11 @@ tools:
         - One-click copy to head
       faq:
         - question: 'Preload vs Prefetch: what is the difference?'
-          answer: Preload is for assets needed in the *current* page. Prefetch is for assets needed in the *next* page the user might visit.
+          answer: "In HTML, preload fetches an asset needed by the current page, while prefetch fetches one likely needed by a future navigation. This page, despite its name, generates neither: it is a meta-tag builder producing title, description, keywords, author, Open Graph and Twitter tags, so add resource hints to your HTML separately."
         - question: Can I preload everything?
-          answer: No. Preloading too many assets can actually slow down your site by competing for bandwidth with other critical resources.
+          answer: "No: preloading too much competes for bandwidth with critical resources and can slow the page. That advice applies to hand-written preload tags, because this tool does not generate preload, prefetch or preconnect tags at all; it builds primary, Open Graph and Twitter meta tags from the fields you enter or fetch."
+        - question: "What tags does this tool actually generate?"
+          answer: "Primary meta tags (title, description, keywords, author), Open Graph tags (og:type, og:url, og:title, og:description) and Twitter card tags, built from fields you type or fetch from an existing page. It generates no preload, prefetch or preconnect resource hints and no og:image tag."
       practical_application: The browser's default download priority isn't always optimal. By explicitly injecting `<link rel="preload">` for critical Above-The-Fold LCP (Largest Contentful Paint) images and `<link rel="preconnect">` for third-party API origins, you manipulate the network waterfall, slashing page load times by up to 40%.
       code_blueprints:
         - language: html
@@ -4969,7 +4983,7 @@ tools:
         - visual-timeline
       processing: client-side
     meta:
-      title: Network Throttling Visualizer — See Site Speed on 3G
+      title: "Latency Cost Calculator — Estimate Loss from Slow Responses"
       description: Visualize how your website performs on slow network connections. Simulate 3G, 4G, and high-latency profiles to identify performance bottlenecks for mobile users globally.
     content:
       title: Network Throttling — Experience Your Site Like Your Users
@@ -4995,9 +5009,11 @@ tools:
         - Interactive latency slider
       faq:
         - question: Why should I test on Slow 3G?
-          answer: Google uses 'Slow 3G' throttling for its Lighthouse audits to ensure sites remain accessible even in suboptimal network conditions.
+          answer: "Slow-network testing matters because many users are on constrained connections, but this page does not simulate one: it is a latency cost calculator with no 3G/4G profiles and no site URL input. To experience throttling, use the Network tab in your browser DevTools or a Lighthouse run with throttling enabled."
         - question: Does this actually slow down my browser?
-          answer: This is a simulation for visualization. To actually throttle your connection, use the 'Network' tab in your browser's DevTools.
+          answer: "No, and it does not simulate your site either. The component on this page estimates revenue loss from a latency figure you type in (daily requests, latency, average value). Nothing is throttled and no page is loaded; use DevTools network throttling to slow your own connection."
+        - question: "What does this calculator actually compute?"
+          answer: "It estimates revenue at risk from latency: daily requests times 30, times average value, times an assumed 1% conversion loss per 100ms of latency, with monthly and annual figures. It has no network profiles and loads no website, so it cannot show how a page behaves on 3G."
       practical_application: Testing Web Apps on gigabit fiber optic connections creates a false sense of security. Network throttling simulates 3G/4G connections and packet loss, revealing race conditions in data fetching logic and proving the necessity of loading skeletons. This guarantees the app functions flawlessly in poor-reception mobile environments.
       code_blueprints:
         - language: javascript
@@ -5394,7 +5410,7 @@ tools:
         - status-map
       processing: client-side
     meta:
-      title: DNS Propagation Checker — Verify Global DNS Status Online
+      title: "DNS Propagation Checker — Compare Google & Cloudflare DNS Answers"
       description: Check your DNS records propagation across multiple global servers. Verify A, CNAME, MX, and TXT records instantly to ensure your site migration or DNS changes are live.
     content:
       title: DNS Propagation Checker — Real-Time Global DNS Audit
@@ -5422,7 +5438,9 @@ tools:
         - question: How long does DNS propagation take?
           answer: It can take anywhere from a few minutes to 48 hours, depending on the TTL (Time to Live) settings of your records.
         - question: Why do I see different results in different regions?
-          answer: DNS servers update at different intervals. Some regions may pick up your changes faster than others due to cache expiration.
+          answer: "This checker does not query by region: it compares answers from two public resolvers, Google DNS and Cloudflare DNS (bulk mode uses Google only). They can disagree while a change propagates because each caches records until their TTL expires. Agreement between the two is a useful early sign, not proof every resolver worldwide has updated."
+        - question: "Which resolvers and record types are checked?"
+          answer: "A single lookup queries Google DNS and Cloudflare DNS over DNS-over-HTTPS for one of A, AAAA, CNAME, MX or TXT records; bulk mode checks multiple domains through Google DNS only. TTLs and DNS status codes are not shown, and no other resolvers or regions are queried."
       practical_application: When migrating web servers or updating email routing (MX records), DNS changes take time to propagate across global ISP caches. Testing propagation across diverse geographic regions ensures that all global users resolve your new IP address correctly, preventing split-brain routing and lost customer emails.
       code_blueprints:
         - language: bash
@@ -5475,7 +5493,7 @@ tools:
         - data-report
       processing: client-side
     meta:
-      title: Global Ping Test Online — Measure Website Latency Free
+      title: "Ping Test — HTTP Latency Check from Your Browser"
       description: Measure your server's latency from multiple locations around the world. A professional ping tool to audit Time to First Byte (TTFB) and network connectivity for your web applications.
     content:
       title: Global Ping Test — Monitor Server Response Times
@@ -5501,9 +5519,11 @@ tools:
         - Visual performance charts
       faq:
         - question: What is a good ping time?
-          answer: For web applications, anything under 100ms is considered good, while under 30ms is excellent.
+          answer: "For raw network ping, under 30ms is excellent and under 100ms is generally fine. These results are full HTTPS request times from your browser, which are naturally higher and include connection setup on the first request, so compare repeated runs of the same host rather than judging one number against gaming-ping benchmarks."
         - question: Does this use ICMP or HTTP?
-          answer: Due to browser security, we use high-precision HTTP timing to simulate real-world web user latency.
+          answer: "HTTP, from your browser. It repeatedly fetches the host with no-cors mode and times each request, so the figure includes DNS, TLS and server response on your connection, not ICMP round-trip time and not results from other locations. Because responses are opaque, even a 404 or 500 page counts as a successful timed response."
+        - question: "Is this a global ping test, and why does an error page count as success?"
+          answer: "No: requests run from your own browser to the host every two seconds, so timings reflect your connection. They use no-cors mode, which makes responses opaque, so a 404 or 500 still records as a timed success; only network-level failures count as loss."
       practical_application: A ping test utilizes ICMP Echo Request packets to verify network-level connectivity and measure packet loss. For DevOps engineers, it is the first step in the triage process during an outage. If the server responds to ping but HTTP is failing, the issue is at the application layer, not the network layer.
       code_blueprints:
         - language: bash
@@ -5555,7 +5575,7 @@ tools:
         - audit-report
       processing: client-side
     meta:
-      title: SSL/TLS Certificate Auditor — Verify Expiration & Security
+      title: "SSL Checker (Simulated) — Sample Certificate Result, Not a Real Check"
       description: Verify your SSL/TLS certificate's expiration date, issuer, and security strength. Ensure your website's encryption is up to date and trusted by all modern browsers.
     content:
       title: SSL Checker — Audit Your HTTPS Security
@@ -5581,9 +5601,11 @@ tools:
         - Certificate chain validation
       faq:
         - question: Why is my SSL certificate invalid?
-          answer: Common reasons include expiration, mismatched domain names, or an untrusted issuing authority.
+          answer: "Common real-world causes are expiry, a hostname that does not match the certificate, an incomplete chain, or an untrusted issuer. This page cannot diagnose any of them: it is a simulation that shows the same sample certificate for every domain without connecting to it. Check the certificate in your browser or with a real TLS scanner."
         - question: What is the difference between SSL and TLS?
           answer: TLS is the modern, more secure successor to SSL, though the term 'SSL' is still commonly used to refer to both.
+        - question: "Does this checker connect to my domain and read its certificate?"
+          answer: "No. It is a simulation: a single check always shows the same sample certificate (Let's Encrypt R3, 82 days remaining, fixed dates and serial) and bulk mode invents random days-left values. Use your browser's certificate viewer or a real TLS scanner for actual expiry and issuer data."
       practical_application: SSL/TLS certificates enforce data encryption in transit. A lapsed SSL certificate instantly blocks user access via browser 'Your connection is not private' warnings and severely demotes the site in Google rankings. Automated checking ensures Certificate Authorities (like Let's Encrypt) successfully renewed the certificate before the 90-day expiration window.
       code_blueprints:
         - language: bash
@@ -5632,7 +5654,7 @@ tools:
         - data-report
       processing: client-side
     meta:
-      title: Gzip & Brotli Compression Tester — Check Page Speed Optimization
+      title: "Gzip & Brotli Compression Test — Simulated Result, Not Measured"
       description: Verify if your website is using Gzip or Brotli compression. Measure the exact file size reduction and ensure your server is optimized for high-performance content delivery.
     content:
       title: Compression Tester — Audit Your Content Delivery
@@ -5660,7 +5682,9 @@ tools:
         - question: 'Brotli vs Gzip: which is better?'
           answer: Brotli generally offers better compression ratios for text files, leading to smaller files and faster loads than Gzip.
         - question: How do I enable compression?
-          answer: It is usually enabled via server configuration (nginx.conf or .htaccess) or through your CDN provider's settings.
+          answer: "Compression is normally enabled in server configuration (for example nginx gzip/brotli directives or Apache mod_deflate) or in CDN settings. This page cannot verify your setup, because it shows a simulated sample audit and never reads your Content-Encoding header; use the CDN Readiness Tester here, which does inspect that header, or your browser's network panel."
+        - question: "Does this test detect Gzip or Brotli on my site?"
+          answer: "No. It displays a simulated sample audit with fixed scores for any URL and never fetches your headers or measures file sizes, so it cannot confirm compression. Check the Content-Encoding response header in DevTools, or use the CDN Readiness Tester on this site, which reads that header."
       practical_application: Gzip and Brotli compression massively reduce the payload size of text-based assets (HTML, CSS, JS) over the network. Brotli specifically provides a 20% denser compression ratio than Gzip. A compression test ensures your edge router or CDN is correctly applying the `Content-Encoding` headers rather than serving raw, uncompressed bytes.
       code_blueprints:
         - language: javascript
@@ -5714,10 +5738,10 @@ tools:
         - visual-report
       processing: client-side
     meta:
-      title: DOM Depth & Complexity Analyzer — Audit Rendering Performance
+      title: "DOM Analyzer — Count Elements and Measure Nesting Depth"
       description: Analyze the complexity of your webpage's DOM structure. Identify deep nesting and excessive nodes that can cause layout shifts and slow down browser rendering performance.
     content:
-      title: DOM Analyzer — Optimize Your Rendering Path
+      title: "DOM Analyzer"
       description: Analyze the complexity of your webpage's DOM structure. Identify deep nesting and excessive nodes that can cause layout shifts and slow down browser rendering performance.
       keywords:
         - visualize dom tree depth
@@ -5740,9 +5764,11 @@ tools:
         - Comparison against 'Lighthouse' performance thresholds
       faq:
         - question: What is a good DOM node count?
-          answer: Lighthouse recommends keeping the total number of DOM nodes below 1,500 and the depth below 32 levels.
+          answer: "Lighthouse's DOM-size audit flags pages with very large trees — roughly, warnings begin in the high hundreds of nodes and depth beyond about 32 levels is called out. This tool counts elements only (no text or comment nodes) in markup you paste, so its total will read lower than a live page's node count; use it to compare versions of your markup, not as a Lighthouse substitute."
         - question: Why does a large DOM slow down my site?
           answer: The browser has to spend more time calculating styles, laying out elements, and re-rendering when anything changes.
+        - question: "Does it fetch my page from a URL?"
+          answer: "No. You paste HTML and it is parsed locally with DOMParser, which also repairs the markup and adds html/head/body elements before counting. Scripts are not run, so elements your JavaScript would inject are not counted; paste the rendered HTML from DevTools if you need those included."
       practical_application: An excessively large Document Object Model (DOM) forces the browser's rendering engine to calculate massive layout trees, severely impacting mobile scrolling performance. Google Lighthouse flags any page exceeding 1,500 nodes. Analyzing DOM depth allows developers to implement virtual scrolling and lazy rendering for complex UI lists.
       code_blueprints:
         - language: javascript
@@ -5798,10 +5824,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Critical CSS Generator — Speed Up First Paint
+      title: "Critical CSS Generator — Keep CSS Rules Your HTML Uses"
       description: Generate the critical CSS needed for your above-the-fold content. Inline these styles to eliminate render-blocking resources and achieve near-instant page loads for better SEO and UX.
     content:
-      title: Critical CSS Generator — Boost Your LCP Score
+      title: "Critical CSS Generator"
       description: Generate the critical CSS needed for your above-the-fold content. Inline these styles to eliminate render-blocking resources and achieve near-instant page loads for better SEO and UX.
       keywords:
         - generate critical css for above the fold
@@ -5827,6 +5853,10 @@ tools:
           answer: It is the portion of a webpage that is visible to a user without scrolling when the page first loads.
         - question: Do I still need my main stylesheet?
           answer: Yes. You inline the critical CSS and load the main stylesheet asynchronously for the rest of the page content.
+        - question: "Does it detect above-the-fold content?"
+          answer: "No. There is no viewport, rendering or fold detection: a rule is kept if its final selector matches any tag, class or id anywhere in the pasted HTML, footer included. Treat the output as used-CSS extraction for the whole page, then verify visually before inlining it as critical CSS."
+        - question: "What happens to @media queries?"
+          answer: "The @media wrapper is stripped and matching inner rules are kept unconditionally, so a mobile-only rule can end up applying at every width. Compound selectors such as .hero.big are dropped even when used. Review the output for both cases before shipping it."
       practical_application: Browsers halt rendering until all external CSS is downloaded and parsed (Render-Blocking Resources). Extracting the 'Critical CSS' (the styles strictly required for above-the-fold content) and inlining it directly in the `<head>` allows the browser to paint the hero section instantly while asynchronously loading the rest of the stylesheet.
       code_blueprints:
         - language: html
@@ -5881,10 +5911,10 @@ tools:
         - data-report
       processing: client-side
     meta:
-      title: WHOIS Lookup — Check Domain Ownership & Expiry Online
+      title: "WHOIS Lookup — Domain Registrar, Dates and Name Servers"
       description: Check the ownership, registrar, and expiration details of any domain name. Our privacy-focused WHOIS tool provides instant access to domain registration records without tracking your searches.
     content:
-      title: WHOIS Lookup — Secure Domain Information Audit
+      title: "WHOIS Lookup"
       description: Check the ownership, registrar, and expiration details of any domain name. Our privacy-focused WHOIS tool provides instant access to domain registration records without tracking your searches.
       keywords:
         - check domain ownership and expiry
@@ -5910,6 +5940,8 @@ tools:
           answer: It is a service that hides a domain owner's personal contact information (like phone and email) from the public WHOIS database.
         - question: Why is the owner information missing?
           answer: Many owners use 'Privacy Protection' or fall under GDPR regulations, which redact personal details from public view.
+        - question: "Where is my lookup sent?"
+          answer: "The domain is sent to wtkpro.site, which performs the WHOIS query server-side and returns the record; bulk mode sends each line in turn. Registrant details are often redacted by privacy protection or GDPR, in which case the tool shows the redaction placeholder rather than owner contact details."
       practical_application: WHOIS lookups retrieve domain registration records, revealing the registrar, creation date, and abuse contact information. For cybersecurity teams, identifying newly registered domains (NRDs) that spoof legitimate brands is critical for issuing DMCA takedowns and updating firewall threat-intelligence feeds.
       code_blueprints:
         - language: javascript
@@ -5963,10 +5995,10 @@ tools:
         - visual-map
       processing: client-side
     meta:
-      title: IP Geolocation Finder — Locate Servers on Map Online
+      title: "IP Geolocation — Your IP Address and Approximate Location"
       description: Locate any IP address or domain on a global map. Identify the physical server location, ISP provider, and approximate coordinates for any web service or user.
     content:
-      title: IP Geolocation — Find Physical Server Locations
+      title: "IP Geolocation"
       description: Locate any IP address or domain on a global map. Identify the physical server location, ISP provider, and approximate coordinates for any web service or user.
       keywords:
         - locate ip address on map online
@@ -5992,6 +6024,8 @@ tools:
           answer: It is very accurate at the country level, but the city-level accuracy can vary depending on the provider and IP type.
         - question: Does this show my home address?
           answer: No. IP geolocation usually points to the nearest ISP exchange or data center, not a specific house or building.
+        - question: "Can I look up someone else's IP address or a domain?"
+          answer: "No. There is no input field: the page detects the public IP address of your own connection via this site's server and shows its approximate city, region and country. It shows no map, ISP or coordinates, and a VPN or proxy will report its exit node's location instead of yours."
       practical_application: IP Geolocation translates an IP address into physical coordinates (City, Country, ASN). E-commerce platforms use this to dynamically enforce region-specific tax laws (VAT), streaming services use it for digital rights management (DRM) geo-blocking, and security teams use it to detect anomalous 'impossible travel' login attempts.
       code_blueprints:
         - language: javascript
@@ -6129,10 +6163,10 @@ tools:
         - visual-timeline
       processing: client-side
     meta:
-      title: Page Load Time Estimator — Visualize Core Web Vitals Budget
+      title: "Page Load Time Estimator — Page Size, Bandwidth and Latency"
       description: Estimate and visualize your website's performance budget. Understand how Largest Contentful Paint (LCP) and First Contentful Paint (FCP) are affected by asset sizes and network speed.
     content:
-      title: Load Time Estimator — Optimize Your Performance Budget
+      title: "Page Load Time Estimator"
       description: Estimate and visualize your website's performance budget. Understand how Largest Contentful Paint (LCP) and First Contentful Paint (FCP) are affected by asset sizes and network speed.
       keywords:
         - estimate lcp and fid metrics
@@ -6157,7 +6191,9 @@ tools:
         - question: What is an ideal LCP?
           answer: Google recommends a Largest Contentful Paint (LCP) of 2.5 seconds or less for a good user experience.
         - question: Does this measure my live site?
-          answer: This is a planning and simulation tool. For live site measurements, use our 'Page Speed Insights' link in the sidebar.
+          answer: "No. Nothing is fetched or measured: you type a page size and a latency, and the tool applies (size x 8 / bandwidth) + latency at five fixed bandwidths. For a live measurement use PageSpeed Insights or your browser's network panel, then feed the transferred size back into this estimator to model other connections."
+        - question: "How is the estimate calculated?"
+          answer: "Time = (page size in MB x 8 / bandwidth in Mbps) + latency in seconds, at fixed bandwidths: 4G 50, 3G 1.5, DSL 10, Satellite 20 and Fiber 1000 Mbps. It models transfer only — no rendering, JavaScript execution, request count or server processing — so real load and interactivity times will be longer."
       practical_application: Web performance budgets demand strict asset size controls. A load time estimator calculates the exact milliseconds required to download the page payload across 3G, 4G, and Fiber networks. If the total asset weight exceeds 1MB, the estimator proves that mobile users will bounce before the First Contentful Paint (FCP) fires.
       code_blueprints:
         - language: javascript
@@ -6210,10 +6246,10 @@ tools:
         - html
       processing: client-side
     meta:
-      title: Mobile-Friendly Meta Tag Gen — Viewport & Handheld Tags
+      title: "Meta Tag Generator — Title, Description, Open Graph and Twitter Tags"
       description: Generate perfectly optimized viewport and mobile-friendly meta tags. Ensure your site passes the Google Mobile-Friendly test and ranks well in mobile-first indexing.
     content:
-      title: Mobile Meta Tag Generator — Optimize for Mobile SEO
+      title: "Meta Tag Generator"
       description: >-
         Generate the meta tags that make a page behave on phones: the viewport tag
         that stops the browser rendering your page at desktop width and zooming
@@ -6249,15 +6285,13 @@ tools:
         - One-click HTML code generation
       faq:
         - question: What is the standard viewport tag?
-          answer: 'Usually: <meta name=''viewport'' content=''width=device-width, initial-scale=1.0''>'
+          answer: "The usual tag is <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"> — but note this generator does not emit it. The output here is title, description, keywords and author meta tags plus Open Graph and Twitter card tags; add the viewport tag to your <head> yourself if your template lacks one."
         - question: Does this affect mobile-first indexing?
-          answer: Yes. Without a proper viewport tag, Google may assume your site is not mobile-friendly, which can harm your rankings.
+          answer: "A missing viewport tag can make a page render at desktop width on phones and hurt its mobile usability, which matters for mobile-first indexing. This tool does not generate a viewport tag, though: it builds title/description/Open Graph/Twitter tags, so check your template for the viewport tag separately."
         - question: Should I set maximum-scale=1.0 or user-scalable=no?
-          answer: >-
-            No. Both block pinch-zoom, which fails WCAG 1.4.4 (Resize Text) and
-            hurts low-vision users. The generator uses maximum-scale=5.0
-            instead, so users can still zoom to 500% while the layout starts at
-            the right size.
+          answer: "Avoid both: maximum-scale=1.0 and user-scalable=no block pinch-zoom and fail WCAG 1.4.4 (Resize Text). This generator does not output any viewport or scaling settings at all, so if you add a viewport tag manually, use width=device-width, initial-scale=1.0 and leave zoom enabled."
+        - question: "Does fetching existing tags send my URL anywhere?"
+          answer: "Yes. Fetch Existing Tags sends the URL to wtkpro.site, which retrieves the page server-side and prefills the form from its current title, description, keywords and author tags. Typing the fields yourself and copying the generated tags happens entirely in your browser."
       practical_application: >-
         The mobile viewport meta tag dictates how a browser scales a webpage on
         touch devices. Omitting this tag forces the browser to render the page at
@@ -6417,10 +6451,10 @@ tools:
         - json-ld
       processing: client-side
     meta:
-      title: Review & Rating Schema Gen — Create Star Rating Markup
+      title: "Review Schema Generator — Review and AggregateRating JSON-LD"
       description: Generate professional Review and AggregateRating JSON-LD schema for your products or services. Increase trust and click-through rates with star ratings in Google search results.
     content:
-      title: Review Schema Generator — Get Star Ratings in Search
+      title: "Review Schema Generator"
       description: Generate professional Review and AggregateRating JSON-LD schema for your products or services. Increase trust and click-through rates with star ratings in Google search results.
       keywords:
         - create star rating schema online
@@ -6445,7 +6479,9 @@ tools:
         - question: Can I make up my own ratings?
           answer: No. Ratings should reflect genuine user feedback. Manipulating ratings can lead to SEO penalties.
         - question: Do I need individual reviews for the stars to show?
-          answer: Google typically requires either a specific review or an aggregate of multiple reviews to display stars.
+          answer: "Stars are never guaranteed. Google decides whether to show a review rich result, the markup must describe genuine reviews visible on the page, and self-serving reviews for your own LocalBusiness or Organization are ineligible. This generator always writes reviewCount 1 for a single review; for a real aggregate, edit the JSON-LD to match your actual rating count."
+        - question: "Can I enter an aggregate of many reviews?"
+          answer: "Not directly. The form describes one review and always writes reviewCount 1 into the AggregateRating. Generate the JSON-LD, then edit ratingValue and reviewCount by hand to match your real aggregate, and make sure the reviews are genuine and visible on the page."
       practical_application: Review Schema directly influences conversion rates. By injecting AggregateRating JSON-LD, Google displays gold star ratings directly on the search engine results page (SERP). E-commerce data proves that search listings with star ratings experience a 35% higher Click-Through Rate than generic blue links.
       code_blueprints:
         - language: json
@@ -6502,10 +6538,10 @@ tools:
         - json-ld
       processing: client-side
     meta:
-      title: Local Business Schema Gen — Local SEO Markup Builder
+      title: "Local Business Schema Generator — LocalBusiness JSON-LD"
       description: Generate perfectly formatted LocalBusiness JSON-LD schema for your business. Improve your presence in Google Maps and local search results with standardized NAP data.
     content:
-      title: Local Business Schema Generator — Dominate Local Search
+      title: "Local Business Schema Generator"
       description: Generate perfectly formatted LocalBusiness JSON-LD schema for your business. Improve your presence in Google Maps and local search results with standardized NAP data.
       keywords:
         - generate local seo schema
@@ -6530,7 +6566,9 @@ tools:
         - question: What is NAP consistency?
           answer: NAP stands for Name, Address, and Phone number. Consistency across your site and other directories is a key local SEO ranking factor.
         - question: Does this help my Google Business Profile?
-          answer: Yes, it helps Google confirm that the information on your website matches your business profile.
+          answer: "Only indirectly. LocalBusiness markup helps search engines understand the name, address and phone on your website, but it does not create, verify or edit a Google Business Profile, and it does not guarantee local-pack placement. Keep the markup consistent with your profile's NAP details and manage the profile itself in Google Business Profile."
+        - question: "Can I set different hours for weekends?"
+          answer: "No. One opens and one closes time are emitted as a single Mo-Su openingHours range covering every day. For per-day hours, closed days, geo coordinates or sameAs profile links, edit the generated JSON-LD by hand using the schema.org openingHoursSpecification format."
       practical_application: LocalBusiness schema is the foundational pillar of Local SEO. It dictates exactly how your business appears in the Google Local Pack and Google Maps. Explicitly defining your longitude, latitude, and opening hours via JSON-LD prevents Google from guessing and displaying incorrect data to local customers.
       code_blueprints:
         - language: json
@@ -6588,10 +6626,10 @@ tools:
         - visual-chain
       processing: client-side
     meta:
-      title: Redirect Chain Finder (Sim) — Audit Multi-Hop Redirects
+      title: "Redirect Chain Checker — Trace Every Hop and Status Code"
       description: Identify and visualize complex redirect chains on your website. Audit multiple 301 hops to improve page speed and preserve SEO link equity.
     content:
-      title: Redirect Chain Finder — Optimize Your Link Equity
+      title: "Redirect Chain Checker"
       description: >-
         See the full path a URL takes before it lands — every hop, its status
         code and its type — instead of guessing why a page is slow or losing
@@ -6628,15 +6666,17 @@ tools:
         - One-click 'Shortest Path' recommendation
       faq:
         - question: Why are redirect chains bad for SEO?
-          answer: Every hop delays the page load and can slightly dilute the 'link juice' passed from the original URL.
+          answer: "Each hop adds a round trip before the page loads, and long chains risk search engines stopping partway: Google says it follows up to 10 hops, but recommends keeping chains to one hop where possible. This checker traces the chain server-side so you can see every status code and collapse intermediate hops into a single redirect to the final URL."
         - question: How many redirects are too many?
-          answer: Ideally, keep it to one hop. Google may stop following a chain after 5 or more hops.
+          answer: "Aim for one hop: old URL straight to final URL. Googlebot follows chains of up to 10 hops before giving up, but every extra hop costs load time and crawl budget, and mixed 301/302 chains send conflicting signals about which URL should be indexed."
         - question: 301 or 302 — which one should I use for a permanent move?
           answer: >-
             301. A 301 (Moved Permanently) tells search engines the move is
             permanent, so they update their index and pass ranking signal to the
             new URL. A 302 (Found) means temporary — the old URL keeps its
             ranking, which is wrong for a move that will never be reversed.
+        - question: "Is this a simulation?"
+          answer: "No, despite the '(Sim)' in its catalogue name. The URL is sent to wtkpro.site, which follows the redirects server-side and returns each hop's URL and status code. Meta-refresh and JavaScript redirects are not followed, and login-walled or intranet URLs cannot be traced."
       practical_application: >-
         Search engine crawlers strictly limit the number of redirects they will
         follow (crawl budget). A chain of 4 or more redirects (A -> B -> C -> D)
@@ -6790,10 +6830,10 @@ tools:
         - status-report
       processing: client-side
     meta:
-      title: Canonical URL Checker — Verify SEO Canonical Tags Online
+      title: "Canonical Checker — Find a Page's Canonical URL"
       description: Verify your canonical tags to prevent duplicate content issues. Our professional checker ensures your site communicates the 'master version' of every page to search engines correctly.
     content:
-      title: Canonical Checker — Audit Your SEO Link Integrity
+      title: "Canonical Checker"
       description: Verify your canonical tags to prevent duplicate content issues. Our professional checker ensures your site communicates the 'master version' of every page to search engines correctly.
       keywords:
         - verify canonical tags online
@@ -6818,7 +6858,9 @@ tools:
         - question: What is a canonical tag?
           answer: It is an HTML element that tells search engines which version of a URL is the original one.
         - question: Can I have multiple canonicals on one page?
-          answer: No. Having more than one canonical tag can confuse search engines and lead to them ignoring both.
+          answer: "You should not: Google may ignore all of them if a page declares conflicting canonicals. This checker reports a single canonical value fetched server-side, so it cannot tell you whether duplicates exist — view the page source and search for rel=\"canonical\" to check for more than one."
+        - question: "Why does it say my canonical points elsewhere when it looks the same?"
+          answer: "The verdict is an exact string comparison with the URL you entered. A trailing slash, http versus https, a www prefix or a query string makes the strings differ and produces 'Canonical points to a different URL.', even when both URLs serve the same page. Compare the two strings character by character."
       practical_application: Duplicate content penalties occur when the same page is accessible via multiple URLs (e.g., with and without `www`, or with UTM tracking tags). The `rel="canonical"` tag mathematically tells the search engine which URL is the true 'master' copy, consolidating all ranking signals into a single page.
       code_blueprints:
         - language: html
@@ -7036,10 +7078,10 @@ tools:
         - visual-tree
       processing: client-side
     meta:
-      title: Heading Structure Visualizer — Audit H1-H6 Hierarchy Online
+      title: "Heading Visualizer — Map H1 to H6 Structure from HTML or Markdown"
       description: Visualize your page's H1-H6 heading structure to ensure a logical hierarchy for SEO and accessibility. Find skipped levels and duplicate H1 tags instantly.
     content:
-      title: Heading Visualizer — Audit Your Content Hierarchy
+      title: "Heading Visualizer"
       description: Visualize your page's H1-H6 heading structure to ensure a logical hierarchy for SEO and accessibility. Find skipped levels and duplicate H1 tags instantly.
       keywords:
         - visualize h1-h6 hierarchy
@@ -7064,7 +7106,9 @@ tools:
         - question: Can I have more than one H1 tag?
           answer: Technically yes in HTML5, but for SEO best practices, it's recommended to have only one clear H1 per page.
         - question: Why are skipped levels bad?
-          answer: They confuse search engines about the relationship between topics and break the navigation experience for screen reader users.
+          answer: "Skipping from H1 to H3 breaks the outline screen-reader users navigate by and muddles the document structure. Note this visualizer only indents headings by level and warns about multiple H1s; it does not flag skipped levels, so scan the indented map yourself for jumps of more than one step."
+        - question: "Why are some headings missing from the map?"
+          answer: "Detection is line-by-line: a heading must be a complete <h1>...</h1> on one line or an ATX Markdown heading starting at the line's first character. A second heading on the same line, headings split across lines, indented Markdown and underlined Setext headings are missed, and finding none shows no message at all."
       practical_application: Semantic HTML hierarchy is a direct ranking factor for Google's algorithms. Skipping heading levels (e.g., jumping from `H1` to `H3`) breaks the structural outline, harming both SEO and screen reader accessibility. Visualizing the heading tree guarantees a logical parent-child relationship.
       code_blueprints:
         - language: javascript
@@ -7289,10 +7333,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: SEO URL Slug Optimizer — Create Search-Friendly URLs
+      title: "URL Slug Optimizer — Turn Titles into Clean Slugs"
       description: Transform your titles into clean, search-friendly URL slugs. Automatically remove stop-words and special characters to create short, descriptive URLs that rank better.
     content:
-      title: URL Slug Optimizer — Clean & Search-Ready Links
+      title: "URL Slug Optimizer"
       description: Transform your titles into clean, search-friendly URL slugs. Automatically remove stop-words and special characters to create short, descriptive URLs that rank better.
       keywords:
         - create seo friendly urls
@@ -7315,9 +7359,11 @@ tools:
         - One-click copy to clipboard
       faq:
         - question: Why remove 'stop words' like 'the' or 'and'?
-          answer: Shorter URLs are generally more user-friendly and keep the focus on the primary keywords that search engines use for ranking.
+          answer: "Shorter slugs are easier to read and share, which is why people trim words like 'the' and 'and' — but this optimizer does not remove them. It lowercases, deletes punctuation and hyphenates spaces, keeping every word; delete stop words from the title yourself before converting if you want a shorter slug."
         - question: Should I change my slugs after publishing?
           answer: Only if absolutely necessary, and always implement a 301 redirect if you do to preserve your SEO authority.
+        - question: "What happens to accented or non-English titles?"
+          answer: "Non-ASCII letters are deleted rather than transliterated, so 'Café Menu' becomes 'caf-menu' and a title written entirely in a non-Latin script can produce an empty slug. Transliterate the title first if you need those letters represented in the URL."
       practical_application: An optimized URL slug is concise, descriptive, and stripped of 'stop words' (and, the, of). Search engines weigh keywords found in the URL heavily. For example, `/how-to-build-a-fast-website-in-react` is diluted and overly long; `/fast-react-website` is highly optimized for semantic indexing.
       code_blueprints:
         - language: javascript
@@ -7735,10 +7781,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: Online Port Scanner Simulation — Security Audit Helper
+      title: "Port Scanner — Check Common Ports on a Host You Own"
       description: Analyze and understand common network ports and their security implications. A visual simulation of how port scanners detect open services on a network.
     content:
-      title: Port Scanner Simulation — Network Security Audit
+      title: "Port Scanner"
       description: Analyze and understand common network ports and their security implications. A visual simulation of how port scanners detect open services on a network.
       keywords:
         - online port scanner local network test
@@ -7761,9 +7807,11 @@ tools:
         - No data collection for maximum privacy
       faq:
         - question: Does this actually scan my server?
-          answer: For security and privacy reasons, this is a simulation tool. Real port scanning requires specific network permissions.
+          answer: "According to the tool's own security notice, yes: the target you enter is sent to this site's server, which attempts real TCP connections to a fixed set of common ports and reports each as open or closed. Only scan hosts you own or are authorised to test, since the attempts originate from wtkpro.site and can trigger firewall alerts on the target."
         - question: Why is port 22 dangerous?
           answer: Port 22 is used for SSH access; if left open with weak passwords, it is a primary target for brute-force attacks.
+        - question: "Which ports are checked, and may I scan any host?"
+          answer: "The port set is fixed server-side (common services) and is not listed or configurable in the interface, and only TCP connections are attempted, so UDP services never show. Scan only hosts you own or have permission to test: connection attempts come from this site's server and may trigger the target's firewall or abuse systems."
       practical_application: Port scanning identifies open network doors on a server. System administrators and penetration testers use tools like Nmap to verify that only essential ports (e.g., 443 for HTTPS, 22 for SSH) are exposed to the public internet, ensuring databases (like Redis on 6379) remain tightly locked behind corporate firewalls.
       code_blueprints:
         - language: bash
@@ -7817,10 +7865,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: JS Obfuscator (Safe Mode) — Protect Client-Side Scripts
+      title: "JS Obfuscator — Wrap JavaScript in Base64 eval(atob(...))"
       description: Make your JavaScript code difficult to read and copy with our safe-mode obfuscator. Protect your intellectual property from simple scraping while maintaining code functionality.
     content:
-      title: JavaScript Obfuscator — Secure Code Protection
+      title: "JavaScript Obfuscator"
       description: Make your JavaScript code difficult to read and copy with our safe-mode obfuscator. Protect your intellectual property from simple scraping while maintaining code functionality.
       keywords:
         - protect javascript code from scraping
@@ -7845,7 +7893,9 @@ tools:
         - question: Does obfuscation make my code 100% secure?
           answer: No. Obfuscation is a deterrent, not a bulletproof security measure. Expert developers can still reverse-engineer it.
         - question: Will it slow down my website?
-          answer: In 'Safe Mode', the performance impact is negligible.
+          answer: "The wrapper adds a Base64 decode and an eval on every load and makes the file about a third larger, which also defeats minification gains and source maps. More importantly, eval is blocked by a strict Content Security Policy without 'unsafe-eval'. For production code, minify instead; this wrapper only hides source from a casual glance and is trivially reversible with atob."
+        - question: "How easily can the original code be recovered?"
+          answer: "Instantly. The output is eval(atob('...')) where the string is plain Base64 of your source; decoding it with atob or any Base64 decoder returns the exact original code. It deters only casual viewing and must never be used to hide API keys or secrets in client-side code."
       practical_application: JavaScript cannot be truly encrypted because the browser must read it to execute it. However, obfuscation transforms readable code into a highly complex, unreadable matrix of arbitrary variables and anti-debugging traps. This is heavily utilized in anti-cheat systems, DRM video players, and proprietary enterprise algorithms.
       code_blueprints:
         - language: javascript
@@ -8458,10 +8508,10 @@ tools:
         - visual
       processing: client-side
     meta:
-      title: Visual Code Diff Checker — Compare Snippets Side-by-Side
+      title: "Code Diff Checker — Compare Code Line by Line"
       description: Identify changes between two versions of code or text. Our visual diff tool provides side-by-side comparison with clear highlighting for additions and deletions.
     content:
-      title: Code Diff Checker — Compare Text and Code Snippets
+      title: "Code Diff Checker"
       description: Reviewing code changes manually is highly error-prone and inefficient. The Myers diff algorithm—the same mathematical foundation used natively by Git—allows developers to spot microscopic changes in vast configuration files, such as a single misplaced comma in a 5,000-line JSON payload. By providing a client-side visual representation of diffs, engineers can securely compare proprietary API keys, secrets, or unreleased source code without pushing them to external version control systems.
       keywords:
         - visual code diff tool
@@ -8484,9 +8534,11 @@ tools:
         - Zero-lag processing for large snippets
       faq:
         - question: Is my proprietary source code sent to a server to compute the diff?
-          answer: No. The entire Myers diff algorithm runs locally via Web Workers inside your browser. No strings, configuration files, or proprietary logic are ever transmitted across the network.
+          answer: "No. The comparison runs in your browser with no network request — but it is a simple positional line-by-line comparison, not a Myers diff in a Web Worker. Line 5 of the original is compared with line 5 of the modified text, so inserting a line shifts everything after it into apparent changes."
         - question: Can I switch between side-by-side and inline unified views?
-          answer: Yes, the interface supports both viewing modes. Side-by-side is generally preferred for desktop displays to compare massive files, while the unified view mimics standard terminal Git diffs and is highly optimized for mobile screens.
+          answer: "No. The inputs sit side by side, but the result is a single inline list with removed lines in red and added lines in green; there is no side-by-side result view, no unified-diff export and no word-level highlighting within a changed line."
+        - question: "Why does one inserted line mark everything as changed?"
+          answer: "Lines are compared by position, not aligned by content. Inserting a line at the top shifts every later line down one position, so each position now holds different text and is shown as a removal plus an addition. For aligned diffs of large files, use git diff or a dedicated diff tool."
       practical_application: Visual code diffing is fundamental to version control operations. Before committing code to a production branch, engineers must analyze the diff to ensure no hardcoded API keys, debug statements, or unintended architectural regressions are introduced during a complex merge resolution.
       code_blueprints:
         - language: bash
@@ -8540,10 +8592,10 @@ tools:
         - html
       processing: client-side
     meta:
-      title: HTML Entity Encoder/Decoder — Securely Escape Characters
+      title: "HTML Entities Encoder & Decoder — Numeric Character References"
       description: Prepare your code for the web by encoding special characters into HTML entities. Our secure tool handles escaping for XSS prevention and documentation snippets.
     content:
-      title: HTML Entity Tool — Encode and Decode HTML Characters
+      title: "HTML Entities Encoder & Decoder"
       description: Cross-Site Scripting (XSS) remains one of the most critical security vulnerabilities in modern web applications. If an application reflects un-encoded user input directly into the HTML DOM, attackers can inject malicious JavaScript. Strict HTML entity encoding sanitizes these inputs by neutralizing execution contexts. This tool allows security engineers and developers to instantly verify how their application's WAF (Web Application Firewall) or sanitization logic should encode dangerous payloads.
       keywords:
         - html entity encoder online
@@ -8568,7 +8620,9 @@ tools:
         - question: Does encoding protect against all forms of Cross-Site Scripting (XSS)?
           answer: HTML Entity encoding protects against standard reflected and stored XSS when data is inserted directly into HTML body contexts. However, if data is inserted into JavaScript variables, CSS styles, or URL attributes, you must use specialized encoding (like URL Encoding or JS Escaping) to guarantee safety.
         - question: What is the difference between named entities and numeric entities?
-          answer: Named entities use readable text (like `&copy;` for the copyright symbol), while numeric entities use the exact Unicode decimal or hex value (like `&#169;`). Modern browsers seamlessly parse both formats perfectly.
+          answer: "Named entities use a readable name such as &copy;, while numeric references use the Unicode code point, such as &#169; for the same character. This encoder always emits decimal numeric references and only for <, >, & and characters U+00A0 to U+9999 — quotes and emoji pass through unchanged — while the decoder resolves both named and numeric forms."
+        - question: "Are quotes and emoji encoded?"
+          answer: "No. Only <, >, & and characters from U+00A0 to U+9999 become numeric references; single and double quotes and emoji above that range pass through unchanged. The output is therefore not safe inside a quoted attribute value — use the HTML entity encoder for attribute contexts."
       practical_application: Encoding HTML entities is a strict requirement for rendering code snippets or displaying special characters (like © or ™) in web pages. It ensures the browser renders the mathematical symbol instead of attempting to parse it as an HTML DOM node, completely neutralizing Cross-Site Scripting (XSS) threats.
       code_blueprints:
         - language: html
@@ -9394,10 +9448,10 @@ tools:
         - visual-tree
       processing: client-side
     meta:
-      title: Webhook Payload Visualizer — Debug API Data Online
+      title: "Webhook Payload Visualizer — Pretty-Print Webhook JSON"
       description: Visualize and inspect incoming Webhook payloads from services like Stripe, GitHub, and Shopify. A professional utility for debugging complex JSON data structures visually.
     content:
-      title: Webhook Visualizer — Professional API Debugging
+      title: "Webhook Payload Visualizer"
       description: Visualize and inspect incoming Webhook payloads from services like Stripe, GitHub, and Shopify. A professional utility for debugging complex JSON data structures visually.
       keywords:
         - test webhook payloads online
@@ -9423,6 +9477,8 @@ tools:
           answer: This tool is for *visualizing* payloads. For a live receiving endpoint, use services like Hookdeck or Webhook.site.
         - question: Is my data private?
           answer: Yes. All visualization happens in your browser; your payload data is never stored on our servers.
+        - question: "Does it verify webhook signatures or headers?"
+          answer: "No. It only pretty-prints the JSON body you paste, with two-space indentation, and reports JSON syntax errors. Signature verification (such as Stripe's or GitHub's HMAC headers), timestamps and replay checks must happen in your own endpoint code; nothing is received or stored here."
       practical_application: Webhooks allow systems (like Stripe, GitHub, or Shopify) to push real-time event data to your server. A webhook visualizer acts as an intermediate tunneling inspector (similar to Ngrok), capturing the exact JSON payload, HTTP headers, and HMAC signatures so engineers can write their backend parsing logic accurately.
       code_blueprints:
         - language: javascript
@@ -9480,10 +9536,10 @@ tools:
         - table
       processing: client-side
     meta:
-      title: LocalStorage Auditor — Inspect Browser Data Online
+      title: "LocalStorage Auditor — Count This Site's Storage Keys and Size"
       description: Inspect and manage your browser's LocalStorage and SessionStorage. A professional utility for visualizing data usage, debugging web apps, and cleaning up persistent storage.
     content:
-      title: Storage Auditor — Professional Web Storage Debugger
+      title: "LocalStorage Auditor"
       description: Modern Single Page Applications (SPAs) heavily abuse LocalStorage to cache API responses, JWT tokens, and user preferences. Because LocalStorage is strictly synchronous, reading or writing massive string payloads blocks the main JavaScript thread, directly destroying Interaction to Next Paint (INP) scores. A dedicated storage auditor allows frontend engineers to identify and purge zombie data, optimize caching layers, and migrate heavy binary data to the asynchronous IndexedDB API.
       keywords:
         - inspect browser local storage online
@@ -9509,6 +9565,8 @@ tools:
           answer: LocalStorage operates synchronously on the main thread. If you attempt to stringify and save a massive 2MB JSON object, the entire browser tab will visually freeze until the disk-write completes, leading to horrible user experiences.
         - question: Is it safe to store authentication tokens (JWT) in LocalStorage?
           answer: It is highly discouraged. LocalStorage is fully accessible via JavaScript, making your tokens vulnerable to Cross-Site Scripting (XSS) attacks. For maximum security, JWTs should be stored in HTTP-Only, secure cookies.
+        - question: "Whose storage does it inspect, and can I delete entries?"
+          answer: "Only this site's origin (wtkpro.site) in your current browser profile — browsers isolate localStorage per origin, so other websites' data is invisible here. It shows key counts and an estimated localStorage size only; key names and values are not displayed and there are no delete controls. Use DevTools' Application panel to inspect or clear entries."
       practical_application: Modern web applications frequently leak sensitive data (JWT tokens, PII) into LocalStorage and SessionStorage. Because these storage mechanisms are accessible via JavaScript, they are highly vulnerable to Cross-Site Scripting (XSS). Auditing storage ensures that sensitive tokens are moved to HttpOnly, Secure cookies instead.
       code_blueprints:
         - language: javascript
@@ -9650,10 +9708,10 @@ tools:
         - pdf
       processing: server-side
     meta:
-      title: Site Audit Pro — Technical SEO & Performance Analyzer 2026
+      title: "Site Audit Demo — Sample SEO and Performance Report (Simulation)"
       description: Analyze your website's technical SEO, performance, and accessibility instantly. Get actionable insights to improve Google rankings and Core Web Vitals with our professional auditor.
     content:
-      title: Site Audit Pro — Comprehensive Technical SEO Analyzer
+      title: "Site Audit Pro (Simulation Demo)"
       description: Analyze your website's technical SEO, performance, and accessibility instantly. Get actionable insights to improve Google rankings and Core Web Vitals with our professional auditor.
       keywords:
         - site audit pro
@@ -9678,7 +9736,9 @@ tools:
         - question: What are Core Web Vitals?
           answer: Core Web Vitals are a set of specific factors that Google considers important in a webpage's overall user experience, including loading speed, interactivity, and visual stability.
         - question: Is this audit as detailed as PageSpeed Insights?
-          answer: Yes, we utilize similar engine components to provide a professional-grade audit focusing on technical SEO and performance.
+          answer: "No — this page is a simulation. It fetches nothing and returns the same sample report (score 84) for every input, so none of its figures measure your site. For a real audit use PageSpeed Insights or Lighthouse, and use this site's individual checkers (canonical, headings, DOM, redirects) for the specific items they genuinely fetch or parse."
+        - question: "Why does every site get the same score?"
+          answer: "Because the report is a hardcoded sample: score 84 with the same category scores and pass/warn/fail items for any non-empty input, shown after a two-second pause. The URL is never fetched. Use PageSpeed Insights for measured performance and this site's canonical, heading and DOM checkers for real per-item results."
       practical_application: A comprehensive SEO Site Audit goes beyond meta tags. It involves crawling the DOM to identify broken 404 internal links, missing `alt` attributes on images, and analyzing the text-to-HTML ratio. Fixing these technical debt issues clears the path for Googlebot to allocate maximum crawl budget to your money pages.
       code_blueprints:
         - language: javascript
@@ -10188,7 +10248,7 @@ tools:
         - txt
       processing: server-side
     content:
-      title: Broken Link Checker — Technical SEO Auditor
+      title: "Broken Link Checker (Simulation)"
       description: Scan your website for dead links and 404 errors. Improve your search rankings and user experience by identifying broken paths instantly.
       entity_definition: |
         The Broken Link Checker is a foundational Technical SEO utility designed for webmasters, content marketers, and SEO specialists. Dead links (404 errors) severely degrade user experience, interrupt the flow of PageRank (link equity), and signal to search engines like Google that a website is poorly maintained. This tool acts as an automated auditor, rapidly scanning a given webpage to extract every internal and external hyperlink, verifying their HTTP status codes to ensure your website architecture remains pristine.
@@ -10206,11 +10266,13 @@ tools:
         - Exportable reports for integration into broader SEO audit workflows.
       faq:
         - question: Why are broken links bad for SEO?
-          answer: Search engines like Google use 'spiders' to crawl websites by following links. If they encounter a 404 dead end, the crawl stops, and 'link equity' (ranking power) is wasted. Furthermore, a high volume of broken links indicates to Google that the site is abandoned, which can lower your overall domain authority.
+          answer: "Broken links waste crawl budget, strand visitors on 404 pages and signal poor maintenance, which is why they are worth fixing. Note this page is a simulation: it does not crawl your site or fetch any link, so its 404/503 rows are invented examples, not findings about your pages."
         - question: What is the difference between a 301 and a 302 redirect?
-          answer: A 301 is a 'Permanent Redirect'. It tells Google to transfer 100% of the SEO ranking power from the old link to the new link. A 302 is a 'Temporary Redirect', which tells Google to keep the old link indexed because the change is not permanent. Using 302s accidentally is a massive SEO mistake.
+          answer: "A 301 is permanent: search engines eventually index the target URL instead of the old one. A 302 is temporary: the old URL stays indexed. Using a 302 for a permanent move can delay or prevent the new URL taking over in the index, so match the status to your intent — the 301 row in this tool's sample results is illustrative only, since no links are actually checked here."
         - question: Can this tool crawl my entire website at once?
-          answer: This specific tool is designed for deep, single-page audits (e.g., checking a specific massive blog post or a complex homepage). To crawl an entire domain (thousands of pages), you should use a dedicated desktop spider like Screaming Frog or Sitebulb.
+          answer: "It does not crawl at all: single mode returns the same six invented rows for any input, and bulk mode assigns random statuses to the URLs you paste. To audit a whole site, use a desktop crawler such as Screaming Frog or Sitebulb, or check individual URLs with this site's redirect chain checker, which does fetch server-side."
+        - question: "Why do the results change or always show broken links?"
+          answer: "Because they are simulated. Single mode always lists the same six invented rows (including a 404 and a 503) built from your input, and bulk mode randomises each status, so re-running gives different answers. No URL is fetched; use a real crawler or the redirect chain checker for actual link status."
       practical_application: A single broken link (404 Not Found) destroys user trust and heavily penalizes a page's SEO ranking. Because modern websites dynamically load content via React or Vue, standard static crawlers fail to see the links. A robust checker must execute JavaScript and trace hrefs recursively.
       code_blueprints:
         - language: javascript
@@ -10226,7 +10288,7 @@ tools:
               }
             }
     meta:
-      title: Broken Link Checker — Technical SEO Auditor
+      title: "Broken Link Checker Demo — Simulated Link Status Results"
       description: Scan your website for dead links and 404 errors. Improve your search rankings and user experience by identifying broken paths instantly.
     seo:
       title: Broken Link Checker — Find 404 Errors
@@ -10354,7 +10416,7 @@ tools:
         - text
       processing: client-side
     content:
-      title: PDF to Text Extractor — Secure Local Data Extraction
+      title: "PDF to Text Extractor (Demo Placeholder)"
       description: Safely extract text from PDF files without uploading them to a server. Ideal for developers and researchers handling sensitive documents.
       entity_definition: |
         The PDF to Text Extractor is a privacy-first document parsing utility engineered for developers, researchers, and legal professionals. The Portable Document Format (PDF) is notoriously difficult to scrape because it acts as an absolute-positioned drawing canvas rather than a semantic text document (like HTML). This tool bridges that gap by delving into the PDF's binary stream, algorithmically extracting the raw text primitives, and flattening them into a clean, searchable, and copy-pasteable string—all while keeping your sensitive documents strictly on your local machine.
@@ -10372,11 +10434,13 @@ tools:
         - Clean, raw text export ready for terminal utilities, code editors, or AI prompting.
       faq:
         - question: Why does the extracted text sometimes look messy?
-          answer: PDFs do not use structural elements like 'paragraphs' or 'tables'. They simply place individual letters at exact coordinates on a page. Our algorithm guesses where sentences begin and end based on the physical distance between letters, which can sometimes result in strange line breaks or messy table formatting.
+          answer: "In this demo placeholder it is not your text at all: the component never reads the PDF and shows the same hard-coded sample report for every file. Real PDF extraction does produce messy ordering because PDFs position glyphs by coordinates rather than paragraphs, but that is not what is happening here — do not use this output as extracted content."
         - question: Can it extract text from images or scanned documents?
-          answer: No. If a PDF is simply a scanned photograph of a piece of paper, there is no underlying text data for this tool to extract. To read text from an image, you must use an Optical Character Recognition (OCR) tool.
+          answer: "No — and currently it cannot extract text from any PDF, scanned or born-digital. There is no PDF parser or OCR in the component; choosing a file only triggers a delay and a fixed sample. Use a real PDF text extractor (and OCR for scans) until this tool is implemented."
         - question: Is it safe to extract text from confidential legal documents?
-          answer: Yes. This tool was specifically designed for privacy. Unlike 'free' online PDF converters that secretly upload your files to their servers, our extraction engine runs entirely in your local browser. Your data is completely safe and never transmitted.
+          answer: "Your file is not uploaded, but only because it is never read: the component checks the file type, waits, and displays a hard-coded sample. That makes this page safe to open with a confidential file selected, but useless for extracting it — and the sample output must never be mistaken for your document's contents."
+        - question: "When will real extraction work?"
+          answer: "Not in the current build: there is no PDF parser, text-layer reader or OCR in the component, and the Download button has no handler. Until it is implemented, treat the page as a UI placeholder and extract text with a desktop tool or a library such as PDF.js in your own code."
       practical_application: Legal tech and automated accounting software rely heavily on parsing PDFs. However, standard PDFs are binary files that require complex font mapping. Utilizing PDF.js in the browser allows for client-side Optical Character Recognition (OCR) and text extraction without sending sensitive tax documents to a remote server.
       code_blueprints:
         - language: javascript
@@ -10392,7 +10456,7 @@ tools:
               return textContent.items.map(item => item.str).join(' ');
             }
     meta:
-      title: PDF to Text Extractor — Secure Local Data Extraction
+      title: "PDF to Text Extractor — Demo Placeholder (No Extraction Yet)"
       description: Safely extract text from PDF files without uploading them to a server. Ideal for developers and researchers handling sensitive documents.
     seo:
       title: PDF to Text Extractor — Parse Documents Online
@@ -10432,7 +10496,7 @@ tools:
         - audio
       processing: client-side
     content:
-      title: Text to Speech Pro — Accessible Content Tool
+      title: "Text to Speech Reader"
       description: Convert any text into high-quality audio using native browser speech synthesis. Support for multiple languages and natural voices.
       entity_definition: |
         The Text to Speech (TTS) Engine is a versatile web accessibility utility designed for content consumers, language learners, and QA testers. Often, reading massive blocks of text on a screen causes severe eye strain, or users may have visual impairments that require assistive technologies. This tool translates raw text into natural-sounding spoken audio directly in your browser. It allows you to consume articles, essays, or code documentation auditorily, providing granular control over the voice actor, playback speed, and pitch.
@@ -10450,11 +10514,13 @@ tools:
         - 100% offline, client-side execution ensures your unreleased content remains completely private.
       faq:
         - question: Why do the voices sound different on my phone vs. my laptop?
-          answer: This tool does not use its own server-side AI voices. Instead, it securely hooks into your device's native text-to-speech engine. Apple iOS, Android, macOS, and Windows all have their own proprietary, pre-installed voice sets. Therefore, the exact same tool will sound different depending on the device you are currently using.
+          answer: "The tool has no voices of its own; it lists whatever speechSynthesis voices your browser and operating system provide, so the same text sounds different on iOS, Android, macOS and Windows, and some browsers offer additional network voices. Rate (0.5-2x) and pitch (0-2) are adjustable, but there is no pause control or audio download."
         - question: Is my text uploaded to generate the audio?
-          answer: No. The text-to-speech generation occurs entirely locally on your device's hardware. Your text is never transmitted over the internet, making it safe to listen to confidential emails or proprietary documents.
+          answer: "This component does not upload your text anywhere; it hands it to the browser's speechSynthesis. The caveat is the voice itself: some browsers (notably Chrome's non-local voices) synthesize speech on the provider's servers, so for confidential text pick a voice marked local/on-device, or check your browser's voice list first."
         - question: Can I download the audio as an MP3?
           answer: Currently, browsers do not natively support exporting the `SpeechSynthesis` audio stream to a downloadable file. The API is strictly designed for real-time playback. If you need an MP3 file, you must use a cloud-based TTS service.
+        - question: "Can I pause or download the speech?"
+          answer: "Neither. Controls are Synthesize Speech and Stop Playback only (Stop cancels the utterance), and browsers do not expose the speechSynthesis audio stream for MP3 export. For a downloadable file you need a server-side TTS service; for pausing, split long text into chunks and play them one at a time."
       practical_application: Web Accessibility (A11y) goes beyond screen readers. Providing an integrated Text-to-Speech (TTS) engine using the browser's native SpeechSynthesis API drastically improves UX for users with dyslexia, visual impairments, or simply those who prefer consuming long-form content via audio.
       code_blueprints:
         - language: javascript
@@ -10471,7 +10537,7 @@ tools:
               window.speechSynthesis.speak(utterance);
             }
     meta:
-      title: Text to Speech Pro — Accessible Content Tool
+      title: "Text to Speech Online — Read Text Aloud in Your Browser"
       description: Convert any text into high-quality audio using native browser speech synthesis. Support for multiple languages and natural voices.
     seo:
       title: Text to Speech Engine — AI Voice Generator
@@ -10516,10 +10582,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: JS Evaluator Online — Secure JavaScript Sandbox & Tester
+      title: "JavaScript Evaluator Online — Run JS and See Console Output"
       description: Evaluate and test JavaScript code in a secure, sandboxed environment. Real-time console logs, execution timing, and performance metrics, 100% client-side.
     content:
-      title: JS Evaluator — Interactive JavaScript Sandbox & Console
+      title: "JavaScript Evaluator & Console"
       description: Evaluate and test JavaScript code in a secure, sandboxed environment. Real-time console logs, execution timing, and performance metrics, 100% client-side.
       keywords:
         - js evaluator
@@ -10542,9 +10608,11 @@ tools:
         - Code templates for common developer algorithms
       faq:
         - question: Is it safe to run proprietary code here?
-          answer: Yes, 100%. All compilation and execution are completed inside your local web browser context. Absolutely zero code leaves your device.
+          answer: "Your code is not sent to our server by this component, but it is not sandboxed either: it runs with new Function inside this page, with full access to the DOM, localStorage and fetch. Only run code you wrote or trust, and never paste a snippet from an untrusted source — it could act as you on this site. An infinite loop will freeze the tab."
         - question: Does it support modern ES6+ syntax?
-          answer: Yes! The compiler uses your browser's native JavaScript engine, supporting modern features like async/await, arrow functions, destructuring, and ES modules.
+          answer: "It uses your browser's JavaScript engine, so arrow functions, destructuring, classes, template literals and async functions work. Import/export statements and top-level await do not (the code is wrapped in a function body), async results are not awaited, and only console.log/warn/error/info are captured — console.table and friends are undefined."
+        - question: "Why did my async code return {}?"
+          answer: "The snippet runs synchronously inside a function and the return value is displayed immediately; a Promise JSON-stringifies to {}. Log results inside .then() instead, and remember import/export and top-level await are syntax errors in this wrapper."
       practical_application: Evaluating arbitrary user JavaScript is incredibly dangerous. Using `eval()` exposes the entire DOM and global Window object to malicious injection (XSS). A secure evaluator must execute the code inside an isolated Web Worker or an iframe sandbox, entirely decoupled from the main thread.
       code_blueprints:
         - language: javascript
@@ -10852,10 +10920,10 @@ tools:
         - csv
       processing: client-side
     meta:
-      title: Random User Profile Generator — Create Mock Data Online
+      title: "Random User Generator — One Mock Profile as JSON"
       description: Generate realistic fake user profiles, including names, emails, addresses, phones, and passwords instantly. Perfect for developer database seeding.
     content:
-      title: Random User Profile Generator — Create Mock Data Online
+      title: "Random User Profile Generator"
       description: Generate realistic fake user profiles, including names, emails, addresses, phones, and passwords instantly. Perfect for developer database seeding.
       keywords:
         - random user generator
@@ -10877,9 +10945,11 @@ tools:
         - Completely client-side generation
       faq:
         - question: Are these profiles from real people?
-          answer: No. All generated data is completely synthetic and randomly compiled. Any resemblance to real individuals is purely coincidental.
+          answer: "No, but they are also not drawn from a large dataset: there are five hard-coded name/city pairs (Alice Smith/London through Ethan Hunt/Sydney, some of them fictional characters), an example.com email derived from the name, and a random 555-style phone number. Repeats are expected; this is placeholder data for mockups, not database seeding at scale."
         - question: Can I use this commercially?
-          answer: Yes. The generated datasets are 100% free and open for use in commercial development and testing.
+          answer: "The generated name/email/phone/city fields are trivial placeholder data you can use in tests and mockups. Two cautions: the avatar image is loaded from i.pravatar.cc, whose terms govern that image, and five repeating identities will not pass as realistic production seed data — use a faker library for bulk datasets."
+        - question: "Can I generate many users at once or export CSV?"
+          answer: "No. One profile is generated per click from five hard-coded name/city pairs, and the only export is Copy JSON Identity for that single profile. For bulk seed data use a faker library in your own code; note the avatar image loads from i.pravatar.cc each time."
       practical_application: When designing UI layouts in Figma or populating staging databases, developers need realistic, structurally valid dummy data (names, emails, avatars). Generating diverse, statistically accurate user profiles ensures that UI components (like deep-nested dropdowns) don't break when rendering unexpectedly long names or foreign character sets.
       code_blueprints:
         - language: javascript
@@ -10937,10 +11007,10 @@ tools:
         - svg
       processing: client-side
     meta:
-      title: Online Barcode Generator — Create EAN, UPC & Code 128 Labels
+      title: "Barcode Generator — Code 128, EAN-13, UPC & Code 39 PNG"
       description: Create industry standard barcodes online. Support for Code 128, EAN-13, UPC-A, and Code 39. Adjust sizing and download as PNG or SVG.
     content:
-      title: Online Barcode Generator — Create EAN, UPC & Code 128 Labels
+      title: "Online Barcode Generator"
       description: Create industry standard barcodes online. Support for Code 128, EAN-13, UPC-A, and Code 39. Adjust sizing and download as PNG or SVG.
       keywords:
         - barcode generator online
@@ -10964,7 +11034,9 @@ tools:
         - question: What barcode format should I use for retail?
           answer: For standard retail items, use UPC-A (mainly in North America) or EAN-13 (international). For internal tracking or arbitrary letters, Code 128 is highly recommended.
         - question: Does the generator validate barcode checksums?
-          answer: Yes. For formats like EAN-13 and UPC-A that require check digits, the tool automatically calculates and appends the check character.
+          answer: "For EAN-13 and UPC, JsBarcode calculates the check digit from 12 (EAN) or 11 (UPC) digits and rejects an incorrect full-length value. The catch is feedback: invalid input only logs 'Invalid barcode data' to the browser console and leaves the previous barcode on screen, so check the printed number under the bars before downloading the PNG."
+        - question: "Why did nothing change when I typed a new value?"
+          answer: "The barcode only redraws when you click Generate Barcode, and invalid values for the symbology (letters in EAN/UPC, wrong digit count, unsupported Code 39 characters) fail silently, leaving the old barcode and PNG in place. Check the number printed under the bars matches your input before downloading."
       practical_application: 1D Barcodes (like Code 128 or UPC-A) are the backbone of logistics and retail Point of Sale (POS) systems. Generating barcodes dynamically in the browser using SVG or Canvas allows E-commerce platforms to render printable shipping labels and digital event tickets without relying on expensive third-party APIs.
       code_blueprints:
         - language: javascript
@@ -11105,10 +11177,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: Domain Age & Expiry Checker — Technical WHOIS SEO Tool
+      title: "Domain Age Checker — Registration & Expiry Dates via WHOIS"
       description: Check the age, registration date, and expiration timeline of any domain. Essential utility for technical SEO competitive analysis.
     content:
-      title: Domain Age & Expiry Checker — Technical WHOIS SEO Tool
+      title: "Domain Age & Expiry Checker"
       description: Check the age, registration date, and expiration timeline of any domain. Essential utility for technical SEO competitive analysis.
       keywords:
         - domain age checker
@@ -11130,9 +11202,11 @@ tools:
         - No registration or lookup limits
       faq:
         - question: Does domain age affect Google rankings?
-          answer: Directly, age is not a primary ranking factor, but historical stability and link accumulation over time correlate heavily with top rankings.
+          answer: "Google has said domain age itself is not a ranking factor; older domains often rank because of accumulated links, content and history, which a re-registered expired domain does not automatically keep. Treat this checker as registration-history information, not an authority or ranking score."
         - question: Is WHOIS data accurate?
-          answer: Yes. The age checker queries standard public registrar databases to get verified registration timelines.
+          answer: "The dates come from a WHOIS lookup performed by this site's /api/whois endpoint, so the domain you enter is sent to wtkpro.site. Registry creation/expiry dates are usually reliable for gTLDs, but privacy redaction, some ccTLDs and recently registered or transferred domains can return missing or surprising dates; age is then a calendar subtraction from the creation date, not proof of continuous ownership."
+        - question: "Can I check many domains at once?"
+          answer: "Yes, bulk mode takes one domain per line and checks them sequentially through /api/whois, showing age and creation date per card as results arrive. There is no list-size cap in the component, so long lists are slow and may hit upstream WHOIS rate limits; expiry and registrar only appear in single-domain mode."
       practical_application: Domain age is a heavily debated SEO ranking factor. Newly registered domains are often placed in the 'Google Sandbox' to prevent spam networks from ranking immediately. Analyzing the WHOIS creation date helps SEO specialists estimate how much authority a domain has accumulated and evaluate the historical value of an expired domain auction.
       code_blueprints:
         - language: javascript
@@ -11353,10 +11427,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: HTTP Request & Response Headers Inspector — Network Diagnostic
+      title: "HTTP Headers Inspector — Demo Placeholder (Sample Headers Only)"
       description: Parse, inspect, and audit raw HTTP headers. Extract security policies, cache rules, CORS configurations, and cookies instantly inside your browser.
     content:
-      title: HTTP Request & Response Headers Inspector — Network Diagnostic
+      title: "HTTP Headers Inspector (Demo Placeholder)"
       description: Parse, inspect, and audit raw HTTP headers. Extract security policies, cache rules, CORS configurations, and cookies instantly inside your browser.
       keywords:
         - http headers inspector
@@ -11378,9 +11452,11 @@ tools:
         - 100% free and runs locally in your browser memory
       faq:
         - question: Why does it say my CSP is missing?
-          answer: If your server does not explicitly send the Content-Security-Policy header in the response, browsers cannot block unauthorized scripts, leaving the page vulnerable to XSS.
+          answer: "It cannot say that about your site: this is a demo placeholder that never fetches your URL or parses pasted headers, and always shows the same sample header set — which includes a Content-Security-Policy, HSTS and other headers. For a real check, inspect the response in browser DevTools or send the request with the API Endpoint Verifier."
         - question: Does this tool proxy my requests?
-          answer: No. The tool parses headers that you paste directly into the interface, protecting your session cookies and API tokens from server interceptions.
+          answer: "No request is made at all. The entered URL is not validated or fetched; after a delay the page displays hard-coded sample headers (Vercel/Next.js, fixed ETag and dates) in both single and bulk mode. Nothing about the result describes the site you entered."
+        - question: "How can I check a site's real headers today?"
+          answer: "Use your browser DevTools Network tab (select the document request, read Response Headers), curl -I from a terminal, or this site's API Endpoint Verifier, which makes a real proxied request and lists response headers. This inspector page currently shows a fixed sample for every input."
       practical_application: 'Inspecting HTTP response headers is crucial for debugging caching issues (like stale Cloudflare responses) and verifying security policies. For example, ensuring `X-Frame-Options: DENY` is present protects against Clickjacking attacks, while checking `Strict-Transport-Security` guarantees HSTS enforcement.'
       code_blueprints:
         - language: bash
@@ -11433,10 +11509,10 @@ tools:
         - txt
       processing: client-side
     meta:
-      title: Responsive Mobile Screen Checker Pro — Viewport Simulator
+      title: "Responsive Checker — Preview a URL at Mobile, Tablet & Desktop Widths"
       description: Test your website responsiveness online. View your layout across standard mobile, tablet, and desktop viewports instantly. Secure and free.
     content:
-      title: Responsive Mobile Screen Checker Pro — Viewport Simulator
+      title: "Responsive Viewport Checker"
       description: Test your website responsiveness online. View your layout across standard mobile, tablet, and desktop viewports instantly. Secure and free.
       keywords:
         - responsive checker pro
@@ -11458,9 +11534,11 @@ tools:
         - Fully client-side rendering
       faq:
         - question: Why won't my site load in the checker?
-          answer: 'If your website sends a "X-Frame-Options: SAMEORIGIN" security header, browsers will block the iframe from loading it inside third-party pages. You can test local files by running the tool directly.'
+          answer: "Most likely your site forbids framing with X-Frame-Options or a CSP frame-ancestors directive, and the browser refuses to render it in the iframe; this tool has no proxy or screenshot fallback. Bare domains are forced to https://, so http-only staging or localhost servers need the full URL, and the framed site loads directly in your browser and can set cookies."
         - question: Does it simulate actual mobile hardware?
-          answer: It simulates the screen dimensions and user-agent scaling. It does not emulate mobile operating systems or specific rendering engines.
+          answer: "No. It loads the live URL in an iframe at 375x667, 768x1024 or 1280x800 CSS pixels in your own browser. There is no user-agent switching, touch emulation, device pixel ratio, mobile browser chrome or network throttling, and on a narrow screen the frame is capped at 100% width, so the desktop preview may be narrower than 1280px."
+        - question: "Which viewport sizes are available?"
+          answer: "Three fixed sizes: Mobile 375x667, Tablet 768x1024 and Desktop 1280x800, applied to an iframe. There are no custom dimensions, rotation, device presets or screenshots, and the frame is capped at the page width, so verify exact breakpoints in browser device emulation as well."
       practical_application: Relying strictly on Chrome DevTools isn't enough to verify complex CSS grids and flexbox layouts. A dedicated responsive checker allows developers to simulate rendering on explicit dimensions (e.g., an iPhone SE at 375px or a 4K monitor at 3840px) to catch overflowing elements before they trigger Mobile Usability warnings in Google Search Console.
       code_blueprints:
         - language: css
@@ -11519,10 +11597,10 @@ tools:
         - png
       processing: client-side
     meta:
-      title: Color Blindness Simulator — Web Accessibility UI Tool
+      title: "Color Blindness Simulator — Deuteranopia, Protanopia & Tritanopia Image Preview"
       description: Test how your designs and color choices appear to users with different forms of color blindness (Deuteranopia, Protanopia, Tritanopia). Secure and free.
     content:
-      title: Color Blindness Simulator — Web Accessibility UI Tool
+      title: "Color Blindness Simulator"
       description: Test how your designs and color choices appear to users with different forms of color blindness (Deuteranopia, Protanopia, Tritanopia). Secure and free.
       keywords:
         - color blind simulator
@@ -11544,9 +11622,11 @@ tools:
         - 100% private and runs offline inside your browser
       faq:
         - question: What is the most common form of color blindness?
-          answer: Deuteranopia (red-green blindness) is by far the most common, affecting approximately 6-8% of the male population.
+          answer: "Red-green deficiency is the most common family, affecting roughly 8% of men and 0.5% of women of Northern European descent, but most of those people have deuteranomaly (reduced green sensitivity), not complete deuteranopia. This simulator shows the complete-dichromacy matrices plus grayscale; anomalous trichromacy, the milder and more common case, is not included."
         - question: How can I make my site readable without changing colors?
           answer: Add clear visual labels, symbols, or underlines to links and errors so users do not have to rely on color vision alone to navigate the layout.
+        - question: "Can I test a website URL or a colour palette instead of an image?"
+          answer: "No, the input is a single uploaded image (read locally, never uploaded) and the filtered preview cannot be downloaded. Screenshot your UI or chart and upload that; for palette-level decisions use the colour contrast checker and add labels/patterns so meaning does not rely on colour alone."
       practical_application: Approximately 8% of men have some form of color vision deficiency (CVD). Designing UI elements that rely solely on color to convey meaning (like red for errors or green for success) makes the application unusable for them. Simulating Deuteranopia (green-blind) or Protanopia (red-blind) ensures you add secondary visual indicators (like icons or underlines).
       code_blueprints:
         - language: css
@@ -11603,10 +11683,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: HTML Image Alt Text Auditor — Technical SEO Image Tool
+      title: "Alt Text Auditor — Find Missing or Weak Image Alt in HTML"
       description: Scan your HTML code instantly to find images with missing, empty, or redundant alt text. Essential for technical SEO audits and Web accessibility.
     content:
-      title: HTML Image Alt Text Auditor — Technical SEO Image Tool
+      title: "HTML Image Alt Text Auditor"
       description: Scan your HTML code instantly to find images with missing, empty, or redundant alt text. Essential for technical SEO audits and Web accessibility.
       keywords:
         - image alt text auditor
@@ -11628,9 +11708,11 @@ tools:
         - Runs locally protecting private source code paths
       faq:
         - question: Why does Google care about Alt text?
-          answer: Google cannot "see" image content as humans do. It relies heavily on alt description text to index images correctly in Google Images and contextual search paths.
+          answer: "Alt text is primarily an accessibility requirement (WCAG 1.1.1): it is what screen readers announce instead of the image. Search engines also use it as one signal for image understanding and image search, but stuffing keywords into alt harms both. This auditor only checks presence, emptiness, length over 125 characters and redundant prefixes — it cannot judge whether the text describes the image."
         - question: Should purely decorative images have alt text?
-          answer: Decorative images should have an empty alt tag (alt="") so screen readers know to skip them instead of reading out the raw image filename.
+          answer: "Decorative images should have an empty alt attribute (alt=\"\") so assistive technology skips them. Note this auditor still flags every empty alt as a warning ('Use only for decorative images'), so an empty-alt warning on a decorative image is expected and can be ignored once you have confirmed the image conveys no information."
+        - question: "Does it fetch my page or check images added by JavaScript?"
+          answer: "No. It parses only the HTML you paste (bulk mode splits snippets on ---) and checks img elements in that markup. Images injected by scripts, CSS backgrounds, svg role=img and input type=image are missed, and alt quality beyond presence/length/prefix is not judged."
       practical_application: Missing or generic `alt` attributes (`alt="image"`) severely harm accessibility for screen readers and eliminate the chance of ranking in Google Image Search. An auditor scans the DOM to identify decorative images that should have `alt=""` and informational images that require descriptive context.
       code_blueprints:
         - language: html
@@ -11682,10 +11764,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: Domain Authority & Rank Simulator — Link Building SEO Tool
+      title: "Domain Authority Simulator — Demo Placeholder (Sample Numbers Only)"
       description: Model how adding new backlinks increases your Domain Rating (DR/DA) and search footprint. Simulate competitive link strategies securely online.
     content:
-      title: Domain Authority & Rank Simulator — Link Building SEO Tool
+      title: "Domain Authority Simulator (Demo Placeholder)"
       description: Model how adding new backlinks increases your Domain Rating (DR/DA) and search footprint. Simulate competitive link strategies securely online.
       keywords:
         - domain authority simulator
@@ -11707,9 +11789,11 @@ tools:
         - Runs instantly with no registrations or credits needed
       faq:
         - question: Is Domain Authority a Google ranking factor?
-          answer: No. "Domain Authority" (Moz) and "Domain Rating" (Ahrefs) are third-party metrics that approximate link profile strength. Google does not use these metrics, though they correlate highly with rankings because Google heavily values quality backlinks.
+          answer: "Correct that Google does not use Moz DA or Ahrefs DR, and this demo does not measure either: the numbers shown are a fixed sample, identical for a brand-new domain and an established one. Do not use them for outreach, valuation or reporting; check Search Console and a real backlink index instead."
         - question: How is domain rating calculated?
-          answer: It is calculated on a logarithmic scale based on the quantity and unique quality of referring domains linking to a website.
+          answer: "Not by this page: it returns the same hard-coded sample (score 68, 12.4K backlinks, 45K traffic) for every domain, with no lookup and no backlink inputs. Real Domain Rating (Ahrefs) and Domain Authority (Moz) are proprietary scores computed from those companies' link indexes on logarithmic-style scales; neither can be reproduced from a domain name alone here."
+        - question: "What should I use instead for link-profile data?"
+          answer: "Google Search Console for your own site's links and queries, plus a real backlink index (Ahrefs, Moz, Semrush) for competitor referring domains. This page's score, backlinks, traffic and competitors are a fixed sample and must not be quoted as measurements."
       practical_application: Domain Authority (DA) is an aggregated metric predicting how well a website will rank. While Google doesn't use DA directly, calculating your backlink profile (DoFollow vs NoFollow) and referring domains against a competitor helps SEO strategists understand the 'link gap' required to overtake them in the SERPs.
       code_blueprints:
         - language: html
@@ -11763,10 +11847,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: CSS/JS Browser Compatibility Checker — wtkpro online
+      title: "Browser Compatibility Checker — 5 Web Features Across Chrome, Safari, Firefox & Edge"
       description: Verify if your modern CSS and JavaScript features are supported in Chrome, Firefox, Safari, and Edge. Clean offline features compatibility check.
     content:
-      title: CSS/JS Browser Compatibility Checker — wtkpro online
+      title: "Browser Compatibility Checker (5 Features)"
       description: Failing to verify API version baselines can lead to critical UI crashes or broken interactions on older mobile devices or long-term support browsers. Integrating a quick compatibility audit allows you to identify exactly where JavaScript polyfills are required, or when to implement safe fallback layouts in your style sheets using native `@supports` feature queries.
       keywords:
         - browser compatibility checker
@@ -11788,9 +11872,11 @@ tools:
         - 100% free and client-side database mapping
       faq:
         - question: What should I do if a styling feature is marked as incompatible with legacy browser bases?
-          answer: You should implement clean structural fallbacks using CSS feature queries (`@supports`). This allows you to apply modern styles to compatible environments while serving simpler, functional rules to older layouts without breaking page usability.
+          answer: "Use progressive enhancement: serve a working fallback first, then layer the feature behind an @supports query (CSS) or feature detection (JS). But check the real support data first — this page only knows five features, gives no versions or caveats (for example SharedArrayBuffer also needs cross-origin isolation headers), and searching anything else returns an empty list."
         - question: How often are the database support tables updated for new engine version rollouts?
-          answer: The platform baseline maps to active monthly specifications. This ensures recent production releases across stable desktop and mobile browser branches are correctly tracked for deployment planning.
+          answer: "They are not updated from any database: the component contains five hard-coded features (WebGPU, SharedArrayBuffer, View Transitions API, CSS Subgrid, Progressive Web Apps) with a supported/partial/unsupported flag per browser and no version numbers. Flags can go stale as browsers ship, and the 'Baseline 2025 / Widely Supported' label printed on every card is decoration, not a measured Baseline status. Verify against MDN browser-compat-data or Can I Use."
+        - question: "Which features does it know about?"
+          answer: "Exactly five: WebGPU, SharedArrayBuffer, View Transitions API, CSS Subgrid and Progressive Web Apps, each with a supported/partial/unsupported flag for Chrome, Safari, Firefox and Edge and no version numbers. Anything else searches to an empty list; use MDN or Can I Use for real coverage."
       practical_application: Modern web APIs (like WebBluetooth, CSS Subgrid, or native nested CSS) are not universally supported. Deploying them without checking CanIUse matrices or providing polyfills will break the application for users on legacy Safari or older Android WebView devices.
       code_blueprints:
         - language: javascript
@@ -11847,10 +11933,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: RAG Context Optimizer — Strip Tokens & Save API Costs
+      title: "RAG Context Optimizer — Strip HTML & Whitespace, Count GPT-4o Tokens"
       description: Minify raw text and HTML for Retrieval-Augmented Generation (RAG) pipelines. Strip whitespace, newlines, and Markdown to save LLM token costs.
     content:
-      title: RAG Context Optimizer
+      title: "RAG Context Optimizer"
       description: Minify raw text and HTML for Retrieval-Augmented Generation (RAG) pipelines. Strip whitespace, newlines, and Markdown to save LLM token costs.
       keywords:
         - rag context optimizer
@@ -11871,9 +11957,11 @@ tools:
         - Professional Monaco Editor for handling massive text blocks
       faq:
         - question: Does stripping whitespace ruin the LLM's understanding?
-          answer: Surprisingly, no. Modern LLMs like GPT-4 and Claude 3 are incredibly resilient to minified text and missing punctuation. Compressing whitespace allows you to fit significantly more actual data into the same context window.
+          answer: "It can. Collapsing spaces is usually harmless, but this tool's toggles also remove all line breaks and strip tags/markdown with regexes, which destroys code indentation, tables, lists and link URLs, and leaves script/style text behind. Test retrieval quality on your own corpus before minifying production context, and keep structure-bearing documents unminified."
         - question: Is my proprietary context data sent to a server?
-          answer: Absolutely not. The Monaco Editor, regex processing, and `js-tiktoken` tokenizer run entirely within your browser's local sandbox.
+          answer: "The regex minification and GPT-4o token counting (js-tiktoken) run in your browser and this component does not upload your text. The caveat is the editor: both panes are Monaco (@monaco-editor/react) with no local loader configured, so editor code may load from the library's default CDN when the page opens."
+        - question: "Which model's tokens and price are used?"
+          answer: "Counts use the GPT-4o tokenizer via js-tiktoken and savings are priced at a hard-coded $5 per million input tokens, whatever model you actually run. Other models tokenize differently, and the output only updates when you click Minify Context."
       practical_application: Retrieval-Augmented Generation (RAG) feeds private data into LLMs. If your vector database chunks are too small, the LLM loses context; if they are too large, you exceed the token context window. Optimizing chunk size and semantic overlap is critical for building AI chatbots that don't hallucinate.
       code_blueprints:
         - language: python
@@ -11929,10 +12017,10 @@ tools:
         - number
       processing: client-side
     meta:
-      title: LLM Token Calculator & Cost Estimator (Tiktoken)
+      title: "LLM Token Calculator — GPT Token Counts & Estimated API Cost"
       description: Calculate exact token counts and API costs for your large language model prompts before sending them to OpenAI or Anthropic. 100% secure client-side processing.
     content:
-      title: Prompt Token Calculator & API Cost Estimator
+      title: "Prompt Token Calculator & API Cost Estimator"
       description: Calculate exact token counts and API costs for your large language model prompts before sending them to OpenAI or Anthropic. 100% secure client-side processing.
       keywords:
         - token calculator
@@ -11953,9 +12041,11 @@ tools:
         - 100% client-side processing (your prompts never leave your browser)
       faq:
         - question: Is my prompt data sent to a server?
-          answer: No. The token encoding library runs entirely within your browser's JavaScript engine. Your proprietary prompts are completely secure.
+          answer: "This component does not send your prompt to OpenAI, Anthropic or Google; counting runs locally with js-tiktoken. Two caveats: the Monaco editor may load from a CDN, and for Claude/Gemini selections the count is an approximation using the GPT-4o tokenizer, not those providers' tokenizers, so exact billing counts can differ."
         - question: How many words is one token?
-          answer: As a general rule of thumb, 1 token is roughly equivalent to 4 characters or 0.75 words of standard English text.
+          answer: "For English prose, roughly 0.75 words per token (about 4 characters) is a usable rule of thumb, but code, JSON, URLs and non-English text tokenize much less efficiently. This calculator counts only the pasted input text at hard-coded per-million prices; chat-format overhead, system prompts, tools, images and output tokens are not included."
+        - question: "Why does the cost show $0.0000 for short prompts?"
+          answer: "Cost is tokens/1,000,000 x the hard-coded per-million price, rounded to 4 decimals, so a 2-token prompt at $5/1M is $0.00001 and displays as $0.0000. Multiply the token count by your provider's current price for budgeting, and remember output tokens and chat overhead are excluded."
       practical_application: OpenAI and Anthropic APIs charge based on token count, not character count. A single token is roughly 4 English characters. Calculating tokens locally using a library like Tiktoken before firing the API request prevents developers from accidentally blowing through their API budget on massive unoptimized prompts.
       code_blueprints:
         - language: javascript
@@ -12009,10 +12099,10 @@ tools:
         - text
       processing: client-side
     meta:
-      title: Kubernetes (K8s) YAML Validator & Linter — Online DevOps Tool
+      title: "Kubernetes YAML Validator — Manifest Checklist & Resource Warnings"
       description: Securely lint and validate your Kubernetes deployment, service, and ingress YAML files online. Detects deprecated apiVersions and missing resource limits.
     content:
-      title: Kubernetes YAML Validator & Linter
+      title: "Kubernetes YAML Validator & Linter"
       description: Securely lint and validate your Kubernetes deployment, service, and ingress YAML files online. Detects deprecated apiVersions and missing resource limits.
       keywords:
         - kubernetes yaml validator
@@ -12034,9 +12124,11 @@ tools:
         - 100% client-side validation for zero-trust enterprise security
       faq:
         - question: Are my cluster configurations sent to a server?
-          answer: No. Enterprise security is our top priority. The validation logic runs entirely within your browser's local sandbox, meaning your private cluster configurations and secrets are never transmitted.
+          answer: "This component parses the YAML locally with js-yaml and makes no network request with your manifest. That covers this tool's code, not browser extensions or anything else on the page, so still avoid pasting live secrets into any web page; the check itself is a short checklist, not schema validation against a cluster."
         - question: Why is it warning me about missing resource limits?
           answer: Deploying pods without strict CPU and memory `requests` and `limits` is a Kubernetes anti-pattern. It can lead to noisy neighbor problems or node exhaustion, which is why our linter flags it as a warning.
+        - question: "Does a green result mean kubectl apply will succeed?"
+          answer: "No. Green means the short checklist found nothing: apiVersion/kind/metadata.name present, no listed deprecated apiVersion, and resources set on Deployment/Pod/StatefulSet containers. Schema errors, wrong types, selector mismatches and admission-policy rejections are not checked; use kubeconform or kubectl apply --dry-run=server for that."
       practical_application: Kubernetes (K8s) is entirely declarative via YAML manifests. A single indentation error or an outdated API version (`apps/v1beta1` instead of `apps/v1`) will cause the `kubectl apply` command to fail. Validating K8s YAML locally prevents broken deployments from ever reaching the production cluster.
       code_blueprints:
         - language: yaml
@@ -12096,10 +12188,10 @@ tools:
         - json
       processing: client-side
     meta:
-      title: AWS IAM Policy Generator — Visual JSON Builder
+      title: "AWS IAM Policy Generator — Build Policy JSON from Statements"
       description: Generate perfectly formatted AWS IAM JSON policies with our visual builder. Ensure least-privilege security for S3, EC2, DynamoDB, and Lambda.
     content:
-      title: AWS IAM Policy Generator
+      title: "AWS IAM Policy Generator"
       description: Generate perfectly formatted AWS IAM JSON policies with our visual builder. Ensure least-privilege security for S3, EC2, DynamoDB, and Lambda.
       keywords:
         - aws iam policy generator
@@ -12120,9 +12212,11 @@ tools:
         - Automatic normalization of single vs array strings
       faq:
         - question: Can I use this for AWS S3 bucket policies?
-          answer: 'Yes. The generated JSON uses the standard AWS Policy format (`Version: 2012-10-17`), which is fully compatible with IAM Users, Roles, and inline S3 Bucket Policies.'
+          answer: "Not on its own. The builder emits Version, Effect, Action and Resource only; a bucket (resource-based) policy also requires a Principal element, which this tool cannot add. The output suits identity-based policies for users/roles as a starting draft, and actions/ARNs are not validated — run IAM Access Analyzer policy checks before deploying."
         - question: How do I specify multiple actions?
-          answer: Simply type them as a comma-separated list (e.g., `s3:GetObject, s3:ListBucket`). The generator will automatically format them into a valid JSON array.
+          answer: "Type them comma-separated (s3:GetObject, s3:ListBucket) and they become a JSON array; a single action or resource is emitted as a plain string instead of a one-item array. There is no action catalogue or typo checking, and Condition, Sid and Principal elements cannot be expressed."
+        - question: "Does it check for overly broad permissions?"
+          answer: "No. Wildcard actions/resources, typos and bucket-vs-object ARN mistakes are emitted verbatim, and there is no Condition, Sid or Principal support. Review with IAM Access Analyzer policy checks and least-privilege guidance before attaching the policy."
       practical_application: AWS Identity and Access Management (IAM) requires strict adherence to the Principle of Least Privilege. Hardcoding broad `s3:*` permissions is a massive security risk. Generating precise JSON policies (e.g., allowing `s3:GetObject` only on a specific bucket ARN) prevents catastrophic data breaches if an EC2 instance is compromised.
       code_blueprints:
         - language: json
@@ -12179,10 +12273,10 @@ tools:
         - yaml
       processing: client-side
     meta:
-      title: Cron to Kubernetes CronJob Converter — DevOps YAML Generator
+      title: "Cron to Kubernetes CronJob Converter — Generate batch/v1 YAML"
       description: Quickly convert standard Linux cron expressions into production-ready Kubernetes batch/v1 CronJob YAML manifests. Perfect for DevOps engineers.
     content:
-      title: Cron to Kubernetes CronJob Generator
+      title: "Cron to Kubernetes CronJob Generator"
       description: Quickly convert standard Linux cron expressions into production-ready Kubernetes batch/v1 CronJob YAML manifests. Perfect for DevOps engineers.
       keywords:
         - cron to k8s
@@ -12205,7 +12299,9 @@ tools:
         - question: Does Kubernetes support the 6-field cron expression?
           answer: No. Unlike some Linux distributions or Node.js libraries that support a 6th field for 'seconds', Kubernetes strictly requires the standard 5-field format (`Minute Hour DayOfMonth Month DayOfWeek`).
         - question: What restart policy is generated?
-          answer: 'The generated manifest defaults to `restartPolicy: OnFailure`, which is the best practice for CronJobs to ensure transient failures are retried without infinitely looping crashed pods.'
+          answer: "The template always emits restartPolicy: OnFailure, concurrencyPolicy: Forbid, successful/failed history limits of 3/1 and fixed resources (64Mi/50m requests, 128Mi/100m limits). Those are starting defaults, not a production review: only the 5-field count is validated, values like 99 99 99 99 99 pass, and there is no timeZone support."
+        - question: "In which timezone does the generated CronJob run?"
+          answer: "The manifest sets no spec.timeZone, so the schedule is interpreted in the kube-controller-manager's timezone (often UTC). Add timeZone yourself if the job must follow local time, and double-check field values — only the count of five fields is validated here."
       practical_application: Translating Linux crontabs directly into Kubernetes `CronJob` manifests is essential for migrating legacy monolithic architectures into containerized microservices. A Kubernetes CronJob requires strict definitions for `concurrencyPolicy` (e.g., Forbid) and `successfulJobsHistoryLimit` to prevent Docker container bloat and cluster node exhaustion.
       code_blueprints:
         - language: yaml
@@ -12533,17 +12629,19 @@ tools:
     technical:
       processing: client-side
     meta:
-      title: Compliance Audit Logger | WebToolkit Pro Enterprise
+      title: "Local Audit Log Viewer — View & Export Tool Activity as JSON"
       description: Securely view and export all offline interactions with sensitive utilities. Zero PII is logged.
     content:
-      title: Local Compliance Audit Log
+      title: "Local Compliance Audit Log"
       description: Engineering compliance is a critical requirement for enterprise software, where tracking 'who did what, and when' is mandatory. Constructing audit trails client-side prevents sensitive internal operations from being leaked to third-party logging APIs. By formatting and validating event ledgers offline, you guarantee that PII (Personally Identifiable Information) and PHI (Protected Health Information) remain strictly within your local environment while still producing auditor-ready documentation.
       how_it_works: This utility leverages the browser's local File API and memory buffering to construct immutable audit logs. It securely ingests JSON or CSV event arrays, automatically applying cryptographic timestamping and SHA-256 hashing to each row to ensure data integrity. The compiled ledger is then formatted according to strict SOC2 and HIPAA logging standards and exported directly back to your local filesystem.
       faq:
         - question: Does this logger meet strict SOC2 compliance standards?
-          answer: Yes, the generated output enforces immutable timestamps, user attribution fields, and cryptographic row-hashing, which are the fundamental structural requirements for SOC2 and ISO 27001 audit trails.
+          answer: "No. This page views, exports and clears log entries held by the app's audit context; it adds no user attribution, signing, hash chaining or tamper evidence, and the whole log can be cleared from the browser with no confirmation. It is a convenience history of tool activity on this site, not a SOC 2, HIPAA or ISO 27001 audit trail — keep regulated records in your actual compliance system."
         - question: Are my internal compliance records transmitted to any analytics services?
-          answer: No. The WebToolkit Pro architecture runs completely offline within your browser tab. Your data is processed entirely in local memory, guaranteeing absolute privacy for sensitive compliance records.
+          answer: "This component itself only renders entries from the in-app audit context and downloads them as JSON on export; it makes no analytics call. What is recorded, where it persists and what the details field contains are decided by the logging tools and context provider, not this page, so a blanket 'zero PII' guarantee cannot be verified from here."
+        - question: "Where do the log entries come from?"
+          answer: "From other tools on this site that record activity into the app's audit context (the empty state suggests the Password Entropy Tester). This page only lists timestamp/tool/action/status/details, exports them as JSON, or clears them; it does not ingest external log files."
       practical_application: Enterprise compliance (SOC2, HIPAA) strictly requires comprehensive audit logs for all data mutations. An audit logger structures events explicitly (Who, What, When, Where) into JSON Lines (JSONL), making it easy to stream into SIEM (Security Information and Event Management) platforms like Splunk or Datadog.
       code_blueprints:
         - language: json
@@ -12590,10 +12688,10 @@ tools:
         - webp
       processing: client-side
     meta:
-      title: EXIF Metadata Viewer & Stripper | Free Offline Privacy Tool
+      title: "EXIF Metadata Viewer & Stripper — View GPS and Camera Tags, Download Clean Copy"
       description: View hidden EXIF data (GPS location, camera model) in your photos. Instantly strip and remove all metadata locally in your browser for 100% privacy.
     content:
-      title: EXIF Metadata Viewer & Privacy Stripper
+      title: "EXIF Metadata Viewer & Metadata Stripper"
       description: Every photo you take with your smartphone contains hidden EXIF data, including exact GPS coordinates, timestamps, and device serial numbers. Use this zero-knowledge tool to securely view and permanently delete that metadata before sharing your photos online.
       keywords:
         - exiftool online
@@ -12616,11 +12714,13 @@ tools:
         - 'Drag and Drop Support: Works instantly with JPG, WEBP, and PNG files.'
       faq:
         - question: Is it safe to use online EXIF tools?
-          answer: 'Most online EXIF tools require you to upload your image to their server. If the photo contains sensitive GPS data, you are actively exposing your location to a third party. Our tool is different: it runs entirely within your browser''s memory, ensuring absolute privacy.'
+          answer: "This component parses the file locally with exifr and strips via canvas, without uploading the photo. Still check the filename before sharing (it is kept, with -stripped added), and note only TIFF/EXIF/GPS/XMP tags are displayed — 'No EXIF data found' does not prove a file has no other metadata, though the canvas copy drops metadata regardless."
         - question: Why do photos have EXIF data?
           answer: Cameras and smartphones embed EXIF (Exchangeable Image File Format) data to help organize photos. It includes the date/time, camera settings (aperture, ISO), and often the exact GPS coordinates where the photo was taken so your phone can map them.
         - question: Does stripping EXIF data reduce image quality?
-          answer: Stripping EXIF data simply removes the text-based metadata headers from the file. However, because our tool repaints the image using an HTML5 Canvas to ensure a complete wipe, the image is re-encoded. We default to a 100% quality target to ensure no visible loss of fidelity.
+          answer: "It re-encodes the image: the photo is redrawn on a canvas and exported at quality 1.0, which for JPEG still recompresses pixels rather than losslessly removing header segments, and animation/transparency/ICC behaviour depends on format and browser. The metadata (EXIF/GPS/XMP) does not carry into the copy, and your original file is untouched."
+        - question: "Which metadata is shown, and what does stripping remove?"
+          answer: "TIFF, EXIF, GPS and XMP tags parsed by exifr are listed (ICC profiles are skipped), with a warning when latitude/longitude are present. Stripping redraws the pixels on a canvas and re-encodes, so metadata segments do not carry over, at the cost of re-compression and possible animation/transparency loss."
       technical_specs:
         - label: Engine
           value: Client-Side EXIFR
@@ -12676,10 +12776,10 @@ tools:
     technical:
       processing: server-side
     meta:
-      title: API Endpoint Verifier & REST Client
+      title: "API Endpoint Tester — REST Client via Server Proxy"
       description: A secure, browser-based REST API client to construct HTTP requests, test endpoints, and inspect responses instantly.
     content:
-      title: API Endpoint Verifier
+      title: "API Endpoint Verifier"
       description: Testing APIs and debugging HTTP responses shouldn't require downloading heavy desktop applications like Postman or Insomnia. This lightweight, browser-based API Endpoint Verifier provides a complete testing suite directly in your browser. Construct complex GET, POST, PUT, and DELETE requests, append custom HTTP headers, inject JSON payloads, and instantly inspect the server's response. Featuring a secure serverless proxy, it easily bypasses browser CORS restrictions allowing you to ping any public API endpoint.
       how_it_works: The tool uses a secure serverless Edge proxy to execute your HTTP request. This bypasses the browser's restrictive CORS policies, returning the raw headers, status codes, and timing metrics directly to your screen.
       keywords:
@@ -12689,9 +12789,11 @@ tools:
         - test api endpoint
       faq:
         - question: How does this bypass CORS errors?
-          answer: Browsers block cross-origin requests by default. We route your request through our secure Next.js backend proxy, which executes the fetch natively and streams the exact result back to your browser.
+          answer: "The browser never calls the target directly; it posts the request description to this site's /api/proxy-request endpoint, and the server makes the HTTP request, so browser CORS rules do not apply. The trade-offs are that your headers/body pass through our server, timing is measured server-side, and there are no auth helpers, environments, form-data uploads or request history."
         - question: Is my request data logged?
-          answer: No. Our proxy executes the request in-memory and immediately discards the payload. We do not store your headers, API keys, or JSON bodies.
+          answer: "That cannot be verified from this page, and you should assume the proxy can see everything you send: the URL, headers (including Authorization/API keys) and body are posted to wtkpro.site's /api/proxy-request, which forwards them to the target from the server's IP. Use test credentials, not production secrets, and expect localhost/intranet and IP-allowlisted endpoints to fail."
+        - question: "Can it reach localhost or IP-allowlisted APIs?"
+          answer: "Generally no: requests originate from this site's server proxy, not your machine, so localhost/intranet targets are unreachable and allowlists see the server's IP. It suits public APIs with test credentials; use a desktop client for private endpoints and production secrets."
       practical_application: API endpoints fail for hundreds of reasons (Expired SSL, CORS policy blocking, Rate Limiting HTTP 429). An automated endpoint verifier rigorously tests the `OPTIONS` preflight request and validates strict HTTP status codes, alerting DevOps engineers the millisecond an external dependency goes offline.
       code_blueprints:
         - language: javascript
