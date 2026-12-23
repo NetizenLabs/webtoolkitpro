@@ -82,6 +82,7 @@ Machine-readable summary:
   "agent_auth": {
     "skill": "https://wtkpro.site/auth.md",
     "register_uri": "https://wtkpro.site/auth.md",
+    "claim_uri": "https://wtkpro.site/auth.md",
     "identity_types_supported": ["anonymous"],
     "anonymous": {
       "credential_types_supported": ["none"],
