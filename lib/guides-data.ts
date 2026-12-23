@@ -1081,7 +1081,7 @@ export const GUIDES_DATA: GuideCluster[] = [
       'Deployment shapes: Docker Compose, Nginx reverse proxy, Kubernetes manifests',
       'Edge computing: anycast, V8 isolates vs containers, CAP and eventual consistency'
     ],
-    articleSlugs: ['docker-compose-generator-tutorial', 'nginx-config-generator-reverse-proxy', 'kubernetes-yaml-validator-guide'],
+    articleSlugs: ['docker-compose-generator-tutorial', 'nginx-config-generator-reverse-proxy', 'kubernetes-yaml-validator-guide', 'dns-propagation-how-long-check'],
     toolSlugs: ['docker-compose-gen', 'dockerfile-generator', 'nginx-generator', 'k8s-yaml-validator', 'cron-to-k8s'],
     leadAnswer: 'Start with a modular monolith and split services only where independent scaling or deployment is worth the network cost. Microservices buy fault isolation and autonomous deploys, but every boundary adds distributed transactions, tracing and operational overhead. The same trade-off runs through deployment: Docker Compose for one host, Kubernetes for many, Nginx in front either way, and edge runtimes when distance to the user is the bottleneck.',
     author: 'Abu Sufyan',
@@ -1175,6 +1175,119 @@ export const GUIDES_DATA: GuideCluster[] = [
       { q: 'How do I change permalinks without breaking links?', a: 'Add server-level 301 redirect rules mapping each old URL pattern to the new one (for example stripping date segments in .htaccess), switch the setting, then test old post, page and archive URLs and watch Search Console 404s for missed patterns.' },
       { q: 'How do I export WordPress posts to CSV without a plugin?', a: 'Fetch /wp-json/wp/v2/posts?per_page=100, loop through pages using the X-WP-TotalPages header, flatten each post to a row (title.rendered becomes the title column), and convert the JSON to CSV. A client-side converter keeps the data on your machine.' },
       { q: 'How do I authenticate WordPress REST API requests?', a: 'Create an application password under Users, Profile, Application Passwords (WordPress 5.6+) and send it with Basic Auth over HTTPS. Each application gets its own revocable password; never use the main account password or expose keys in public JavaScript.' }
+    ]
+  },
+  {
+    slug: 'frontend',
+    title: 'Frontend Rendering & Build Tools Guide',
+    description: 'Server-first vs client rendering, Next.js vs Vite, bundlers and hydration, and AI-assisted development workflows with rules files and ignore lists.',
+    metaTitle: 'Frontend Guide — Rendering, Next.js vs Vite & AI Workflow',
+    metaDescription: 'Choose server-first or client rendering, Next.js or Vite, and set up AI coding assistants with project rules and ignore files that keep secrets out of context.',
+    lastUpdated: '2026-12-23',
+    icon: 'Layout',
+    whatYouWillLearn: [
+      'Rendering models compared: CSR, SSR, SSG, ISR and partial prerendering',
+      'Next.js vs Vite: framework vs build tool, and when each wins',
+      'Hydration cost and why shipping less JavaScript fixes INP',
+      'AI-assisted development setup: rules files, ignore lists, review discipline'
+    ],
+    articleSlugs: ['nextjs-vs-vite-comparison'],
+    toolSlugs: ['js-minifier', 'css-formatter-minifier', 'html-beautifier', 'meta-tag-generator'],
+    leadAnswer: 'Render on the server (or at build time) everything that is the same for every visitor, and ship client JavaScript only for the parts that are genuinely interactive. Next.js is a full framework with server rendering, routing and data fetching built in; Vite is a fast build tool and dev server for single-page apps. Choose Next.js when SEO, first paint or server data matter, Vite when the app lives behind a login and interactivity is the product.',
+    author: 'Abu Sufyan',
+    sources: ['Next.js documentation (nextjs.org)', 'Vite documentation (vite.dev)', 'web.dev: Rendering on the Web', 'MDN: Hydration'],
+    sections: [
+      { heading: 'Rendering models: where the HTML is made', body: [
+        'Client-side rendering (CSR) ships an empty shell plus JavaScript; the browser fetches data and builds the page. It is simple to host and fine behind a login, but first paint waits on the bundle and crawlers see less content. Server-side rendering (SSR) builds HTML per request, so content arrives readable and indexable, at the cost of server work on every hit. Static generation (SSG) builds HTML once at deploy time — fastest and cheapest — and incremental static regeneration (ISR) refreshes individual pages in the background after a revalidation window.',
+        'Partial prerendering splits the difference: a static shell streams instantly while dynamic holes (cart, personalization, live data) fill in from the server. The practical rule is per-route, not per-app: marketing and content pages static or server-rendered, dashboards client-rendered, and anything personalized isolated so it does not force the whole page dynamic.',
+      ]},
+      { heading: 'Hydration: the hidden cost of server HTML', body: [
+        'Server-rendered React still ships JavaScript to attach event handlers — hydration. Until it finishes, the page looks ready but does not respond, and a large bundle blocks the main thread, which is exactly what the INP metric punishes. Server components and islands architectures cut this by rendering non-interactive parts to HTML with zero client JavaScript and hydrating only interactive islands.',
+        'Measure before optimizing: check how much JavaScript a route ships, split code per route, lazy-load below-the-fold widgets, and prefer native elements (details, dialog, form) over JavaScript reimplementations. Minifying and compressing help transfer size; not shipping the code at all helps more.',
+      ]},
+      { heading: 'Next.js vs Vite: framework vs build tool', body: [
+        'They solve different layers. Vite is a dev server and bundler: instant startup through native ES modules in development, Rollup-based production builds, and freedom to pick your own router, data layer and hosting. Next.js is a framework on top of React (and its own bundler): file-based routing, server components, SSR/SSG/ISR, API routes and image optimization included, with conventions you follow rather than choices you make.',
+        'Pick Next.js for content, commerce and anything that must rank or paint fast on first visit. Pick Vite for internal tools, dashboards and embedded widgets where a server adds cost without benefit. The linked comparison walks through migration trade-offs in detail; the common mistake is adopting a framework for a login-walled app, or hand-rolling SSR onto a SPA that needed a framework.',
+      ]},
+      { heading: 'AI-assisted development without leaking your codebase', body: [
+        'AI coding assistants (Cursor, Claude, GitHub Copilot and similar) work best with project context: a rules file describing stack, conventions and commands, plus an ignore file excluding secrets, generated output, vendored code and large fixtures from indexing — the same discipline as .gitignore, applied to what the model may read. Keep .env files and credentials out of context entirely; an assistant that cannot see a secret cannot paste it into a suggestion.',
+        'Treat generated code like a fast junior developer: useful drafts, mandatory review. Run the same tests, type checks and linters you would for human code, read diffs before accepting them, and be extra careful with authentication, payments and data-deletion paths. Small, well-scoped prompts with the relevant files named beat whole-repo requests, both for quality and for token cost.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Frontend Decision Cheatsheet',
+      rows: [
+        { key: 'Content / SEO pages', value: 'SSG or SSR — HTML arrives readable and indexable' },
+        { key: 'Login-walled app', value: 'CSR with Vite — interactivity is the product' },
+        { key: 'Mixed static + personal', value: 'Partial prerendering: static shell, dynamic holes' },
+        { key: 'Slow INP', value: 'Ship less JavaScript; hydrate islands, not the page' },
+        { key: 'Next.js', value: 'Framework: routing, SSR/SSG/ISR, server components' },
+        { key: 'Vite', value: 'Build tool: fast dev server, SPA bundling, your choices' },
+        { key: 'AI assistants', value: 'Rules file + ignore secrets; review every diff' }
+      ]
+    },
+    faqs: [
+      { q: 'Should I use Next.js or Vite?', a: 'Next.js if the site needs SEO, fast first paint, or server-side data — it is a full framework with SSR, SSG and routing built in. Vite if you are building a login-walled single-page app or internal tool and want a fast build tool without framework conventions.' },
+      { q: 'What is the difference between SSR, SSG and CSR?', a: 'CSR builds the page in the browser from JavaScript. SSR builds HTML on the server per request. SSG builds HTML once at deploy time. SSG is fastest, SSR handles per-request data, CSR suits interactive apps behind a login.' },
+      { q: 'What is hydration and why does it hurt performance?', a: 'Hydration is the browser running JavaScript to make server-rendered HTML interactive. A large bundle blocks the main thread, so the page looks ready but ignores clicks — measured as poor INP. Server components and islands reduce how much code hydrates.' },
+      { q: 'How do I stop AI coding tools reading my secrets?', a: 'Add an ignore file for the assistant (for example .cursorignore) excluding .env files, credentials, generated output and vendored code, keep secrets in a manager rather than the repo, and review generated diffs before accepting them.' }
+    ]
+  },
+  {
+    slug: 'encoding',
+    title: 'Encoding Guide: Base64, URL & HTML Encoding',
+    description: 'Base64 and Base64URL, percent-encoding for URLs, HTML entities, and hex — what each encoding is for, size overhead, and why encoding is not encryption.',
+    metaTitle: 'Encoding Guide — Base64, URL Encoding & HTML Entities',
+    metaDescription: 'Base64 vs Base64URL, when to percent-encode URLs, HTML entity escaping, and hex encoding explained, with size overhead and safety rules.',
+    lastUpdated: '2026-12-23',
+    icon: 'Binary',
+    whatYouWillLearn: [
+      'How Base64 works: 3 bytes to 4 characters, padding, 33% overhead',
+      'Base64URL differences and why JWTs and URLs use it',
+      'Percent-encoding rules for URL components vs whole URLs',
+      'HTML entity escaping and where it prevents XSS',
+      'Why encoding is not encryption and never protects secrets'
+    ],
+    articleSlugs: ['what-is-base64-encoding'],
+    toolSlugs: ['base64-encoder-decoder', 'url-encoder', 'html-encoder', 'binary-hex-decimal-converter', 'hash-generator'],
+    leadAnswer: 'Encoding rewrites data so it survives a channel that only accepts certain characters: Base64 turns binary into 64 safe ASCII characters at 33% size overhead, percent-encoding escapes reserved characters in URLs, and HTML entities escape markup characters in text. None of it is encryption — anyone can decode it, so never treat encoded data as secret.',
+    author: 'Abu Sufyan',
+    sources: ['RFC 4648 (Base64)', 'RFC 3986 (URI percent-encoding)', 'MDN: encodeURIComponent', 'WHATWG HTML Standard (character references)'],
+    sections: [
+      { heading: 'Base64: binary in a text channel', body: [
+        'Base64 groups input into 3-byte chunks and writes each as four characters from a 64-character alphabet (A-Z, a-z, 0-9, +, /), padding the final group with = when the input is not a multiple of three. Output is therefore about 33% larger than input — the price of fitting binary into email bodies, JSON strings, data URLs and HTTP headers.',
+        'Base64URL (RFC 4648 section 5) swaps + and / for - and _ and usually drops padding, so the result is safe inside URLs and filenames without further escaping. That is the variant JWTs use for header, payload and signature. Decoders should accept both alphabets and missing padding, and reject characters outside the alphabet rather than silently skipping them.',
+      ]},
+      { heading: 'Percent-encoding: URLs have reserved characters', body: [
+        'In a URL, characters like /, ?, #, & and = have structural meaning. Percent-encoding writes any other byte as % followed by two hex digits — a space becomes %20, and non-ASCII text is first encoded as UTF-8 bytes, each percent-encoded. Encode components (a query value, a path segment) with encodeURIComponent; encoding a whole URL with it would escape the :// and break it, while encodeURI leaves structural characters intact and is only for complete URLs.',
+        'Two traps: plus means space only in application/x-www-form-urlencoded query strings, not in path segments; and double-encoding (%2520) happens when an already-encoded value passes through an encoder again — decode once at the boundary, encode once at output.',
+      ]},
+      { heading: 'HTML entities: text that must not become markup', body: [
+        'When user text is inserted into HTML, characters like <, >, & and quotes must be escaped as entities (&lt;, &gt;, &amp;, &quot;) so the browser shows them as text instead of parsing them as tags or attributes. This is the core defense against cross-site scripting in server-rendered pages; frameworks like React escape by default, and the danger returns wherever raw-HTML escape hatches are used.',
+        'Context matters: escaping for HTML text differs from escaping inside an attribute, a script block, or a URL. Use the encoder for the exact context, and never build HTML by string-concatenating untrusted input.',
+      ]},
+      { heading: 'Encoding is not encryption', body: [
+        'Every encoding here is reversible by design with no key: a Base64 blob in a config file, cookie or JWT payload is readable by anyone who copies it. For secrecy use real encryption (AES-GCM with a managed key), for integrity use a hash or HMAC, and for passwords use a password hash such as bcrypt or Argon2 — three different tools for three different jobs.',
+        'Where you encode also matters for privacy: pasting tokens or documents into a server-side decoder uploads them. Client-side tools decode in your browser, so the data never leaves the device. The linked article covers safe Base64 decoding in depth.',
+      ]},
+    ],
+    quickReference: {
+      title: 'Encoding Cheatsheet',
+      rows: [
+        { key: 'Base64', value: 'Binary to ASCII, +33% size, = padding (RFC 4648)' },
+        { key: 'Base64URL', value: '- and _ instead of + and /, padding optional; JWTs, URLs' },
+        { key: 'Percent-encoding', value: '%XX per UTF-8 byte; encode components, not whole URLs' },
+        { key: 'HTML entities', value: '&lt; &gt; &amp; &quot; — text must not become markup' },
+        { key: 'Hex', value: '2 chars per byte, +100% size; hashes, colors, debugging' },
+        { key: 'Secrecy', value: 'Encryption (AES-GCM), never encoding' },
+        { key: 'Passwords', value: 'bcrypt / Argon2 hashing, never Base64' }
+      ]
+    },
+    faqs: [
+      { q: 'Is Base64 encryption?', a: 'No. Base64 is an encoding with no key; anyone can decode it instantly. It makes binary data safe for text channels but provides zero secrecy. Use AES-GCM for encryption and bcrypt or Argon2 for passwords.' },
+      { q: 'Why is Base64 output larger than the input?', a: 'It writes 3 input bytes as 4 ASCII characters, so output grows by about 33%, plus padding. That overhead is the cost of fitting binary into text-only channels like JSON, email and data URLs.' },
+      { q: 'What is the difference between Base64 and Base64URL?', a: 'Base64URL replaces + and / with - and _ and usually omits = padding, making it safe in URLs and filenames. JWTs use Base64URL for all three parts.' },
+      { q: 'When should I use encodeURIComponent vs encodeURI?', a: 'encodeURIComponent for individual values such as a query parameter or path segment — it escapes /, ?, & and =. encodeURI only for a complete URL whose structure must stay intact.' }
     ]
   }
 ]
