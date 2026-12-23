@@ -63,3 +63,31 @@ not own or have permission to test.
 
 Operator: Netizen Labs — https://netizenlabs.online
 Site contact: https://wtkpro.site/contact/
+
+## Agent registration method
+
+Agents register by identifying themselves; there is no account creation
+step and no credential is issued. To "register" for anonymous access:
+
+1. Send requests with a descriptive `User-Agent` naming your agent and
+   operator.
+2. Respect https://wtkpro.site/robots.txt and its Content-Signal line.
+3. Call the public endpoints above with no Authorization header.
+
+Machine-readable summary:
+
+```json
+{
+  "agent_auth": {
+    "skill": "https://wtkpro.site/auth.md",
+    "register_uri": "https://wtkpro.site/auth.md",
+    "identity_types_supported": ["anonymous"],
+    "anonymous": {
+      "credential_types_supported": ["none"],
+      "claim_uri": "https://wtkpro.site/auth.md"
+    },
+    "registration": "anonymous, no account, no credential issued",
+    "credential_use": "none; send no Authorization header"
+  }
+}
+```
