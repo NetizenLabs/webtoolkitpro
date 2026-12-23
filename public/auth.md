@@ -11,8 +11,9 @@ Pro's 160 free developer tools, guides, and public checker APIs.
 ## Registration
 
 No registration is required, and there is no agent registration endpoint.
-WebToolkit Pro has no OAuth authorization server, no user accounts for
-tool use, and no API keys for its public tools. Do not attempt to register
+WebToolkit Pro requires no user account for tool use and no API key for
+its public tools; OAuth discovery metadata is published for agent
+compatibility, but anonymous access needs no credential. Do not attempt to register
 an account or obtain a credential: access is anonymous and public.
 
 - Identity type: anonymous
