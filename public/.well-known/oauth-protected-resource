@@ -1,4 +1,7 @@
 {
   "resource": "https://wtkpro.site",
-  "authorization_servers": []
+  "authorization_servers": ["https://wtkpro.site"],
+  "scopes_supported": ["tools:read", "guides:read", "checkers:run"],
+  "bearer_methods_supported": ["header"],
+  "resource_documentation": "https://wtkpro.site/auth.md"
 }
