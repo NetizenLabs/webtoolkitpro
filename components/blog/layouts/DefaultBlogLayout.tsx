@@ -185,15 +185,11 @@ export default function DefaultBlogLayout({
  </div>
 
  <div className="p-6 bg-[var(--panel)] rounded-[10px] border border-[var(--border)]">
- <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--foreground)]/5 hidden rounded-full translate-x-1/3 -translate-y-1/3 group-hover:bg-[var(--foreground)]/10 transition-colors duration-500" />
- <div className="absolute bottom-0 left-0 w-64 h-64 bg-[var(--foreground)]/5 hidden rounded-full -translate-x-1/3 translate-y-1/3" />
- 
- <div className="relative z-10">
+ <div>
  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
  <div className="flex items-center gap-6">
  <div className="w-12 h-12 rounded-full border border-[var(--border)] bg-[var(--background)] flex items-center justify-center font-medium text-foreground text-[15px] shrink-0">
  {post.author.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
- </div>
  </div>
  <div>
  <h3 className="text-[16px] font-medium text-foreground tracking-[-0.01em] mb-1">{post.author}</h3>
