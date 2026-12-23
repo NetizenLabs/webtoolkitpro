@@ -94,18 +94,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  }
 }
 
-const categoryColors: { [k: string]: string } = {
- 'Tools': 'bg-[var(--foreground)]/10 dark:bg-[var(--foreground)]/10 text-[var(--foreground)] dark:text-[var(--foreground)] border-[var(--foreground)]/20 dark:border-[var(--foreground)]/20',
- 'Tutorials': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
- 'Security': 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800',
- 'SEO': 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800',
- 'CSS': 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800',
- 'Research': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
- 'Engineering': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
- 'Developer Tools': 'bg-[var(--foreground)]/10 dark:bg-[var(--foreground)]/10 text-[var(--foreground)] dark:text-[var(--foreground)] border-[var(--foreground)]/20 dark:border-[var(--foreground)]/20',
- 'SEO Tools': 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800',
- 'Design Tools': 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800',
-}
+const categoryColors: { [k: string]: string } = {}
+// Category chips use the neutral v2 badge-pill (article typography pass).
 
 export default async function BlogPostPage({ params }: Props) {
  const post = await getPostBySlug(params.slug)
