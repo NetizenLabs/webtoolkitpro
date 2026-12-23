@@ -29,3 +29,9 @@ Disallow: /private/
 Sitemap: https://wtkpro.site/sitemap.xml
 Host: https://wtkpro.site
 Content-Signal: ai-train=no, search=yes, ai-input=no
+
+# Agent discovery
+# Auth/registration: https://wtkpro.site/auth.md
+# A2A Agent Card: https://wtkpro.site/.well-known/agent-card.json
+# Web Bot Auth keys: https://wtkpro.site/.well-known/http-message-signatures-directory
+# LLM directory: https://wtkpro.site/llms.txt

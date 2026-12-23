@@ -1,0 +1,13 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "MSHNoVG7o_IX1d6TWBKWqLYgdu7YOrBk4EOZBBz_F8A",
+      "kid": "wtkpro-web-bot-auth-2026-12-23",
+      "use": "sig",
+      "alg": "EdDSA"
+    }
+  ],
+  "purpose": "Web Bot Auth signature verification for requests sent by WebToolkit Pro (wtkpro.site). Public key only; the private key is held by the operator and is never published."
+}
