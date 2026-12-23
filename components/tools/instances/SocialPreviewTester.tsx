@@ -22,7 +22,7 @@ export default function SocialPreviewTester() {
       for (const u of urls) {
         try {
           const target = u.startsWith('http') ? u : `https://${u}`
-          const res = await fetch(`/api/fetch-meta?url=${encodeURIComponent(target)}`)
+          const res = await fetch(`/api/fetch-meta/?url=${encodeURIComponent(target)}`)
           const data = await res.json()
           results.push({ url: target, data: data.error ? null : data, error: data.error })
         } catch(e) {
@@ -33,7 +33,7 @@ export default function SocialPreviewTester() {
     } else {
       try {
         const target = url.startsWith('http') ? url : `https://${url}`
-        const res = await fetch(`/api/fetch-meta?url=${encodeURIComponent(target)}`)
+        const res = await fetch(`/api/fetch-meta/?url=${encodeURIComponent(target)}`)
         const data = await res.json()
         if (data.error) throw new Error(data.error)
         setMetadata({ title: data.title || '', description: data.description || '', image: data.image || '', siteName: data.siteName || new URL(target).hostname, url: target })

@@ -17,7 +17,7 @@ export default function MetaTagGenerator() {
  setFetching(true)
  try {
  const target = fetchUrl.startsWith('http') ? fetchUrl : `https://${fetchUrl}`
- const res = await fetch(`/api/fetch-meta?url=${encodeURIComponent(target)}`)
+ const res = await fetch(`/api/fetch-meta/?url=${encodeURIComponent(target)}`)
  const data = await res.json()
  if (data.error) throw new Error(data.error)
  setTitle(data.title || '')

@@ -27,7 +27,7 @@ export default function QuestionExplorer() {
  setLoading(true)
  
  try {
- const res = await fetch(`/api/question-explorer?keyword=${encodeURIComponent(keyword)}`)
+ const res = await fetch(`/api/question-explorer/?keyword=${encodeURIComponent(keyword)}`)
  const data = await res.json()
  if (data.questions) {
  setQuestions(data.questions)

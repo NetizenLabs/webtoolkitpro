@@ -24,7 +24,7 @@ export default function CanonicalChecker() {
       for (const u of urls) {
         try {
           const targetUrl = u.startsWith('http') ? u : `https://${u}`
-          const res = await fetch(`/api/check-canonical?url=${encodeURIComponent(targetUrl)}`)
+          const res = await fetch(`/api/check-canonical/?url=${encodeURIComponent(targetUrl)}`)
           const data = await res.json()
           results.push({ url: targetUrl, canonical: data.canonical, error: data.error })
         } catch(e) {
@@ -39,7 +39,7 @@ export default function CanonicalChecker() {
 
       try {
         const targetUrl = url.startsWith('http') ? url : `https://${url}`
-        const res = await fetch(`/api/check-canonical?url=${encodeURIComponent(targetUrl)}`)
+        const res = await fetch(`/api/check-canonical/?url=${encodeURIComponent(targetUrl)}`)
         const data = await res.json()
 
         if (data.error) {

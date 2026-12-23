@@ -73,10 +73,12 @@ export default function DefaultBlogLayout({
  <time dateTime={post.date} itemProp="datePublished">
  Published: {formattedDate}
  </time>
+ {formattedLastUpdated !== formattedDate && (<>
  <span className="text-border">•</span>
  <time dateTime={post.lastUpdated} itemProp="dateModified">
  Last Updated: {formattedLastUpdated}
  </time>
+ </>)}
  <span className="text-border">•</span>
  <span itemProp="author" className="text-muted-foreground">{post.author}</span>
  </div>

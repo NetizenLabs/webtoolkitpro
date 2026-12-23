@@ -52,7 +52,7 @@ export default function SitemapValidator() {
       for (const u of urls) {
         try {
           const targetUrl = u.startsWith('http') ? u : `https://${u}`
-          const res = await fetch(`/api/validate-sitemap?url=${encodeURIComponent(targetUrl)}`)
+          const res = await fetch(`/api/validate-sitemap/?url=${encodeURIComponent(targetUrl)}`)
           const data = await res.json()
           
           if (data.error) {
@@ -81,7 +81,7 @@ export default function SitemapValidator() {
 
     try {
       const targetUrl = url.startsWith('http') ? url : `https://${url}`
-      const res = await fetch(`/api/validate-sitemap?url=${encodeURIComponent(targetUrl)}`)
+      const res = await fetch(`/api/validate-sitemap/?url=${encodeURIComponent(targetUrl)}`)
       const data = await res.json()
 
       if (data.error) {

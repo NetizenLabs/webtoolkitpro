@@ -21,7 +21,7 @@ export default function PortScanner() {
       const newResults = []
       for (const d of domains) {
         try {
-          const res = await fetch(`/api/port-scan?target=${encodeURIComponent(d)}`)
+          const res = await fetch(`/api/port-scan/?target=${encodeURIComponent(d)}`)
           const data = await res.json()
           if (data.error) {
             newResults.push({ target: d, error: data.error })
@@ -38,7 +38,7 @@ export default function PortScanner() {
       setError('')
       
       try {
-        const res = await fetch(`/api/port-scan?target=${encodeURIComponent(target)}`)
+        const res = await fetch(`/api/port-scan/?target=${encodeURIComponent(target)}`)
         const data = await res.json()
         if (data.error) throw new Error(data.error)
         setResults(data.results)

@@ -23,7 +23,7 @@ export default function DomainAgeChecker() {
       for (const d of domains) {
         try {
           const cleanDomain = d.replace(/^(?:https?:\/\/)?(?:www\.)?/i, '').split('/')[0];
-          const response = await fetch(`/api/whois?domain=${encodeURIComponent(cleanDomain)}`);
+          const response = await fetch(`/api/whois/?domain=${encodeURIComponent(cleanDomain)}`);
           const data = await response.json();
           if (data.status === 'OK' && data.whois && data.whois.registry_created_date) {
             const createdDate = new Date(data.whois.registry_created_date);
@@ -52,7 +52,7 @@ export default function DomainAgeChecker() {
       setResult(null)
       try {
         const cleanDomain = domain.replace(/^(?:https?:\/\/)?(?:www\.)?/i, '').split('/')[0];
-        const response = await fetch(`/api/whois?domain=${encodeURIComponent(cleanDomain)}`);
+        const response = await fetch(`/api/whois/?domain=${encodeURIComponent(cleanDomain)}`);
         const data = await response.json();
         
         if (data.status === 'OK' && data.whois && data.whois.registry_created_date) {

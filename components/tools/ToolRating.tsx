@@ -25,7 +25,7 @@ export default function ToolRating({ toolName, slug }: ToolRatingProps) {
     localStorage.setItem(`wtkpro_rating_${slug}`, rating.toString())
 
     try {
-      await fetch('/api/rate', {
+      await fetch('/api/rate/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug, toolName, rating })
