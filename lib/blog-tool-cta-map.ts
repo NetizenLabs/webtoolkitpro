@@ -276,13 +276,6 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
   // ── DIFF / TEXT ────────────────────────────────────────────────────────────
 
   // ── AI / MODERN WEB ────────────────────────────────────────────────────────
-  'ai-first-development-2026': {
-    slug: 'prompt-token-calculator',
-    name: 'Prompt Token Calculator',
-    description: 'Count tokens for GPT-4, Claude and Gemini prompts — optimize your AI costs.',
-    emoji: '🤖',
-    badge: 'AI tools',
-  },
   'llms-txt-standard-ai-visibility': {
     slug: 'llms-txt-generator',
     name: 'llms.txt Generator',

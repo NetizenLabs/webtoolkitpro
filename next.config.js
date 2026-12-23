@@ -154,12 +154,12 @@ const nextConfig = {
       },
       {
         source: '/blog/lirr-strike-2026-remote-dev-tools',
-        destination: '/blog/ai-first-development-2026/',
+        destination: '/guides/frontend/',
         permanent: true,
       },
       {
         source: '/blog/lirr-strike-2026-remote-dev-tools/',
-        destination: '/blog/ai-first-development-2026/',
+        destination: '/guides/frontend/',
         permanent: true,
       },
       {
@@ -225,8 +225,8 @@ const nextConfig = {
       { source: '/blog/edge-computing-performance-2026/', destination: '/guides/devops/', permanent: true },
       { source: '/blog/edge-computing-core-web-vitals', destination: '/guides/devops/', permanent: true },
       { source: '/blog/edge-computing-core-web-vitals/', destination: '/guides/devops/', permanent: true },
-      { source: '/blog/server-first-rendering-2026', destination: '/blog/server-first-vs-client-rendering-2026/', permanent: true },
-      { source: '/blog/server-first-rendering-2026/', destination: '/blog/server-first-vs-client-rendering-2026/', permanent: true },
+      { source: '/blog/server-first-rendering-2026', destination: '/guides/frontend/', permanent: true },
+      { source: '/blog/server-first-rendering-2026/', destination: '/guides/frontend/', permanent: true },
       { source: '/blog/cron-expression-examples', destination: '/blog/cron-expression-generator-2026/', permanent: true },
       { source: '/blog/cron-expression-examples/', destination: '/blog/cron-expression-generator-2026/', permanent: true },
       { source: '/blog/llms-txt-generator-guide', destination: '/blog/what-is-llms-txt/', permanent: true },
@@ -477,6 +477,16 @@ const nextConfig = {
       { source: '/blog/wordpress-permalink-structures-compared/', destination: '/guides/wordpress/', permanent: true },
       { source: '/blog/wordpress-rest-api-export-csv', destination: '/guides/wordpress/', permanent: true },
       { source: '/blog/wordpress-rest-api-export-csv/', destination: '/guides/wordpress/', permanent: true },
+
+      // Blog consolidation batch 9: Frontend/Encoding pillars, listicles retired (2026-12-23)
+      { source: '/blog/server-first-vs-client-rendering-2026', destination: '/guides/frontend/', permanent: true },
+      { source: '/blog/server-first-vs-client-rendering-2026/', destination: '/guides/frontend/', permanent: true },
+      { source: '/blog/ai-first-development-2026', destination: '/guides/frontend/', permanent: true },
+      { source: '/blog/ai-first-development-2026/', destination: '/guides/frontend/', permanent: true },
+      { source: '/blog/best-online-wireframe-tools-developers', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/best-online-wireframe-tools-developers/', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/web-tools-2-0-evolution', destination: '/guides/devtools/', permanent: true },
+      { source: '/blog/web-tools-2-0-evolution/', destination: '/guides/devtools/', permanent: true },
 
       {
         source: '/:path*',
