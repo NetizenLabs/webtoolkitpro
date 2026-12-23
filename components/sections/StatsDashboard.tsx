@@ -4,64 +4,64 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Zap, Shield, Clock, Code, BookOpen, Activity } from 'lucide-react'
 
 interface StatItem {
-  label: string
-  value: string
-  numericTarget?: number
-  suffix?: string
-  icon: React.ElementType
-  color: string
-  live?: boolean
+ label: string
+ value: string
+ numericTarget?: number
+ suffix?: string
+ icon: React.ElementType
+ color: string
+ live?: boolean
 }
 
 const statItems: StatItem[] = [
-  { label: 'Tools Live', value: '160', numericTarget: 160, suffix: '', icon: Zap, color: 'text-[#00D4B4]', live: true },
-  { label: 'Data Privacy', value: '100%', numericTarget: 100, suffix: '%', icon: Shield, color: 'text-blue-500' },
-  { label: 'Avg Latency', value: '<1ms', icon: Clock, color: 'text-emerald-500', live: true },
-  { label: 'Open Source', value: 'Verified', icon: Code, color: 'text-purple-500' },
-  { label: 'Blog Posts', value: '30+', numericTarget: 30, suffix: '+', icon: BookOpen, color: 'text-amber-500' },
-  { label: 'Uptime', value: '99.99%', numericTarget: 99, suffix: '.99%', icon: Activity, color: 'text-rose-500', live: true },
+ { label: 'Tools Live', value: '160', numericTarget: 160, suffix: '', icon: Zap, color: 'text-[var(--foreground)]', live: true },
+ { label: 'Data Privacy', value: '100%', numericTarget: 100, suffix: '%', icon: Shield, color: 'text-foreground' },
+ { label: 'Avg Latency', value: '<1ms', icon: Clock, color: 'text-foreground', live: true },
+ { label: 'Open Source', value: 'Verified', icon: Code, color: 'text-foreground' },
+ { label: 'Blog Posts', value: '30+', numericTarget: 30, suffix: '+', icon: BookOpen, color: 'text-amber-500' },
+ { label: 'Uptime', value: '99.99%', numericTarget: 99, suffix: '.99%', icon: Activity, color: 'text-foreground', live: true },
 ]
 
 function StatCard({ stat }: { stat: StatItem }) {
-  const displayValue =
-    stat.numericTarget !== undefined
-      ? `${stat.numericTarget}${stat.suffix ?? ''}`
-      : stat.value
+ const displayValue =
+ stat.numericTarget !== undefined
+ ? `${stat.numericTarget}${stat.suffix ?? ''}`
+ : stat.value
 
-  return (
-    <div className="flex flex-col items-center group relative">
-      {/* Live pulse */}
-      {stat.live && (
-        <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00D4B4] opacity-60" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00D4B4]" />
-        </span>
-      )}
+ return (
+ <div className="flex flex-col items-center group relative">
+ {/* Live pulse */}
+ {stat.live && (
+ <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+ <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--foreground)] opacity-60" />
+ <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[var(--foreground)]" />
+ </span>
+ )}
 
-      <stat.icon className={`w-6 h-6 ${stat.color} mb-2 transition-transform group-hover:scale-110`} />
-      <div className="text-2xl md:text-3xl font-black text-foreground leading-none mb-1 tabular-nums">
-        {displayValue}
-      </div>
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{stat.label}</div>
-    </div>
-  )
+ <stat.icon className={`w-6 h-6 ${stat.color} mb-2 transition-transform group-hover:scale-110`} />
+ <div className="text-2xl md:text-3xl font-semibold text-foreground leading-none mb-1 tabular-nums">
+ {displayValue}
+ </div>
+ <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{stat.label}</div>
+ </div>
+ )
 }
 
 export default function StatsDashboard() {
 
-  return (
-    <section className="py-[var(--space-md)] bg-background border-b border-border relative overflow-hidden">
-      {/* Subtle animated glow strip */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-16 bg-gradient-to-r from-[#00D4B4]/5 via-blue-500/5 to-[#0094FF]/5 blur-3xl rounded-full" />
-      </div>
-      <div className="max-w-5xl mx-auto px-4 relative z-10">
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-6 text-center">
-          {statItems.map((stat) => (
-            <StatCard key={stat.label} stat={stat} />
-          ))}
-        </div>
-      </div>
-    </section>
-  )
+ return (
+ <section className="py-[var(--space-md)] bg-background border-b border-border relative overflow-hidden">
+ {/* Subtle animated glow strip */}
+ <div className="absolute inset-0 pointer-events-none">
+ <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-16 hidden rounded-full" />
+ </div>
+ <div className="max-w-5xl mx-auto px-4 relative z-10">
+ <div className="grid grid-cols-3 md:grid-cols-6 gap-6 text-center">
+ {statItems.map((stat) => (
+ <StatCard key={stat.label} stat={stat} />
+ ))}
+ </div>
+ </div>
+ </section>
+ )
 }
