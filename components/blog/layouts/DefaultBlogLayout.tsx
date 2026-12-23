@@ -1,5 +1,5 @@
 import React from 'react'
-import { ShieldCheck, ChevronRight, Clock, Mail, Terminal } from 'lucide-react'
+import { ChevronRight, Clock, Mail, Terminal } from 'lucide-react'
 import Link from '@/components/ui/NativeLink';
 import RelatedToolsInline from '@/components/blog/RelatedToolsInline'
 import BlogToolCTA from '@/components/blog/BlogToolCTA'
@@ -30,10 +30,10 @@ export default function DefaultBlogLayout({
  return (
  <>
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" precedence="default" />
- <article className="dynamic-padding max-w-5xl mx-auto min-h-screen">
+ <article className="dynamic-padding max-w-[960px] mx-auto min-h-screen px-4 sm:px-6">
  {/* Breadcrumb Navigation */}
- <nav aria-label="Breadcrumb" className="mb-12 pt-12">
- <ol className="flex items-center flex-wrap gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground/60">
+ <nav aria-label="Breadcrumb" className="mb-10 pt-10">
+ <ol className="flex items-center flex-wrap gap-2 text-[13px] text-muted-foreground">
  <li>
  <Link href="/" className="hover:text-[var(--foreground)] transition-colors">
  Home
@@ -55,25 +55,21 @@ export default function DefaultBlogLayout({
  {/* Post Header */}
  <header className="mb-12">
  <div className="flex items-center gap-4 mb-6">
- <span className={`text-[10px] font-bold px-3 py-1.5 rounded-full border uppercase tracking-widest font-mono ${categoryColors[post.category] || 'bg-elevated text-muted-foreground border-border'}`}>
+ <span className="badge-pill">
  {post.category}
  </span>
  </div>
 
- <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight tracking-tighter">
+ <h1 className="text-3xl md:text-4xl font-semibold text-foreground mb-4 leading-[1.15] tracking-[-0.03em] max-w-[760px]">
  {post.title}
  </h1>
- <div className="flex items-center gap-2 mb-6">
- <span className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)] bg-[var(--foreground)]/10 border border-[var(--foreground)]/20 px-4 py-2 rounded-full uppercase tracking-widest font-mono">
- <Clock className="w-4 h-4" /> {post.readTime}
- </span>
- </div>
+ <div className="article-meta flex items-center gap-1.5 mb-5"><Clock className="w-3.5 h-3.5" strokeWidth={1.5} /> {post.readTime}</div>
 
- <p className="text-xl text-muted-foreground leading-relaxed mb-10 max-w-3xl">
+ <p className="text-[15px] text-muted-foreground leading-relaxed mb-8 max-w-[760px]">
  {post.description}
  </p>
 
- <div className="flex flex-wrap items-center gap-4 text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground/60 pb-8 border-b border-border mb-12">
+ <div className="article-meta flex flex-wrap items-center gap-x-3 gap-y-1 pb-8 border-b border-[var(--border)] mb-10">
  <time dateTime={post.date} itemProp="datePublished">
  Published: {formattedDate}
  </time>
@@ -87,26 +83,19 @@ export default function DefaultBlogLayout({
 
  {/* TL;DR Section */}
  {post.tldr && (
- <div className="mb-16 p-[1px] rounded-[10px] from-[var(--foreground)] via-[var(--foreground)] ">
- <div className="bg-background rounded-[11px] p-8 md:p-10 flex items-start gap-8">
- <div className="w-14 h-14 shrink-0 bg-[var(--foreground)]/10 rounded-[10px] flex items-center justify-center border border-[var(--foreground)]/20">
- <ShieldCheck className="w-7 h-7 text-[var(--foreground)]" />
- </div>
- <div>
- <div className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-[0.2em] mb-3 font-mono">Executive Summary</div>
- <p className="text-xl font-bold text-foreground leading-tight italic opacity-90">
+ <div className="mb-12 rounded-[10px] border border-[var(--border)] bg-[var(--panel)] p-6 max-w-[760px]">
+<div className="badge-pill mb-4">Summary</div>
+<p className="text-[15px] text-foreground leading-relaxed">
  &quot;{post.tldr}&quot;
  </p>
- </div>
- </div>
  </div>
  )}
 
  {/* Latest 30 Posts Scroller */}
  <div className="mb-16">
  <div className="flex items-center justify-between mb-4 px-2">
- <h2 className="text-[10px] font-bold text-[#4A6080] uppercase tracking-[0.2em] font-mono">Up-to-date Feed</h2>
- <Link href="/blog/" className="text-[9px] font-bold text-[var(--foreground)] hover:underline uppercase tracking-widest">View All</Link>
+ <h2 className="text-[13px] font-medium text-muted-foreground">More articles</h2>
+ <Link href="/blog/" className="text-[13px] font-medium hover:underline underline-offset-4">View all</Link>
  </div>
  <div className="flex gap-4 overflow-x-auto pb-6 no-scrollbar snap-x">
  {allPosts.slice(0, 30).map((p) => (
@@ -115,14 +104,14 @@ export default function DefaultBlogLayout({
  href={`/blog/${p.slug}`}
  className={`flex-shrink-0 w-[280px] p-5 rounded-[10px] border snap-start transition-all ${
  p.slug === post.slug 
- ? 'bg-[var(--foreground)]/10 border-[var(--foreground)]/40' 
- : 'bg-elevated border-border hover:border-[var(--foreground)]/30'
+ ? 'bg-[var(--panel)] border-[var(--border-strong)]' 
+ : 'border-[var(--border)] hover:bg-[var(--panel)]'
  }`}
  >
- <div className="text-[8px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2 font-mono">{p.category}</div>
- <h3 className="text-sm font-bold text-foreground leading-tight line-clamp-2 mb-3">{p.title}</h3>
- <div className="flex items-center gap-2 text-[8px] font-bold text-[var(--foreground)] uppercase tracking-widest">
- Read Now <ChevronRight className="w-2 h-2" />
+ <div className="text-[11px] font-medium text-muted-foreground mb-2">{p.category}</div>
+ <h3 className="text-[14px] font-medium text-foreground leading-snug line-clamp-2 mb-3">{p.title}</h3>
+ <div className="flex items-center gap-1 text-[12px] font-medium">
+ Read <ChevronRight className="w-3 h-3" strokeWidth={1.5} />
  </div>
  </Link>
  ))}
@@ -135,19 +124,7 @@ export default function DefaultBlogLayout({
 
  {/* Article Content */}
  <div
- className="prose prose-lg dark:prose-invert max-w-none
- prose-headings:font-bold prose-headings:text-foreground dark:prose-headings:text-white prose-headings:tracking-tight
- prose-h2:text-3xl prose-h2:mt-16 prose-h2:mb-6 prose-h2:pt-8 prose-h2:border-t prose-h2:border-border/50
- prose-h3:text-xl prose-h3:mt-10 prose-h3:mb-4
- prose-p:text-muted-foreground/80 dark:prose-p:text-[var(--muted-foreground)] prose-p:leading-relaxed prose-p:mb-6
- prose-a:text-[var(--foreground)] prose-a:font-bold prose-a:no-underline hover:prose-a:underline
- prose-strong:text-foreground dark:prose-strong:text-white
- prose-code:bg-elevated prose-code:px-2 prose-code:py-0.5 prose-code:rounded-[4px] prose-code:text-sm prose-code:text-[var(--foreground)] prose-code:before:content-none prose-code:after:content-none
- prose-pre:bg-background prose-pre:text-foreground prose-pre:rounded-[10px] prose-pre:border prose-pre:border-border prose-pre:p-6
- prose-ul:text-muted-foreground/80 dark:prose-ul:text-[var(--muted-foreground)] prose-ol:text-muted-foreground/80 dark:prose-ol:text-[var(--muted-foreground)]
- prose-li:mb-2
- prose-blockquote:border-l-[var(--foreground)] prose-blockquote:bg-[var(--foreground)]/5 prose-blockquote:rounded-r-[12px] prose-blockquote:py-2 prose-blockquote:italic
- prose-img:rounded-[10px] prose-img:border prose-img:border-border"
+ className="article-prose"
  dangerouslySetInnerHTML={{ __html: post.htmlContent || '' }}
  />
 
@@ -156,20 +133,13 @@ export default function DefaultBlogLayout({
 
  {/* Expert Tips Section */}
  {post.expertTips && post.expertTips.length > 0 && (
- <div className="mt-16 p-8 border border-[var(--foreground)]/20 rounded-[10px] relative overflow-hidden">
- <div className="absolute top-0 right-0 p-4 opacity-10">
- <ShieldCheck className="w-20 h-20 text-[var(--foreground)]" />
- </div>
+ <div className="mt-14 p-6 border border-[var(--border)] bg-[var(--panel)] rounded-[10px] max-w-[760px]">
  <div className="relative z-10">
- <div className="flex items-center gap-2 mb-6">
- <span className="w-2 h-2 bg-[var(--foreground)] rounded-full animate-pulse" />
- <span className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-widest">Expert Recommendations</span>
- </div>
- <h3 className="text-2xl font-bold text-foreground mb-6">Pro Insights</h3>
+ <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-foreground mb-5">Key takeaways</h3>
  <ul className="space-y-4">
  {post.expertTips.map((tip, idx) => (
- <li key={idx} className="flex items-start gap-4 text-sm text-muted-foreground font-medium leading-relaxed">
- <span className="mt-1 text-[var(--foreground)] font-mono text-[10px] font-bold">0{idx + 1}.</span>
+ <li key={idx} className="flex items-start gap-3 text-[14px] text-muted-foreground leading-relaxed">
+ <span className="mt-0.5 text-muted-foreground font-mono text-[12px]">{idx + 1}.</span>
  {tip}
  </li>
  ))}
@@ -180,15 +150,15 @@ export default function DefaultBlogLayout({
 
  {/* FAQ Section */}
  {post.faqs && post.faqs.length > 0 && (
- <section className="mt-20">
- <h2 className="text-3xl font-bold text-foreground mb-10 tracking-tight">Frequently Asked Questions</h2>
- <div className="space-y-6">
+ <section className="mt-16 max-w-[760px]">
+ <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-foreground mb-6">Frequently Asked Questions</h2>
+ <div className="border-t border-[var(--border)]">
  {post.faqs.map((faq, idx) => (
- <div key={idx} className="p-8 bg-elevated border border-border rounded-[10px] group hover:border-[var(--foreground)]/30 transition-all">
- <h3 className="text-lg font-bold text-foreground mb-3 flex items-start gap-3">
- <span className="text-[var(--foreground)]">Q.</span> {faq.q}
+ <div key={idx} className="py-6 border-b border-[var(--border)]">
+ <h3 className="font-medium text-[16px] tracking-[-0.01em] text-foreground mb-2 flex items-start gap-3">
+ <span className="text-muted-foreground font-mono text-[13px] mt-0.5">Q.</span> {faq.q}
  </h3>
- <p className="text-sm text-muted-foreground leading-relaxed pl-7 border-l border-border group-hover:border-[var(--foreground)]/30 transition-colors">
+ <p className="text-[14px] text-muted-foreground leading-relaxed pl-7">
  {faq.a}
  </p>
  </div>
@@ -207,44 +177,42 @@ export default function DefaultBlogLayout({
  {post.tags.map((tag) => (
  <span
  key={tag}
- className="text-[10px] font-bold font-mono uppercase tracking-wider bg-elevated text-muted-foreground px-4 py-2 rounded-full border border-border hover:border-[var(--foreground)]/30 transition-colors"
+ className="article-chip"
  >
  #{tag}
  </span>
  ))}
  </div>
 
- <div className="p-8 bg-elevated rounded-[10px] border border-border relative overflow-hidden group ">
- {/* Ambient gradients */}
+ <div className="p-6 bg-[var(--panel)] rounded-[10px] border border-[var(--border)]">
  <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--foreground)]/5 hidden rounded-full translate-x-1/3 -translate-y-1/3 group-hover:bg-[var(--foreground)]/10 transition-colors duration-500" />
  <div className="absolute bottom-0 left-0 w-64 h-64 bg-[var(--foreground)]/5 hidden rounded-full -translate-x-1/3 translate-y-1/3" />
  
  <div className="relative z-10">
  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
  <div className="flex items-center gap-6">
- <div className="w-16 h-16 rounded-full from-[var(--foreground)] to-[var(--foreground)] p-[2px] shrink-0">
- <div className="w-full h-full rounded-full bg-background flex items-center justify-center font-bold text-foreground text-xl">
+ <div className="w-12 h-12 rounded-full border border-[var(--border)] bg-[var(--background)] flex items-center justify-center font-medium text-foreground text-[15px] shrink-0">
  {post.author.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
  </div>
  </div>
  <div>
- <h3 className="text-xl font-semibold text-foreground tracking-tight mb-1">{post.author}</h3>
- <p className="text-xs text-[var(--foreground)] font-mono font-bold uppercase tracking-wider mb-2">
- {post.author === 'Abu Sufyan' ? 'Lead Systems Architect & Performance Engineer' : 'Contributing Author'}
+ <h3 className="text-[16px] font-medium text-foreground tracking-[-0.01em] mb-1">{post.author}</h3>
+ <p className="text-[13px] text-muted-foreground mb-2">
+ {post.author === 'Abu Sufyan' ? 'Founder, Netizen Labs' : 'Contributing Author'}
  </p>
  {post.author === 'Abu Sufyan' && (
  <p className="text-sm text-muted-foreground/90 leading-relaxed max-w-md">
- Abu Sufyan specializes in V8 execution benchmarking, React architecture, and enterprise-grade technical SEO.
+ Abu Sufyan builds and runs WebToolkit Pro and the other Netizen Labs sites and channels.
  </p>
  )}
  </div>
  </div>
 
  <div className="flex flex-wrap gap-4 mt-4 md:mt-0">
- <a href="mailto:contact@wtkpro.site" className="text-[10px] font-mono font-bold text-[var(--foreground)] hover:underline uppercase tracking-widest flex items-center gap-2">
+ <a href="mailto:contact@wtkpro.site" className="text-[13px] font-medium hover:underline underline-offset-4 flex items-center gap-1.5">
  <Mail className="w-3.5 h-3.5" /> contact@wtkpro.site
  </a>
- <a href="https://dev.to/webtoolkitpro" target="_blank" rel="noopener noreferrer" className="text-[10px] font-mono font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] uppercase tracking-widest flex items-center gap-2 transition-colors">
+ <a href="https://dev.to/webtoolkitpro" target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
  <Terminal className="w-3.5 h-3.5" /> Dev.to/WebToolkitPro
  </a>
  </div>
@@ -259,8 +227,8 @@ export default function DefaultBlogLayout({
  {relatedPosts.length > 0 && (
  <section className="mt-24 pt-16 border-t border-border" aria-label="Related articles">
  <div className="flex items-center justify-between mb-12">
- <h2 className="text-2xl font-bold text-foreground tracking-tight">Blog & Journal Archive</h2>
- <Link href="/blog/" className="text-[10px] font-mono font-bold text-[var(--foreground)] uppercase tracking-widest hover:underline">All Entries →</Link>
+ <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-foreground">Related articles</h2>
+ <Link href="/blog/" className="text-[13px] font-medium hover:underline underline-offset-4">All articles</Link>
  </div>
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
  {relatedPosts.map((related) => (
@@ -269,14 +237,14 @@ export default function DefaultBlogLayout({
  href={`/blog/${related.slug}`}
  className="group block"
  >
- <article className="bg-elevated rounded-[10px] border border-border p-6 hover:border-[var(--foreground)]/30 transition-all h-full">
- <span className={`text-[9px] font-bold font-mono px-2 py-0.5 rounded-full uppercase tracking-wider ${categoryColors[related.category] || 'bg-background text-muted-foreground border-border'}`}>
+ <article className="rounded-[10px] border border-[var(--border)] p-5 hover:bg-[var(--panel)] transition-colors h-full">
+ <span className="badge-pill">
  {related.category}
  </span>
- <h3 className="text-base font-bold text-foreground mt-4 mb-3 group-hover:text-[var(--foreground)] transition-colors leading-snug">
+ <h3 className="text-[15px] font-medium text-foreground mt-4 mb-2 leading-snug">
  {related.title}
  </h3>
- <span className="text-[9px] font-mono uppercase font-bold tracking-widest text-muted-foreground/50">{related.readTime}</span>
+ <span className="text-[12px] text-muted-foreground/50">{related.readTime}</span>
  </article>
  </Link>
  ))}

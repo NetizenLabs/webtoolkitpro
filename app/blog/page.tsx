@@ -1,6 +1,6 @@
 import React from 'react'
 import Link from '@/components/ui/NativeLink';
-import { Zap, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getAllPosts } from '@/lib/blog'
 import AdSlot from '@/components/ads/AdSlot'
 import { getToolBySlug } from '@/lib/tools'
@@ -62,15 +62,6 @@ export async function generateMetadata({ searchParams }: { searchParams: { page?
  }
 }
 
-const categoryColors: { [k: string]: string } = {
- 'Tools': 'bg-[var(--foreground)]/10 dark:bg-[var(--foreground)]/10 text-[var(--foreground)] dark:text-[var(--foreground)] border-[var(--foreground)]/20 dark:border-[var(--foreground)]/20',
- 'Tutorials': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
- 'Security': 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800',
- 'SEO': 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800',
- 'CSS': 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800',
- 'Research': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
- 'Engineering': 'bg-accent dark:bg-accent text-foreground dark:text-foreground border-border dark:border-border',
-}
 
 function Pagination({ currentPage, totalItems, limit, paramName }: { currentPage: number, totalItems: number, limit: number, paramName: string }) {
  const totalPages = Math.ceil(totalItems / limit)
@@ -96,7 +87,7 @@ function Pagination({ currentPage, totalItems, limit, paramName }: { currentPage
  key={page}
  href={page === 1 ? '/blog' : `/blog?${paramName}=${page}`}
  aria-label={`Page ${page}`}
- className={`w-10 h-10 flex items-center justify-center rounded-lg border font-bold font-mono text-sm transition-all ${
+ className={`w-10 h-10 flex items-center justify-center rounded-md border text-[13px] font-medium transition-colors ${
  page === currentPage 
  ? 'bg-[var(--foreground)] border-[var(--foreground)] text-[var(--primary-foreground)]' 
  : 'bg-card border-border text-muted-foreground hover:border-[var(--foreground)]/50'
@@ -137,23 +128,21 @@ export default function BlogPage({ searchParams }: { searchParams: { page?: stri
 
  return (
  <>
- <div className="dynamic-padding max-w-7xl mx-auto min-h-screen">
+ <div className="dynamic-padding max-w-[1200px] mx-auto min-h-screen px-4 sm:px-6">
  {/* Hero Section */}
- <div className="text-center mb-16 pt-12">
- <span className="inline-block px-4 py-1.5 bg-[var(--foreground)]/10 text-[var(--foreground)] text-sm font-bold font-mono uppercase tracking-[0.2em] rounded-full mb-4 border border-[var(--foreground)]/20">
- Knowledge Center
- </span>
- <h1 className="text-4xl md:text-6xl font-bold text-[var(--border)] dark:text-white mb-6 tracking-tighter">
- Developer Blog & <span className="text-[var(--foreground)]">Case Studies</span>
+ <div className="mb-12 pt-10 max-w-[760px]">
+ <span className="badge-pill mb-5">Blog</span>
+ <h1 className="text-3xl md:text-4xl font-semibold text-foreground mb-4 tracking-[-0.03em] leading-[1.15]">
+ Developer Blog &amp; Case Studies
  </h1>
- <p className="text-lg text-gray-600 dark:text-[var(--muted-foreground)] max-w-2xl mx-auto leading-relaxed">
+ <p className="text-[15px] text-muted-foreground max-w-[760px] leading-relaxed">
  Expert web development insights to level up your skills. From performance research to CSS architecture.
  </p>
  </div>
 
  {/* Featured Tools Strip (Breaking the Blog Silo) */}
  {blogPage === 1 && (
- <div className="mb-24">
+ <div className="mb-16">
  <RelatedToolsInline tools={[
  getToolBySlug('jwt-decoder-generator'),
  getToolBySlug('json-yaml-jsonl-converter'),
@@ -166,37 +155,34 @@ export default function BlogPage({ searchParams }: { searchParams: { page?: stri
  )}
 
  {/* Blogs Section */}
- <section className="mb-24">
- <div className="flex items-center justify-between mb-12 border-b border-border pb-6">
+ <section className="mb-16">
+ <div className="flex items-center justify-between mb-8 border-b border-[var(--border)] pb-5">
  <div>
- <h2 className="text-3xl font-bold text-foreground tracking-tight">Technical Blogs</h2>
+ <h2 className="text-[22px] font-semibold text-foreground tracking-[-0.02em]">Technical Blogs</h2>
  <p className="text-sm text-muted-foreground mt-1">Tutorials, news, and deep dives for daily development.</p>
  </div>
- <div className="text-sm font-mono font-bold text-muted-foreground uppercase tracking-widest bg-muted dark:bg-elevated px-3 py-1 rounded-full border border-border">
+ <div className="badge-pill">
  {blogs.length} Articles
  </div>
  </div>
 
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
+ <div className="hairline-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
  {currentBlogs.map((post) => (
  <Link key={post.slug} href={`/blog/${post.slug}`} className="group block h-full">
- <article className="bg-card rounded-[10px] border border-border p-8 hover:border-[var(--foreground)]/30 transition-all duration-300 h-full flex flex-col relative overflow-hidden ">
- <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--foreground)]/5 hidden rounded-full translate-x-1/2 -translate-y-1/2" />
- <div className="flex items-center justify-between mb-6 relative z-10">
- <span className={`text-sm font-bold px-3 py-1 rounded-full border uppercase tracking-widest font-mono ${categoryColors[post.category] || 'bg-background text-muted-foreground border-border'}`}>
+ <article className="p-6 h-full flex flex-col">
+  <div className="flex items-center justify-between mb-4">
+ <span className="badge-pill">
  {post.category}
  </span>
- <span className="text-sm font-mono font-bold text-muted-foreground/60 uppercase tracking-widest">
+ <span className="text-[12px] text-muted-foreground">
  {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
  </span>
  </div>
- <h3 className="text-xl font-bold text-foreground mb-4 group-hover:text-[var(--foreground)] transition-colors leading-tight relative z-10">{post.title}</h3>
- <p className="text-sm text-muted-foreground leading-relaxed mb-8 flex-grow line-clamp-3 relative z-10">{post.description}</p>
- <div className="flex items-center justify-between pt-6 border-t border-border/30 relative z-10">
- <span className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2 uppercase tracking-widest opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all">
- Read Entry <Zap className="w-3 h-3 fill-current" />
- </span>
- <span className="text-sm uppercase font-bold tracking-widest text-muted-foreground/50 font-mono">{post.readTime}</span>
+ <h3 className="text-[16px] font-medium text-foreground mb-2 leading-snug">{post.title}</h3>
+ <p className="text-[13.5px] text-muted-foreground leading-relaxed mb-6 flex-grow line-clamp-3">{post.description}</p>
+ <div className="flex items-center justify-between pt-4 border-t border-[var(--border)]">
+ <span className="text-[13px] font-medium flex items-center gap-1">Read article <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} /></span>
+ <span className="text-[12px] text-muted-foreground">{post.readTime}</span>
  </div>
  </article>
  </Link>
@@ -207,38 +193,37 @@ export default function BlogPage({ searchParams }: { searchParams: { page?: stri
  </section>
 
  {/* Ad Slot - Middle */}
- <AdSlot minHeight="90px" className="mb-24" />
+ <AdSlot minHeight="90px" className="mb-16" />
 
  {/* Journals Section */}
- <section className="mb-24">
- <div className="flex items-center justify-between mb-12 border-b border-border pb-6">
+ <section className="mb-16">
+ <div className="flex items-center justify-between mb-8 border-b border-[var(--border)] pb-5">
  <div>
- <h2 className="text-3xl font-bold text-[var(--foreground)] tracking-tight">Case Studies</h2>
+ <h2 className="text-[22px] font-semibold text-foreground tracking-[-0.02em]">Case Studies</h2>
  <p className="text-sm text-muted-foreground mt-1">Technical Guides & Performance Case Studies.</p>
  </div>
- <div className="text-sm font-mono font-bold text-[var(--foreground)]/60 uppercase tracking-widest bg-elevated px-3 py-1 rounded-full border border-[var(--foreground)]/20">
+ <div className="badge-pill">
  {journals.length} Papers
  </div>
  </div>
 
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
+ <div className="hairline-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
  {currentJournals.map((post) => (
  <Link key={post.slug} href={`/blog/${post.slug}`} className="group block h-full">
- <article className="bg-card rounded-[10px] border border-border p-8 hover:border-[var(--foreground)]/30 transition-all duration-300 h-full flex flex-col relative overflow-hidden ">
- <div className="absolute top-0 right-0 w-32 h-32 hidden rounded-full translate-x-1/2 -translate-y-1/2" />
- <div className="flex items-center justify-between mb-6 relative z-10">
- <span className="text-sm font-bold px-3 py-1 rounded-full bg-[var(--foreground)]/10 text-[var(--foreground)] border border-[var(--foreground)]/20 uppercase tracking-widest font-mono">
+ <article className="p-6 h-full flex flex-col">
+  <div className="flex items-center justify-between mb-4">
+ <span className="badge-pill">
  {post.category}
  </span>
- <span className="text-sm font-mono font-bold text-muted-foreground/50 uppercase tracking-widest">
- STUDY NO. {post.slug.slice(0, 4).toUpperCase()}
+ <span className="text-[12px] text-muted-foreground">
+ Case study
  </span>
  </div>
- <h3 className="text-xl font-bold text-foreground mb-4 group-hover:text-[var(--foreground)] transition-colors leading-tight relative z-10">{post.title}</h3>
- <p className="text-sm text-muted-foreground leading-relaxed mb-8 flex-grow line-clamp-3 relative z-10 font-medium italic">&quot;{post.description}&quot;</p>
- <div className="flex items-center justify-between pt-6 border-t border-border/30 relative z-10">
- <span className="text-sm font-bold text-[var(--foreground)] uppercase tracking-widest">View Full Paper</span>
- <span className="text-sm uppercase font-bold tracking-widest text-muted-foreground/50 font-mono">{post.readTime}</span>
+ <h3 className="text-[16px] font-medium text-foreground mb-2 leading-snug">{post.title}</h3>
+ <p className="text-[13.5px] text-muted-foreground leading-relaxed mb-6 flex-grow line-clamp-3">{post.description}</p>
+ <div className="flex items-center justify-between pt-4 border-t border-[var(--border)]">
+ <span className="text-[13px] font-medium">Read case study</span>
+ <span className="text-[12px] text-muted-foreground">{post.readTime}</span>
  </div>
  </article>
  </Link>
@@ -248,15 +233,15 @@ export default function BlogPage({ searchParams }: { searchParams: { page?: stri
  <Pagination currentPage={journalPage} totalItems={journals.length} limit={limit} paramName="jpage" />
  </section>
  {/* SEO Content Block (Resolves Thin Content Penalty) */}
- <section className="mt-20 pt-16 border-t border-border/50 max-w-4xl mx-auto prose prose-invert">
- <h2 className="text-2xl font-bold text-foreground mb-4">About the WebToolkit Pro Developer Blog</h2>
- <p className="text-muted-foreground leading-relaxed mb-4">
+ <section className="mt-16 pt-10 border-t border-[var(--border)] article-prose">
+ <h2>About the WebToolkit Pro Developer Blog</h2>
+ <p>
  Welcome to the official WebToolkit Pro Developer Blog. In the rapidly evolving landscape of modern software engineering, mastering your toolbelt is just as critical as mastering your programming languages. We built this technical resource center to bridge the gap between theoretical knowledge and practical, daily execution for frontend engineers, backend architects, and technical SEO specialists.
  </p>
- <p className="text-muted-foreground leading-relaxed mb-4">
- Our editorial philosophy strictly avoids generic, high-level fluff. Instead, we publish granular, actionable tutorials and rigorous case studies. Whether you are learning how to securely parse authentication payloads using our <Link href="/tools/jwt-decoder-generator/" className="text-[var(--foreground)] hover:underline">JWT Decoder</Link>, formatting massive API responses with our <Link href="/tools/json-to-code-generator/" className="text-[var(--foreground)] hover:underline">JSON utilities</Link>, or deep-diving into the nuances of Core Web Vitals, every article is engineered to solve specific friction points in your development workflow.
+ <p>
+ Our editorial philosophy strictly avoids generic, high-level fluff. Instead, we publish granular, actionable tutorials and rigorous case studies. Whether you are learning how to securely parse authentication payloads using our <Link href="/tools/jwt-decoder-generator/" >JWT Decoder</Link>, formatting massive API responses with our <Link href="/tools/json-to-code-generator/" >JSON utilities</Link>, or deep-diving into the nuances of Core Web Vitals, every article is engineered to solve specific friction points in your development workflow.
  </p>
- <p className="text-muted-foreground leading-relaxed">
+ <p>
  By pairing these technical guides directly with our suite of {TOOL_COUNT} zero-knowledge, client-side web developer tools, we aim to provide an unmatched educational ecosystem. You don&apos;t just read about how cryptographic hashes or Regular Expressions work—you immediately apply those concepts using our offline utilities, ensuring absolute data privacy and zero latency. Bookmark this page, as our engineering team publishes new performance studies and technical deep-dives on a weekly basis to keep you at the cutting edge of web development.
  </p>
  </section>
