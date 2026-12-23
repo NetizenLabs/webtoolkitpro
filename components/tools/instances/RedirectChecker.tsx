@@ -20,7 +20,7 @@ export default function RedirectChecker() {
  const newResults = []
  for (const u of urls) {
  try {
- const res = await fetch(`/api/check-redirect?url=${encodeURIComponent(u)}`)
+ const res = await fetch(`/api/check-redirect/?url=${encodeURIComponent(u)}`)
  const data = await res.json()
  newResults.push({ url: u, data, error: data.error })
  } catch(e: any) {
@@ -31,7 +31,7 @@ export default function RedirectChecker() {
  } else {
  setResults(null)
  try {
- const res = await fetch(`/api/check-redirect?url=${encodeURIComponent(url)}`)
+ const res = await fetch(`/api/check-redirect/?url=${encodeURIComponent(url)}`)
  const data = await res.json()
  if (data.error) throw new Error(data.error)
  setResults(data)

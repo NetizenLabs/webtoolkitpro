@@ -113,7 +113,21 @@ export function formatBytes(bytes: number): string {
 }
 
 export async function fetchJson(url: string, init?: RequestInit): Promise<any> {
-  const res = await fetch(url, init)
+  // Site uses trailingSlash: true, so /api/x 308-redirects to /api/x/.
+  // Fetch the canonical form directly; a redirect hop can surface as
+  // "Failed to fetch" in some browsers/extensions.
+  const canonical = url.replace(/^(\/api\/[a-z0-9-]+)(\?|$)/, '$1/$2')
+  let res: Response
+  try {
+    res = await fetch(canonical, init)
+  } catch {
+    // One retry for transient network failures.
+    try {
+      res = await fetch(canonical, init)
+    } catch {
+      throw new Error('Could not reach the checker service. Check your connection and try again.')
+    }
+  }
   const data = await res.json().catch(() => ({}))
   if (!res.ok || data.error) throw new Error(data.error || `Request failed (${res.status})`)
   return data

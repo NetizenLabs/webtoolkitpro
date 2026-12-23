@@ -179,6 +179,18 @@ export interface BlogPost {
  type: 'blog' | 'journal'
 }
 
+
+function normalizeAuthor(author?: string): string {
+  if (!author || /webtoolkit pro (team|engineering)/i.test(author)) return 'Abu Sufyan'
+  return author
+}
+
+// Posts repeat an authorship/freshness line in the body; the layout already
+// renders one quiet meta line, so strip the in-body duplicate.
+function stripBodyMetaLine(content: string): string {
+  return content.replace(/^\*?Published\b[^\n]*\bBy\b[^\n]*\*?\s*$/gim, '')
+}
+
 const BLOG_DIR = path.join(process.cwd(), 'content', 'blog')
 
 let cachedPosts: BlogPost[] | null = null
@@ -202,15 +214,15 @@ export function getAllPosts(): BlogPost[] {
  return {
  slug,
  title: data.title || '',
- description: data.description || '',
- date: data.date || new Date().toISOString(),
- lastUpdated: data.lastUpdated || data.date || new Date().toISOString(),
+ description: data.description || data['meta-description'] || '',
+ date: data.date || data['article:published_time'] || new Date().toISOString(),
+ lastUpdated: data.lastUpdated || data['article:modified_time'] || data.date || data['article:published_time'] || new Date().toISOString(),
  category: data.category || 'General',
  tags: data.tags || [],
  keywords: data.keywords || [],
  readTime: data.readTime || '5 min read',
  tldr: data.tldr || '',
- author: data.author || 'WebToolkit Pro Team',
+ author: normalizeAuthor(data.author || data['article:author']),
  imageAlt: data.imageAlt || data.title || '',
  seoTitle: data.seoTitle || '',
  content,
@@ -259,7 +271,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
  .use(remarkRehype, { allowDangerousHtml: true })
  .use(rehypeKatex)
  .use(rehypeStringify, { allowDangerousHtml: true })
- .process(content)
+ .process(stripBodyMetaLine(content))
  const rawHtml = processedContent.toString()
  const step1 = applySmartLinks(rawHtml)
  const htmlContent = applyPremiumStyles(step1)
@@ -267,15 +279,15 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
  const post: BlogPost = {
  slug,
  title: data.title || '',
- description: data.description || '',
- date: data.date || new Date().toISOString(),
- lastUpdated: data.lastUpdated || data.date || new Date().toISOString(),
+ description: data.description || data['meta-description'] || '',
+ date: data.date || data['article:published_time'] || new Date().toISOString(),
+ lastUpdated: data.lastUpdated || data['article:modified_time'] || data.date || data['article:published_time'] || new Date().toISOString(),
  category: data.category || 'General',
  tags: data.tags || [],
  keywords: data.keywords || [],
  readTime: data.readTime || '5 min read',
  tldr: data.tldr || '',
- author: data.author || 'WebToolkit Pro Team',
+ author: normalizeAuthor(data.author || data['article:author']),
  image: data.image || '',
  imageAlt: data.imageAlt || data.title || '',
  seoTitle: data.seoTitle || '',

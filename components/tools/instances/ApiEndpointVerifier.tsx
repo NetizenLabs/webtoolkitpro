@@ -45,7 +45,7 @@ export default function ApiEndpointVerifier() {
     setActiveResponseTab('body');
 
     try {
-      const res = await fetch('/api/proxy-request', {
+      const res = await fetch('/api/proxy-request/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -21,7 +21,7 @@ export default function WhoisLookup() {
       const results = []
       for (const d of domains) {
         try {
-          const res = await fetch(`/api/whois?domain=${encodeURIComponent(d)}`)
+          const res = await fetch(`/api/whois/?domain=${encodeURIComponent(d)}`)
           const json = await res.json()
           if (json.error) {
             results.push({ domain: d, error: json.error })
@@ -45,7 +45,7 @@ export default function WhoisLookup() {
       setError('')
 
       try {
-        const res = await fetch(`/api/whois?domain=${encodeURIComponent(domain)}`)
+        const res = await fetch(`/api/whois/?domain=${encodeURIComponent(domain)}`)
         const json = await res.json()
         if (json.error) throw new Error(json.error)
         

@@ -13,7 +13,7 @@ export default function CdnReadinessTester() {
     setResults(null)
     try {
       const targetUrl = url.startsWith('http') ? url : `https://${url}`
-      const res = await fetch(`/api/proxy-headers?url=${encodeURIComponent(targetUrl)}`)
+      const res = await fetch(`/api/proxy-headers/?url=${encodeURIComponent(targetUrl)}`)
       const data = await res.json()
       if (data.error) throw new Error(data.error)
 

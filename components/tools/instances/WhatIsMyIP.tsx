@@ -10,7 +10,7 @@ export default function WhatIsMyIP() {
   const fetchIP = React.useCallback(async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/whoami')
+      const res = await fetch('/api/whoami/')
       const json = await res.json()
       setData(json)
     } catch (e) {
