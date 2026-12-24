@@ -32,6 +32,8 @@ const CLUSTER_SLUGS = [
   'diff-checker',
   'cron-generator',
   'redirect-checker',
+  'json-formatter',
+  'jwt-decoder-generator',
 ]
 
 const POPULAR = [
@@ -64,7 +66,7 @@ export default function Home() {
         </p>
         <form action="/tools/" method="get" role="search" className="max-w-[560px]">
           <label htmlFor="home-search" className="sr-only">Search tools</label>
-          <div className="flex items-center gap-2.5 h-11 px-3 rounded-lg border border-[var(--border-strong)] bg-[var(--panel)] focus-within:border-[var(--focus)]">
+          <div className="flex items-center gap-2.5 h-11 px-3 rounded-lg border border-[#a1a1aa] bg-[#fafafa] dark:border-[#3F3F46] dark:bg-[#18181B] focus-within:border-[var(--focus)]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground shrink-0" aria-hidden="true">
               <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
             </svg>
@@ -78,15 +80,12 @@ export default function Home() {
             <span className="kbd hidden sm:inline">Ctrl K</span>
           </div>
         </form>
-        <p className="text-[13px] text-muted-foreground mt-3">
-          Popular:{' '}
-          {POPULAR.map((t, i) => (
-            <React.Fragment key={t.href}>
-              {i > 0 && ' · '}
-              <Link href={t.href} className="font-medium text-foreground hover:underline">{t.name}</Link>
-            </React.Fragment>
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground mt-3">
+          <span>Popular:</span>
+          {POPULAR.map((t) => (
+            <Link key={t.href} href={t.href} className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)] px-2.5 py-1 font-medium text-foreground hover:border-[var(--focus)]">{t.name}</Link>
           ))}
-        </p>
+        </div>
       </section>
 
       <PersonalizationDashboard allTools={tools.map((t) => ({ slug: t.slug, name: t.name }))} />
@@ -109,13 +108,6 @@ export default function Home() {
               </p>
             </Link>
           ))}
-          <Link href="/tools/" prefetch={false} className="block p-[18px] min-h-[112px]">
-            <div className="text-[11px] uppercase tracking-[0.07em] text-muted-foreground mb-2.5">Directory</div>
-            <h3 className="text-sm font-medium tracking-[-0.01em] mb-1.5">Browse all {TOOL_COUNT} tools</h3>
-            <p className="text-[13px] leading-normal text-muted-foreground">
-              Search and filter the full catalog by category.
-            </p>
-          </Link>
         </div>
       </section>
 
@@ -153,7 +145,7 @@ export default function Home() {
               <li className="border border-[var(--border)] rounded-lg p-4 bg-[var(--panel)]">
                 <div className="text-[11px] uppercase tracking-[0.07em] text-muted-foreground mb-2">{s.step}</div>
                 <Link href={s.href} className="text-sm font-medium hover:underline">{s.name}</Link>
-                <p className="text-[13px] text-muted-foreground mt-1 font-mono break-all">{s.sample}</p>
+                <p className="text-[13px] text-muted-foreground mt-1 font-mono break-all [text-wrap:pretty]">{s.sample}</p>
               </li>
             </React.Fragment>
           ))}

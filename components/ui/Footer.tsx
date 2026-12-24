@@ -78,13 +78,19 @@ export default function Footer() {
             <p className="text-[13px] text-muted-foreground mt-3">
               Built by <a href="/author/" className="text-foreground hover:underline">Abu Sufyan</a>, Netizen Labs.
             </p>
-            <p className="text-[12px] text-muted-foreground mt-4">
-              Featured on{' '}
-              <a href="https://huntscreens.com/en/products/webtoolkitpro" target="_blank" rel="noopener noreferrer" className="hover:text-foreground hover:underline">HuntScreens</a>,{' '}
-              <a href="https://lift-off.sh/p/webtoolkit-pro" target="_blank" rel="noopener noreferrer" className="hover:text-foreground hover:underline">LiftOff</a>,{' '}
-              <a href="https://findly.tools/webtoolkit-pro?utm_source=webtoolkit-pro" target="_blank" rel="noopener noreferrer" className="hover:text-foreground hover:underline">Findly.tools</a>,{' '}
-              <a href="https://launchpadly.co/startup/webtoolkit-pro" target="_blank" rel="noopener noreferrer" className="hover:text-foreground hover:underline">Launchpadly</a>.
-            </p>
+            <div className="mt-5">
+              <p className="text-[11px] uppercase tracking-[0.07em] text-muted-foreground mb-2">Featured on</p>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  ['HuntScreens', 'https://huntscreens.com/en/products/webtoolkitpro'],
+                  ['LiftOff', 'https://lift-off.sh/p/webtoolkit-pro'],
+                  ['Findly.tools', 'https://findly.tools/webtoolkit-pro?utm_source=webtoolkit-pro'],
+                  ['Launchpadly', 'https://launchpadly.co/startup/webtoolkit-pro'],
+                ].map(([name, href]) => (
+                  <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground hover:border-[var(--border-strong)]">{name}</a>
+                ))}
+              </div>
+            </div>
           </div>
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
