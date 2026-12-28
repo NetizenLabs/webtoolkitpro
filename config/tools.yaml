@@ -13754,3 +13754,82 @@ tools:
             # Only if .env was already committed: remove it from the
             # index (the file stays on disk), then commit that change.
             git rm --cached .env
+  - name: YouTube Wrapped
+    slug: youtube-wrapped
+    category: Content Utilities
+    icon: Play
+    tags:
+      - youtube
+      - wrapped
+      - channel-stats
+      - share-card
+      - creator
+    priority: 10
+    releaseDate: '2026-12-28'
+    function:
+      primary: Turn any public YouTube channel into a shareable Wrapped story card
+    technical:
+      input_formats:
+        - text
+      output_formats:
+        - image
+      processing: server-side
+    meta:
+      title: "YouTube Wrapped — Your Channel Year in Review Card"
+      description: "Enter any YouTube @handle, channel URL or channel ID and get a Wrapped-style story: subscribers, total views, top video and creator archetype, plus a downloadable share card. No sign-in."
+    content:
+      title: YouTube Wrapped — Channel Year in Review
+      description: |-
+        Type a YouTube @handle, channel URL or UC channel ID and this tool builds a
+        Wrapped-style story from the channel's public numbers: subscriber count, total
+        views, video count, the top video it can see, and a creator archetype derived
+        from those public stats. Tap through the cards, compare two channels head to
+        head, and download the final card as a PNG to post. No YouTube sign-in and no
+        OAuth: only public data is read, and every number is labelled with its source.
+        When the site's YouTube Data API key is configured the figures are exact API
+        values; without it the tool falls back to the public channel page and shows
+        YouTube's own abbreviated counts (for example 533M) marked as approximate.
+        This is an unofficial fan-made tool and is not affiliated with YouTube.
+      how_it_works: |-
+        The server resolves your input to a channel, then reads public statistics.
+        With a YouTube Data API v3 key it calls channels.list for subscribers, views
+        and video count, then reads the uploads playlist and video statistics to find
+        the top video. Without a key it parses the public channel page header and the
+        channel RSS feed instead, which gives abbreviated counts and recent uploads.
+        The archetype is a deterministic label computed from subscribers, uploads and
+        average views per video — it is a fun summary, not an official YouTube metric.
+      keywords:
+        - youtube wrapped
+        - youtube year in review
+        - youtube channel stats card
+        - channel wrapped generator
+      faq:
+        - question: Do I need to sign in to YouTube to use this?
+          answer: No. The tool only reads public channel data from a handle, URL or channel ID you paste. It never asks for your Google password, OAuth access or channel permissions, so it works for your channel or anyone else's public channel.
+        - question: Why are some numbers abbreviated like 533M instead of exact?
+          answer: Exact counts come from the YouTube Data API. If the API key is not configured or quota is exhausted, the tool falls back to the public channel page, where YouTube itself only shows abbreviated counts. Those cards are labelled approximate so you never mistake a rounded figure for an exact one.
+        - question: What is the creator archetype based on?
+          answer: It is computed only from public numbers — subscribers, video count, average views per video and how much of the channel's reach comes from its top video. It is a shareable summary label, not a YouTube ranking, award or earnings estimate.
+        - question: Is this an official YouTube feature?
+          answer: No. YouTube Wrapped here is an unofficial tool built by WebToolkit Pro from public data. It is not affiliated with, endorsed by or connected to YouTube or Google.
+      practical_application: |-
+        Creators post year-in-review cards every December because the format is
+        instantly readable: one big number, one top video, one identity label. This
+        tool gives any channel that card in seconds without analytics access, which
+        makes it useful for small creators who have no Social Blade style dashboard,
+        for comparing two channels before a collaboration, and for checking what a
+        channel's public footprint actually looks like from the outside.
+    seo:
+      title: YouTube Wrapped Generator — Channel Stats Share Card
+      description: Generate a Wrapped-style year in review card for any public YouTube channel from its handle. Subscribers, views, top video and archetype, downloadable as PNG.
+      keywords:
+        - youtube wrapped
+        - youtube wrapped generator
+        - youtube year in review card
+        - youtube channel stats
+        - compare youtube channels
+    related_tools:
+      - social-preview-tester
+      - twitter-card-gen
+      - og-debugger
+      - snippet-preview
