@@ -4348,3 +4348,30 @@ contracts:
     lastReviewed: "2026-12-22"
     index: true
     status: live
+
+  - slug: youtube-wrapped
+    contractComplete: true
+    type: generator
+    intentQueries: [youtube wrapped, youtube year in review, youtube channel stats card]
+    leadAnswer: "Enter a YouTube @handle, channel URL or UC channel ID and get a tap-through Wrapped story built from public data: subscribers, total views, video count, top video and a creator archetype, ending in a downloadable PNG share card. No sign-in or OAuth is used; exact figures come from the YouTube Data API when a key is configured, otherwise abbreviated public-page counts are shown and labelled approximate."
+    io:
+      accepts: [text/plain]
+      produces: [image/png, text/plain]
+      sendTo: [social-preview-tester, twitter-card-gen]
+    related: [social-preview-tester, twitter-card-gen, og-debugger, snippet-preview]
+    examples:
+      - title: "Wrap a channel by handle"
+        input: "@MrBeast"
+        output: "Story cards with the channel avatar, subscriber and view counts, top video and archetype, plus a downloadable share-card PNG labelled with its data source."
+      - title: "Compare two channels"
+        input: "Two handles in compare mode"
+        output: "Side-by-side subscribers, views, videos and top video with the larger value highlighted in each row."
+    edgeCases:
+      - "Without a YouTube Data API key, counts are YouTube's abbreviated public figures (for example 533M) and total views may be unavailable; the card labels this instead of inventing exact numbers."
+      - "Top video is the most-viewed among the recent uploads the API returns (up to 50), so a very old viral video outside that window may not be shown."
+      - "Hidden subscriber counts, private channels and legacy /c/ custom URLs without a handle cannot be resolved from public data and return a clear error."
+    sources: ["YouTube Data API v3 documentation (developers.google.com/youtube/v3)", "YouTube channel RSS feeds"]
+    author: abu-sufyan
+    lastReviewed: "2026-12-28"
+    index: true
+    status: beta

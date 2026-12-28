@@ -158,5 +158,6 @@
   "xml-to-yaml": "XmlToYaml",
   "xss-scanner": "XssScanner",
   "yaml-formatter": "YamlFormatter",
-  "yaml-to-json": "YamlToJson"
+  "yaml-to-json": "YamlToJson",
+  "youtube-wrapped": "YouTubeWrapped"
 }
