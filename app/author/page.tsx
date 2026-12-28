@@ -8,7 +8,7 @@ import { generatePersonSchema } from '@/lib/seo/schema'
 
 export const metadata = {
  title: 'Abu Sufyan - Founder, Netizen Labs & Author | WebToolkit Pro',
- description: 'Meet Abu Sufyan, the lead architect behind WebToolkit Pro. Discover his research on Edge performance, technical SEO, and modern web infrastructure.',
+ description: 'Abu Sufyan is the founder of Netizen Labs and the builder and author behind WebToolkit Pro, a suite of free browser-based developer tools.',
  alternates: {
  canonical: 'https://wtkpro.site/author/',
  },
@@ -28,16 +28,12 @@ export default function AuthorPage() {
  <div className="w-28 h-28 rounded-[10px] overflow-hidden border-4 border-white dark:border-[var(--background)] ">
  <Image
  src="/author-placeholder.png"
- alt="Abu Sufyan — Lead Architect, WebToolkit Pro"
+ alt="Abu Sufyan — Founder, Netizen Labs"
  width={112}
  height={112}
  className="w-full h-full object-cover"
  priority
  />
- </div>
- {/* Verified badge */}
- <div className="absolute -bottom-2 -right-2 w-8 h-8 from-[var(--foreground)] to-[var(--foreground)] rounded-full flex items-center justify-center border-2 border-white dark:border-[var(--background)]" title="Verified Builder">
- <CheckCircle className="w-4 h-4 text-white" strokeWidth={2.5} />
  </div>
  </div>
 
@@ -45,7 +41,7 @@ export default function AuthorPage() {
  Abu <span className="text-[var(--foreground)]">Sufyan</span>
  </h1>
  <p className="text-sm font-mono font-bold text-[var(--foreground)] uppercase tracking-[0.3em] mb-6">
- Lead Systems Architect
+ Founder, Netizen Labs
  </p>
 
  {/* Skills / Expertise Tag Cloud */}
@@ -92,10 +88,10 @@ export default function AuthorPage() {
  <div className="md:col-span-2 space-y-6">
  <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">Engineering Philosophy</h2>
  <p className="text-lg text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">
- Abu Sufyan is a technical architect specializing in high-performance web infrastructure and privacy-centric application design. He is the primary author and engineer behind the WebToolkit Pro ecosystem.
+ Abu Sufyan is a solo indie maker based in Lahore who builds and runs WebToolkit Pro under Netizen Labs. He is the author of the site&apos;s guides and articles and the builder of its tools.
  </p>
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">
- His work focuses on eliminating network latency through Edge Computing and ensuring that modern developer tools remain 100% private through client-side-only execution.
+ Most tools process input locally in the browser, so the data never leaves the device. The few tools that must check a live URL or domain say so on the page, because those requests necessarily go through a server.
  </p>
  <div className="pt-8 grid grid-cols-2 gap-6">
  <div className="flex items-start gap-4">
@@ -104,7 +100,7 @@ export default function AuthorPage() {
  </div>
  <div>
  <h3 className="font-bold text-gray-900 dark:text-white text-sm">Edge Optimization</h3>
- <p className="text-xs text-gray-500 dark:text-[var(--muted-foreground)] mt-1">Specialist in Vercel Edge & ISR architectures.</p>
+ <p className="text-xs text-gray-500 dark:text-[var(--muted-foreground)] mt-1">Builds and deploys the site on Next.js and Vercel.</p>
  </div>
  </div>
  <div className="flex items-start gap-4">
@@ -113,7 +109,7 @@ export default function AuthorPage() {
  </div>
  <div>
  <h3 className="font-bold text-gray-900 dark:text-white text-sm">Privacy-First Tools</h3>
- <p className="text-xs text-gray-500 dark:text-[var(--muted-foreground)] mt-1">Lead on client-side security standards.</p>
+ <p className="text-xs text-gray-500 dark:text-[var(--muted-foreground)] mt-1">Keeps tool input on-device wherever the tool allows it.</p>
  </div>
  </div>
  </div>
@@ -224,11 +220,11 @@ export default function AuthorPage() {
  </div>
  </div>
 
- {/* Verified Identity Panel */}
+ {/* Identity Panel */}
  <div className="mb-20 p-8 to-white dark:from-[var(--panel)] dark:to-[var(--background)] rounded-[10px] border border-gray-100 dark:border-[var(--border)] ">
  <div className="flex items-center gap-3 mb-6">
  <CheckCircle className="w-5 h-5 text-[var(--foreground)]" />
- <h2 className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">Verified Identity &amp; Presence</h2>
+ <h2 className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">Elsewhere on the web</h2>
  </div>
  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
  {[
@@ -260,7 +256,7 @@ export default function AuthorPage() {
  {[
  {
  title: 'The WebToolkit Pro Trust Network',
- desc: 'Architectural overview of the decentralized authority hub and its impact on technical E-E-A-T.',
+ desc: 'How WebToolkit Pro is built, how its tools handle your data, and who maintains it.',
  href: '/about/'
  },
  {
@@ -282,9 +278,9 @@ export default function AuthorPage() {
  {/* Stats / Badges */}
  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20">
  {[
- { label: 'Core Tools', val: '190+', icon: Code2 },
- { label: 'Uptime', val: '99.99%', icon: Globe },
- { label: 'Privacy', val: '100%', icon: Shield },
+ { label: 'Free Tools', val: '160', icon: Code2 },
+ { label: 'Guides', val: '20', icon: Globe },
+ { label: 'Processing', val: 'In-browser*', icon: Shield },
  { label: 'Response', val: 'Instant', icon: Zap },
  ].map((stat) => (
  <div key={stat.label} className="bg-white dark:bg-[var(--panel)] p-6 rounded-[10px] border border-gray-100 dark:border-[var(--border)] text-center ">
@@ -294,6 +290,8 @@ export default function AuthorPage() {
  </div>
  ))}
  </div>
+
+ <p className="text-center text-xs text-gray-400 dark:text-[var(--muted-foreground)] -mt-14 mb-20">* Most tools run entirely in your browser. Tools that check a live URL or domain use a server request and say so on the page.</p>
 
  {/* CTA */}
  <div className="text-center py-20 border-t border-gray-100 dark:border-[var(--border)]">
