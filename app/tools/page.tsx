@@ -64,6 +64,29 @@ export default function ToolsPage() {
       <Suspense>
         <ToolsClient initialTools={tools} />
       </Suspense>
+      {/* Server-rendered full directory: ToolsClient paginates at 60 and
+          needs JS, so without this only a fraction of tool pages get a
+          crawlable internal link from /tools/. Plain anchors, grouped by
+          category, every tool linked exactly once. */}
+      <nav aria-label="All tools by category" className="max-w-[1200px] mx-auto px-6 pb-16">
+        <h2 className="text-xl font-semibold mb-4">All {tools.length} tools by category</h2>
+        {Array.from(new Set(tools.map((t) => t.category))).map((category) => (
+          <section key={category} className="mb-6">
+            <h3 className="text-sm font-semibold uppercase tracking-wide mb-2">{category}</h3>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {tools
+                .filter((t) => t.category === category)
+                .map((t) => (
+                  <li key={t.slug}>
+                    <a href={`/tools/${t.slug}/`} className="underline-offset-2 hover:underline">
+                      {t.name}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
     </>
   )
 }
