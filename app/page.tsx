@@ -9,7 +9,7 @@ import PersonalizationDashboard from '@/components/tools/PersonalizationDashboar
 export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
-  title: `WebToolkit Pro — ${TOOL_COUNT} Free Web Toolkit & Developer Tools`,
+  title: `WebToolkit Pro — ${TOOL_COUNT} Free Developer Tools That Run in Your Browser`,
   description: `WebToolkit Pro (wtkpro.site) is a free web toolkit of ${TOOL_COUNT} client-side developer tools: robots.txt validator, .htaccess tester, favicon generator, JSON, Base64, cron and SEO utilities — private by design, nothing uploaded.`,
   keywords: ['wtkpro', 'WebToolkit', 'WebToolkit Pro', 'web toolkit', 'web toolkits', 'developer tools', 'json formatter', 'client-side tools'],
   alternates: { canonical: 'https://wtkpro.site/' },
