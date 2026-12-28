@@ -218,4 +218,33 @@ Built on client-side principles:
 
 ### About The Author
 
+
+## December 2026 update: verify WP-Cron is actually running
+
+Before replacing WP-Cron, confirm what is scheduled and what is stuck. WP-CLI gives you the ground truth without a plugin:
+
+```bash
+wp cron event list          # every scheduled hook and its next run
+wp cron test                # checks whether WP-Cron can spawn itself
+wp cron event run --due-now # run everything that is due, right now
+```
+
+If `wp cron test` fails, the loopback request is being blocked — commonly by HTTP basic auth on staging, a firewall rule, or a host that cannot resolve its own domain. That failure mode is exactly when switching to a real system cron (steps above) stops being optional.
+
+### Choosing the interval
+
+- **Busy site (traffic every minute):** WP-Cron on page visits is usually fine; a system cron every 5 minutes is still more predictable.
+- **Low-traffic or staging site:** system cron every 5 minutes, because scheduled posts and update checks otherwise wait for a visitor.
+- **WooCommerce / membership site:** every 1-5 minutes; order actions, subscription renewals and email queues are time-sensitive.
+
+Whatever interval you choose, write the expression with the [Cron Generator](/tools/cron-generator/) and read it back with the [Cron Descriptor](/tools/cron-descriptor/) before installing it — a misread field turns "every 5 minutes" into "at minute 5 of every hour". Platform dialect differences are covered in [Cron Expression Dialects: Kubernetes, AWS, and Jenkins](/blog/cron-builders-compared/).
+
+## Frequently asked questions
+
+### Will disabling WP-Cron break scheduled posts?
+No, as long as a real cron job calls `wp-cron.php` (or `wp cron event run --due-now`) on an interval. Scheduled posts then publish on that interval instead of waiting for a page visit, which is more reliable.
+
+### How do I check when WordPress cron last ran?
+Run `wp cron event list` and look for overdue events, or check the Site Health screen in wp-admin, which flags a WP-Cron that has not run recently.
+
 **Abu Sufyan** is an enterprise systems engineer, web performance architect, and developer tooling designer based in Lahore, Punjab. He specializes in V8 execution benchmarking, React hook design, and semantic SEO architectures. You can review his open-source work on [Github](https://github.com/abusufyan-netizen) or check his personal portfolio website at [abusufyan.xyz](https://abusufyan.xyz).

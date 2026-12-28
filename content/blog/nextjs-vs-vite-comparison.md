@@ -304,4 +304,27 @@ Built on absolute privacy principles:
 ---
 
 ### About the Author
+
+## December 2026 update: the decision in one table
+
+Versions move fast (this guide was first evaluated against Next.js 15 and Vite 6), but the architectural split has not changed: Next.js is a full-stack React framework, Vite is a build tool and dev server. Choose on rendering and routing needs, not on bundler benchmarks.
+
+| Question | If yes | If no |
+| --- | --- | --- |
+| Must pages be indexable HTML for search/social previews? | Next.js (SSR/SSG built in) | Vite SPA is fine |
+| Is the app behind a login (dashboard, admin, tool)? | Vite — no SEO surface to protect | Next.js for the public pages |
+| Do you need API routes / server actions in the same repo? | Next.js | Either; Vite pairs with any backend |
+| Are you building a library or embeddable widget? | Vite library mode | Next.js |
+| Team already standardised on a separate backend? | Vite frontend + existing API | Next.js full-stack |
+
+A common production split is both: Next.js for the marketing/docs site, Vite for the product app. Before committing, measure what actually matters for your pages — Core Web Vitals on real devices, covered in our [Core Web Vitals guide](/blog/core-web-vitals-guide/) — rather than dev-server startup times, which users never see.
+
+## Frequently asked questions
+
+### Can I add SSR to a Vite app later?
+Yes, through frameworks built on Vite (for example React Router framework mode or TanStack Start), but at that point you are adopting a framework anyway. If SSR is a known requirement, starting with Next.js avoids a migration.
+
+### Is Vite only for React?
+No. Vite is framework-agnostic and is the standard dev/build tool for Vue, Svelte and plain TypeScript projects as well.
+
 **Abu Sufyan** is an enterprise systems engineer, web performance architect, and developer tooling designer based in Lahore, Punjab. He specializes in V8 execution benchmarking, React hook design, and semantic SEO architectures. You can review his open-source work on [Github](https://github.com/abusufyan-netizen) or check his personal portfolio website at [abusufyan.xyz](https://abusufyan.xyz).

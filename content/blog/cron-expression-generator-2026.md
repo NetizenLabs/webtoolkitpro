@@ -3,7 +3,7 @@ title: "Cron Expressions, Worked: Five Schedules and Their Next Run Dates"
 seoTitle: "Cron Expressions Worked: 5 Schedules With Verified Next Run Dates"
 description: "Five cron schedules with their actual next run dates, verified with a cron parser — plus the five-field layout, the special characters, and the six-field trap that breaks Unix expressions in Quartz and AWS."
 date: '2026-05-20'
-lastUpdated: '2026-12-10'
+lastUpdated: "2026-12-28"
 category: "Developer Tools"
 tags: ["cron", "scheduling", "devops", "automation"]
 keywords: ["cron expression generator", "cron schedule examples", "cron syntax", "crontab examples", "cron next run date"]
@@ -189,3 +189,5 @@ A: No. In Vixie cron, when both day-of-month and day-of-week are restricted, the
 **Q: How do I test a cron expression safely?**
 
 A: Paste it into a cron parser or generator and read the next five run dates before saving it. If the next runs are not the dates you expect, the expression is wrong — do not deploy it and hope.
+
+> Scheduling across platforms? Dialects differ — see [Cron expression dialects: Kubernetes, AWS, and Jenkins](/blog/cron-builders-compared/).

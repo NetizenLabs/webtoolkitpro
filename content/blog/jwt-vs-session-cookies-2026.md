@@ -5,7 +5,7 @@ meta-description: "JWT vs session cookies compared for 2026. Learn about statele
 meta-keywords: "jwt vs session cookies which to use 2026, stateless authentication, jwt scaling, session cookie security, BFF pattern, backend for frontend auth, secure session management"
 canonical: "https://wtkpro.site/blog/jwt-vs-session-cookies-2026/"
 article:published_time: "2026-05-31"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-28"
 article:author: "Abu Sufyan"
 article:section: "Engineering"
 article:tag: "Architecture, Authentication, Security, JWT"
@@ -23,7 +23,7 @@ robots: "index, follow"
 
 **Understand the critical security tradeoffs between stateless JWTs and stateful Session Cookies, and learn how to implement the modern Backend-for-Frontend (BFF) hybrid architecture.**
 
-*Published May 31, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer and Founder of WebToolkit Pro*
+*Published May 31, 2026 · Last updated December 28, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer and Founder of WebToolkit Pro*
 
 ---
 
@@ -113,6 +113,29 @@ No. `localStorage` is accessible to any JavaScript running on the page, making y
 You can, and you should! The 'BFF' (Backend-for-Frontend) architectural pattern uses highly secure session cookies between the user's browser and a proxy backend server. That proxy server then generates stateless JWTs to communicate with internal microservices, providing both security and scalability.
 
 ---
+
+
+## December 2026 update: decision table and cookie settings
+
+| Requirement | Server sessions + cookie | Stateless JWT |
+| --- | --- | --- |
+| Instant revocation (logout everywhere, ban) | Yes — delete the session | No — valid until expiry unless you add a denylist |
+| Horizontal scaling without shared state | Needs shared session store (e.g. Redis) | Yes — any instance can verify |
+| Payload size per request | Small opaque id | Larger; claims travel on every request |
+| Mobile / third-party API clients | Awkward | Natural fit |
+| Sensitive data in the token | None — data stays server-side | Claims are readable by anyone holding the token |
+
+For browser apps, whichever model you choose, the cookie flags do the heavy lifting: `HttpOnly` (no JavaScript access), `Secure` (HTTPS only), `SameSite=Lax` as a baseline (`Strict` where the flow allows), a scoped `Path`, and a short `Max-Age` paired with refresh rotation. Keep access-token lifetimes short (minutes, not days) and check the `exp` claim correctly — it is in seconds, not milliseconds; see [Unix timestamp seconds vs milliseconds](/blog/unix-timestamp-seconds-vs-milliseconds/).
+
+Inspect any token's claims locally with the [JWT Decoder & Generator](/tools/jwt-decoder-generator/) before trusting them, and review [JWT security best practices](/blog/jwt-security-best-practices/) for algorithm and storage pitfalls.
+
+## Frequently asked questions
+
+### Are sessions obsolete now that JWTs exist?
+No. For a first-party web app, server sessions with a hardened cookie remain the simpler and more revocable default. JWTs earn their complexity for APIs, mobile clients and service-to-service calls.
+
+### What is a refresh token rotation?
+Each use of a refresh token issues a new one and invalidates the old. If an old token is replayed, the server can detect reuse, revoke the whole token family, and force re-login — limiting the damage of a stolen refresh token.
 
 ## About the Author
 

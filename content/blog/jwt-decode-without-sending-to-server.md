@@ -3,7 +3,7 @@ title: "Decode a JWT in Your Browser Console: A Worked Example With a Real Token
 seoTitle: "Decode a JWT Offline in the Browser Console | Worked Example"
 description: "Decode a real JWT in your browser console without sending it to any server: the exact snippet, the actual decoded output, how to check expiry, and how to prove a decoder tool is really offline."
 date: '2026-06-26'
-lastUpdated: '2026-12-10'
+lastUpdated: "2026-12-28"
 category: "Security"
 tags: ["jwt", "security", "offline"]
 keywords: ["jwt decode without sending to server", "jwt decoder offline browser", "decode jwt browser console", "verify jwt locally"]
@@ -170,3 +170,5 @@ A: No. Decoding only unpacks the Base64URL segments. Verification recomputes the
 **Q: What if my token has no exp claim?**
 
 A: Then nothing in the token itself limits its lifetime. Your system must be limiting it another way — short-lived sessions, revocation lists, or rotation. If none of those exist either, the token is valid forever, which is a problem.
+
+> Checking expiry? `exp` is in **seconds**, `Date.now()` is in **milliseconds** — see [Unix timestamp: seconds vs milliseconds](/blog/unix-timestamp-seconds-vs-milliseconds/) before comparing them.

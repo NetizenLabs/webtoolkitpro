@@ -5,7 +5,7 @@ meta-description: "A comprehensive technical guide to measuring and optimizing L
 meta-keywords: "core web vitals guide, optimize lcp inp cls, technical seo performance, improve interaction to next paint, fix cumulative layout shift"
 canonical: "https://wtkpro.site/blog/core-web-vitals-guide/"
 article:published_time: "2026-05-30"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-28"
 article:author: "Abu Sufyan"
 article:section: "SEO Tools"
 article:tag: "Core Web Vitals, SEO, Performance, LCP, INP, CLS"
@@ -23,7 +23,7 @@ robots: "index, follow"
 
 **A technical deep dive into diagnosing, measuring, and fixing LCP, INP, and CLS performance bottlenecks to pass Google's CWV assessment.**
 
-*Published May 30, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer & Technical SEO Expert*
+*Published May 30, 2026 · Last updated December 28, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer & Technical SEO Expert*
 
 ---
 
@@ -111,6 +111,35 @@ FID only measured the initial delay before processing the *very first* interacti
 Yes. While Google initially introduced CWV exclusively as a mobile ranking signal, it was later fully rolled out to desktop search results as well. However, because of Google's mobile-first indexing paradigm, your mobile performance scores typically hold significantly more weight.
 
 ---
+
+
+## December 2026 update: thresholds and where to measure
+
+The three Core Web Vitals and their "good" thresholds at the 75th percentile of real visits:
+
+| Metric | Measures | Good | Needs improvement | Poor |
+| --- | --- | --- | --- | --- |
+| LCP (Largest Contentful Paint) | Loading | ≤ 2.5s | 2.5-4.0s | > 4.0s |
+| INP (Interaction to Next Paint) | Responsiveness | ≤ 200ms | 200-500ms | > 500ms |
+| CLS (Cumulative Layout Shift) | Visual stability | ≤ 0.1 | 0.1-0.25 | > 0.25 |
+
+Field data (real Chrome users, via Search Console and the Chrome UX Report) is what counts for ranking; lab tools such as Lighthouse and PageSpeed Insights' diagnostics are for finding causes. A page can pass in the lab and fail in the field if real visitors are on slower devices or networks, so always check both.
+
+### Highest-leverage fixes, by metric
+
+- **LCP:** preload the hero image, serve it in a modern format at the displayed size, and remove render-blocking CSS/JS from the critical path. Compressing images is usually the single biggest win.
+- **INP:** break up long JavaScript tasks, defer non-critical scripts, and avoid heavy work inside click handlers. INP replaced FID in March 2024 because it measures every interaction, not just the first.
+- **CLS:** set explicit `width`/`height` (or `aspect-ratio`) on images and embeds, and reserve space for banners/ads instead of injecting them above content.
+
+Check your own pages with the [Site Audit Pro](/tools/site-audit-pro/) and keep social/SEO metadata correct with the [Meta Tag Generator](/tools/meta-tag-generator/) while you optimise.
+
+## Frequently asked questions
+
+### How long until Core Web Vitals fixes show in Search Console?
+Field data is a rolling 28-day window, so improvements appear gradually over up to four weeks even after the fix ships. Use lab tests to confirm the fix immediately and Search Console to confirm the trend.
+
+### Do Core Web Vitals affect desktop rankings?
+Yes, page experience signals apply to desktop search as well, with desktop-specific field data. Mobile remains the primary index, so fix mobile first.
 
 ## About the Author
 

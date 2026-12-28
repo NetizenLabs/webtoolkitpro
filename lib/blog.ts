@@ -192,6 +192,44 @@ function stripBodyMetaLine(content: string): string {
 
 const BLOG_DIR = path.join(process.cwd(), 'content', 'blog')
 
+// Older posts use an article:/meta- frontmatter dialect with no category,
+// tags, keywords or faqs fields. Derive them so those posts still get a
+// real category, related tools, keywords and FAQPage schema instead of
+// silently falling back to "General" with no structured data.
+function splitList(value: unknown): string[] {
+ if (Array.isArray(value)) return value.map(String)
+ if (typeof value === 'string') return value.split(',').map(s => s.trim()).filter(Boolean)
+ return []
+}
+
+function extractBodyFaqs(content: string): { q: string; a: string }[] {
+ const section = content.match(/##\s+(?:Comprehensive FAQ|Frequently asked questions|FAQ)\s*\n([\s\S]*?)(?=\n##\s|$)/i)
+ if (!section) return []
+ const faqs: { q: string; a: string }[] = []
+ const parts = section[1].split(/\n###\s+/).slice(1)
+ for (const part of parts) {
+ const nl = part.indexOf('\n')
+ if (nl === -1) continue
+ const q = part.slice(0, nl).trim()
+ const a = part.slice(nl + 1).replace(/\[[^\]]*\]\([^)]*\)/g, m => m.slice(1, m.indexOf(']')))
+ .replace(/[*_`>#]/g, '').replace(/\s+/g, ' ').trim()
+ if (q.endsWith('?') && a.length > 20) faqs.push({ q, a: a.slice(0, 600) })
+ }
+ return faqs.slice(0, 6)
+}
+
+function postFields(data: Record<string, any>, content: string) {
+ const category = data.category || data['article:section'] || 'General'
+ return {
+ category,
+ tags: splitList(data.tags).length ? splitList(data.tags) : splitList(data['article:tag']),
+ keywords: splitList(data.keywords).length ? splitList(data.keywords) : splitList(data['meta-keywords']),
+ faqs: Array.isArray(data.faqs) && data.faqs.length ? data.faqs : extractBodyFaqs(content),
+ image: data.image || (typeof data['og:image'] === 'string' ? data['og:image'].replace('https://wtkpro.site', '') : ''),
+ type: (['Research', 'Engineering'].includes(category) ? 'journal' : 'blog') as 'blog' | 'journal',
+ }
+}
+
 let cachedPosts: BlogPost[] | null = null
 const cachedPostsBySlug: Record<string, BlogPost> = {}
 
@@ -209,26 +247,27 @@ export function getAllPosts(): BlogPost[] {
  const filePath = path.join(BLOG_DIR, filename)
  const fileContent = fs.readFileSync(filePath, 'utf-8')
  const { data, content } = matter(fileContent)
- 
+ const fields = postFields(data, content)
  return {
  slug,
  title: data.title || '',
  description: data.description || data['meta-description'] || '',
  date: data.date || data['article:published_time'] || new Date().toISOString(),
  lastUpdated: data.lastUpdated || data['article:modified_time'] || data.date || data['article:published_time'] || new Date().toISOString(),
- category: data.category || 'General',
- tags: data.tags || [],
- keywords: data.keywords || [],
+ category: fields.category,
+ tags: fields.tags,
+ keywords: fields.keywords,
  readTime: data.readTime || '5 min read',
  tldr: data.tldr || '',
  author: normalizeAuthor(data.author || data['article:author']),
+ image: fields.image,
  imageAlt: data.imageAlt || data.title || '',
  seoTitle: data.seoTitle || '',
  content,
- faqs: data.faqs || [],
+ faqs: fields.faqs,
  expertTips: data.expertTips || [],
  steps: data.steps || [],
- type: ['Research', 'Engineering'].includes(data.category) ? 'journal' : 'blog',
+ type: fields.type,
  } as BlogPost
  });
 
@@ -275,27 +314,28 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
  const step1 = applySmartLinks(rawHtml)
  const htmlContent = applyPremiumStyles(step1)
 
+ const fields = postFields(data, content)
  const post: BlogPost = {
  slug,
  title: data.title || '',
  description: data.description || data['meta-description'] || '',
  date: data.date || data['article:published_time'] || new Date().toISOString(),
  lastUpdated: data.lastUpdated || data['article:modified_time'] || data.date || data['article:published_time'] || new Date().toISOString(),
- category: data.category || 'General',
- tags: data.tags || [],
- keywords: data.keywords || [],
+ category: fields.category,
+ tags: fields.tags,
+ keywords: fields.keywords,
  readTime: data.readTime || '5 min read',
  tldr: data.tldr || '',
  author: normalizeAuthor(data.author || data['article:author']),
- image: data.image || '',
+ image: fields.image,
  imageAlt: data.imageAlt || data.title || '',
  seoTitle: data.seoTitle || '',
  content,
  htmlContent,
- faqs: data.faqs || [],
+ faqs: fields.faqs,
  expertTips: data.expertTips || [],
  steps: data.steps || [],
- type: ['Research', 'Engineering'].includes(data.category) ? 'journal' : 'blog',
+ type: fields.type,
  }
 
  if (process.env.NODE_ENV === 'production') {

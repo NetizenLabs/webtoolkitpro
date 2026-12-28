@@ -61,7 +61,7 @@ XML requires opening and closing tags for every node, and allows data to be stor
 
 **The verdict on size:** for record-shaped data, XML repeats every field name twice (opening and closing tag) where JSON writes it once, so the XML version is larger — how much depends on field-name length and how much of the payload is values. Measure your own payload rather than trusting a universal percentage: convert it both ways and compare byte counts. Compression (gzip/Brotli) shrinks both and narrows the gap, because repeated tag names compress well.
 
-## Parsing Speed Benchmark (V8 Engine)
+## Parsing Speed
 
 When an API client receives data, it must convert the string payload into an accessible object model. 
 
@@ -123,3 +123,46 @@ Despite JSON's dominance in REST and GraphQL, XML remains mandatory in specific 
 3. **Document Layout:** Formats like SVG (images), RSS (feeds), and OOXML (Microsoft Word/Excel documents) are XML-based because they represent complex visual documents, not just raw database rows.
 
 *(Dealing with legacy enterprise APIs? Use our [XML to JSON Converter](/tools/csv-json-xml-converter/) to quickly flatten complex XML trees into modern JavaScript objects).*
+
+
+## December 2026 update: worked size example and conversion traps
+
+The size gap is easiest to see on one record, counted byte for byte. The compact JSON for a small user object is 83 bytes:
+
+```json
+{"user":{"id":1042,"name":"Sarah Connor","active":true,"roles":["admin","editor"]}}
+```
+
+The equivalent XML, with the id as an attribute to keep it as short as XML allows, is 121 bytes — about 46% larger for this record:
+
+```xml
+<user id="1042"><name>Sarah Connor</name><active>true</active><roles><role>admin</role><role>editor</role></roles></user>
+```
+
+That ratio is not a constant. It grows when element names are long and values are short, and it shrinks when values are long text, because the tags are then a smaller share of the payload. Compression also narrows the gap, since repeated tag names compress well. Measure your own payloads instead of quoting a universal percentage: convert a representative sample with the [CSV / JSON / XML Converter](/tools/csv-json-xml-converter/), then compare the raw and gzipped sizes.
+
+### Type traps when converting XML to JSON
+
+XML has no native number, boolean, or null type — everything is text unless a schema says otherwise. That creates predictable conversion bugs:
+
+| XML input | Naive JSON output | What to check |
+| --- | --- | --- |
+| `<active>true</active>` | `"active": "true"` (string) | Convert known boolean fields explicitly |
+| `<id>001042</id>` | `"id": 1042` or `"001042"` | Leading zeros are lost if parsed as a number |
+| `<role>admin</role>` (one item) | `"role": "admin"` instead of an array | Force arrays for repeatable elements |
+| `<user id="1042">` | Attribute may be dropped or prefixed | Decide how attributes map before converting |
+| `<empty/>` | `null`, `""`, or `{}` depending on the parser | Pin the empty-element behaviour in tests |
+
+### Which format for a new API in 2026?
+
+- **New public or internal REST/GraphQL API:** JSON. Native types, smaller payloads, and every language parses it without extra libraries. Validate payloads with the [JSON Formatter](/tools/json-formatter/) and check them against a schema with the [JSON Schema Validator](/tools/json-schema-validator/).
+- **Document exchange, feeds, config with mixed content:** XML still fits better, because text and markup can interleave. Tidy legacy payloads with the [XML Formatter](/tools/xml-formatter/).
+- **Partner or regulated integration:** use whatever the counterparty's schema mandates (SOAP, FpML, HL7 and similar standards are XML by specification, not by preference).
+
+## Frequently asked questions
+
+### Can JSON replace XML everywhere?
+No. JSON cannot represent mixed content (text interleaved with markup), namespaces, or attributes-versus-elements distinctions without conventions layered on top. For record-shaped API data it is the better default; for document-shaped data XML remains the right tool.
+
+### Does gzip make the JSON vs XML size difference irrelevant?
+It reduces it, because repeated closing tags compress efficiently, but it does not remove the parsing-cost difference or the type-ambiguity of XML text nodes. Compare gzipped sizes on your own payload before deciding.

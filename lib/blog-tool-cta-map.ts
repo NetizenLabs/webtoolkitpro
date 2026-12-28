@@ -335,12 +335,25 @@ export const blogToolCTAMap: Record<string, ToolCTA> = {
     description: 'Convert Markdown to HTML (and back) with a live preview — zero install.',
     emoji: '📄',
   },
+  // ── ENCODING / TIME / THIN-POST REFRESH (2026-12-28) ─────────────────────
+  'encodeuri-vs-encodeuricomponent': { slug: 'url-encoder', name: 'URL Encoder / Decoder', description: 'Percent-encode a value or a whole URL and see exactly which characters change.', emoji: '🔗', badge: 'Free' },
+  'unix-timestamp-seconds-vs-milliseconds': { slug: 'timestamp-converter', name: 'Timestamp Converter', description: 'Convert Unix seconds or milliseconds to a human date — and back.', emoji: '🕐', badge: 'Instant' },
+  'decode-jwt-without-library': { slug: 'jwt-decoder-generator', name: 'JWT Decoder & Generator', description: 'Decode JWT header and payload locally — your token never leaves the browser.', emoji: '🔑', badge: 'Privacy-first' },
+  'test-rest-api-endpoints-browser-no-postman': { slug: 'api-endpoint-verifier', name: 'API Endpoint Verifier', description: 'Check an endpoint response, status and headers without installing a client.', emoji: '🧪' },
+  'large-json-formatter-benchmark': { slug: 'json-formatter', name: 'JSON Formatter', description: 'Validate and format JSON locally in your browser — no upload, no size cap from a server.', emoji: '📋' },
+  'wordpress-cron-vs-linux-cron': { slug: 'cron-generator', name: 'Cron Expression Generator', description: 'Build the system-cron schedule that replaces WP-Cron, field by field.', emoji: '⏰' },
+  'nextjs-vs-vite-comparison': { slug: 'site-audit-pro', name: 'Site Audit Pro', description: 'Audit the pages you ship — performance, SEO and technical signals in one pass.', emoji: '✅' },
 }
 
 // ── CATEGORY-LEVEL FALLBACK MAP ────────────────────────────────────────────
 // Used when no exact slug entry exists for an article.
 
 export const categoryToolCTAFallback: Record<string, ToolCTA> = {
+
+  'Networking': { slug: 'what-is-my-ip', name: 'What Is My IP', description: 'See your public IP and connection details instantly.', emoji: '🌐' },
+  'Security Tools': { slug: 'hash-generator', name: 'Hash Generator', description: 'Generate MD5, SHA-256, SHA-512 and more — all in your browser.', emoji: '#️⃣', badge: 'Privacy-first' },
+  'Data Engineering': { slug: 'csv-json-xml-converter', name: 'CSV / JSON / XML Converter', description: 'Convert between JSON, XML and CSV in your browser.', emoji: '🔄' },
+  'Tools': { slug: 'json-formatter', name: 'JSON Formatter', description: 'Validate and format JSON locally in your browser.', emoji: '📋' },
   'Security': {
     slug: 'hash-generator',
     name: 'Hash Generator',
