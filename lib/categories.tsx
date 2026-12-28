@@ -1,6 +1,6 @@
 export const CATEGORY_PILLARS: Record<string, { title: string; description: string; keywords: string }> = {
   'developer-tools': {
-    title: 'Developer Tools — 77 Free Browser-Based Utilities | WebToolkit Pro',
+    title: 'Developer Tools — 78 Free Browser-Based Utilities | WebToolkit Pro',
     description: 'The ultimate guide and collection of modern developer tools. Access secure, browser-based utilities for web development, formatting, encoding, and rapid prototyping.',
     keywords: 'what are developer tools, developer tools, web developer tools, online developer tools, frontend developer tools'
   },
@@ -10,7 +10,7 @@ export const CATEGORY_PILLARS: Record<string, { title: string; description: stri
     keywords: 'seo tools, sitemap validator, meta tag generator, technical seo audit, google search optimization'
   },
   'design-tools': {
-    title: 'Design Tools — 12 Free Browser-Based Utilities | WebToolkit Pro',
+    title: 'Design Tools — 13 Free Browser-Based Utilities | WebToolkit Pro',
     description: 'Design and UI/UX utilities including color pickers, contrast checkers, and accessibility validators.',
     keywords: 'design tools, color contrast checker, color picker, ui ux utilities, web accessibility'
   },
@@ -25,7 +25,7 @@ export const CATEGORY_PILLARS: Record<string, { title: string; description: stri
     keywords: 'ip address checker, cdn performance, api latency, network diagnostics, edge readiness'
   },
   'content-utilities': {
-    title: 'Content Utilities — 9 Free Browser-Based Tools | WebToolkit Pro',
+    title: 'Content Utilities — 10 Free Browser-Based Tools | WebToolkit Pro',
     description: 'Tools for content analysis, word counting, text transformation, and content optimization.',
     keywords: 'word counter, content utilities, social preview, text transformation, content optimization'
   },

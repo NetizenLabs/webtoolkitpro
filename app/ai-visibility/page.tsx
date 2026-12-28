@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://wtkpro.site/ai-visibility/',
   },
+  // Orphaned stale report (May 2026): keep reachable, out of the index
+  // and sitemap until it carries current data worth linking.
+  robots: { index: false, follow: true },
 }
 
 export default function AIVisibilityPage() {

@@ -37,6 +37,29 @@ export async function generateMetadata({ params }: HubPageProps): Promise<Metada
   }
 }
 
+const HUB_FEATURED: Record<string, { name: string; href: string; desc: string }[]> = {
+  'developer-tools': [
+    { name: '.htaccess tester and generator', href: '/tools/htaccess-generator/', desc: 'Test RewriteRule and 301 redirect rules before you deploy them.' },
+    { name: 'Base64 encoder and decoder', href: '/tools/base64-encoder-decoder/', desc: 'Encode and decode Base64 text and data URIs in your browser.' },
+    { name: 'Diff checker', href: '/tools/diff-checker/', desc: 'Compare text and code side by side with a unified diff.' },
+    { name: 'Cron expression generator', href: '/tools/cron-generator/', desc: 'Build and explain five-field crontab schedules.' },
+    { name: 'CSV to JSON converter', href: '/tools/csv-json-xml-converter/', desc: 'Convert CSV, JSON and XML, including nested JSON flattened to columns.' },
+  ],
+  'seo-tools': [
+    { name: 'Robots.txt validator and tester', href: '/tools/robots-txt-toolkit/', desc: 'Validate robots.txt syntax and test which URLs a crawler may fetch.' },
+    { name: 'Redirect checker', href: '/tools/redirect-checker/', desc: 'Trace 301, 302 and 307 redirect chains hop by hop.' },
+    { name: 'JSON-LD schema generator', href: '/tools/schema-markup-generator/', desc: 'Build FAQPage, BreadcrumbList and Organization structured data.' },
+  ],
+  'design-tools': [
+    { name: 'Favicon generator', href: '/tools/favicon-generator/', desc: 'Generate favicon sizes 16, 32, 48, 180 and 512 from one image.' },
+    { name: 'PX to REM converter', href: '/tools/px-rem-converter/', desc: 'Convert px to rem and back at any root font size; 16px = 1rem by default.' },
+    { name: 'EXIF metadata viewer and stripper', href: '/tools/exif-metadata-viewer/', desc: 'View GPS and camera tags in a photo and download a clean copy.' },
+  ],
+  'content-utilities': [
+    { name: 'Text case converter', href: '/tools/text-case-formatter/', desc: 'Convert text between upper, lower, title, sentence and other cases.' },
+  ],
+}
+
 export default function HubPage({ params }: HubPageProps) {
   const name = CATEGORY_MAP[params.category] || params.category
   const tools = getToolsByCategory(params.category)
@@ -76,6 +99,20 @@ export default function HubPage({ params }: HubPageProps) {
           </p>
         </div>
 
+        {HUB_FEATURED[params.category] && (
+          <nav aria-label="Start with these tools" className="mb-12 text-left">
+            <h2 className="text-xl font-bold dark:text-white mb-4">Start with these {name.toLowerCase()}</h2>
+            <ul className="space-y-2">
+              {HUB_FEATURED[params.category].map((f) => (
+                <li key={f.href} className="text-gray-600 dark:text-[#8A9BBE]">
+                  <Link href={f.href} className="font-semibold text-gray-900 dark:text-white hover:underline">{f.name}</Link>
+                  {' — '}{f.desc}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
         {/* Tools Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {tools.map((tool) => {
@@ -109,7 +146,7 @@ export default function HubPage({ params }: HubPageProps) {
                  <Shield className="w-6 h-6 text-[#00D4B4]" />
               </div>
               <h3 className="text-xl font-bold dark:text-white">Secure Processing</h3>
-              <p className="text-sm text-gray-500 dark:text-[#8A9BBE] leading-relaxed">Every tool in the {name} suite processes data locally in your browser. No server transmission, guaranteed.</p>
+              <p className="text-sm text-gray-500 dark:text-[#8A9BBE] leading-relaxed">Most tools in the {name} suite process data locally in your browser; tools that must check a live URL or domain say so on the page.</p>
            </div>
            <div className="space-y-4">
               <div className="w-12 h-12 bg-amber-50 dark:bg-amber-900/10 rounded-xl flex items-center justify-center">
@@ -142,7 +179,7 @@ export default function HubPage({ params }: HubPageProps) {
               <div>
                  <h3 className="text-xl font-bold dark:text-white mb-3">How does zero-knowledge processing work?</h3>
                  <p className="text-gray-600 dark:text-[#8A9BBE] leading-relaxed">
-                    Unlike traditional SaaS platforms that require you to upload your proprietary code, API keys, or sensitive customer data to a remote server, every single tool in the {name} hub operates on a strict zero-knowledge, client-side architecture. When you paste data into one of our utilities, it is processed locally using JavaScript and WebAssembly directly within your device&apos;s RAM. We never intercept, store, or log your inputs, ensuring absolute compliance with enterprise security standards and data privacy regulations.
+                    Most tools in the {name} hub process pasted input locally in your browser, so code, tokens and config files are not uploaded. The exceptions are tools that inherently check a live URL, domain or server response — those state it on the page before you run them. Local processing reduces exposure; it is not by itself a compliance certification.
                  </p>
               </div>
 

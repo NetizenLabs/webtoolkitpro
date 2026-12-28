@@ -25,8 +25,8 @@ const INTERNAL_LINKS = [
  { keyword: 'JSON Web Tokens', url: '/tools/jwt-decoder-generator/' },
  { keyword: 'decode JWT', url: '/tools/jwt-decoder-generator/' },
  { keyword: 'Hash Generator', url: '/tools/hash-generator/' },
- { keyword: 'Base64 encode', url: '/tools/base64-encoder/' },
- { keyword: 'XML formatter', url: '/tools/xml-formatter/' },
+ { keyword: 'Base64 encode', url: '/tools/base64-encoder-decoder/' },
+ { keyword: 'XML formatter', url: '/tools/xml-beautifier/' },
  
  // SEO & Network
  { keyword: 'Redirect Checker', url: '/tools/redirect-checker/' },
@@ -41,11 +41,8 @@ const INTERNAL_LINKS = [
  // Blogs & Architecture
  { keyword: 'Edge Computing', url: '/guides/devops/' },
  { keyword: 'Edge Functions', url: '/guides/devops/' },
- { keyword: 'JSON formatting', url: '/blog/json-formatting-best-practices/' },
- { keyword: 'database design', url: '/blog/scalable-database-design/' },
- { keyword: 'serverless computing', url: '/blog/serverless-computing-future/' },
- { keyword: 'JS Frameworks', url: '/blog/enterprise-js-frameworks/' },
- { keyword: 'technical SEO', url: '/blog/ai-seo-optimization-2026/' },
+ { keyword: 'JSON formatting', url: '/guides/json/' },
+ { keyword: 'technical SEO', url: '/guides/seo/' },
  { keyword: 'structured data', url: '/guides/seo/' },
  { keyword: 'meta tags', url: '/guides/seo/' },
  { keyword: 'Trust Network', url: '/about/' },
@@ -79,7 +76,9 @@ export function getRelatedToolsForPost(postTags: string[], limit: number = 3) {
 }
 
 function applySmartLinks(htmlString: string): string {
- let processedHtml = htmlString;
+ // The blog layout renders the post title as the page H1; demote any
+ // markdown H1 in the body so posts have exactly one H1.
+ let processedHtml = htmlString.replace(/<h1(\s[^>]*)?>/gi, '<h2$1>').replace(/<\/h1>/gi, '</h2>');
  
  INTERNAL_LINKS.forEach(({ keyword, url }) => {
  // Safely skip <a> tags and other HTML tags to prevent nested links or malformed attributes

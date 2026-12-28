@@ -111,10 +111,19 @@ export default async function BlogPostPage({ params }: Props) {
  const sameCategory = allPosts.filter(p => p.slug !== post.slug && p.category === post.category)
  const differentType = allPosts.filter(p => p.slug !== post.slug && isJournal(p.category) !== isJournal(post.category))
  
+ // Rotate the related-post window by this post's position so inbound
+ // links distribute across the archive instead of always pointing at
+ // the first posts in each category (45 posts had inbound = 1).
+ const rotate = (arr: typeof allPosts, n: number) => {
+ if (arr.length === 0) return []
+ const start = Math.max(0, allPosts.findIndex(p => p.slug === post.slug)) % arr.length
+ return [...arr.slice(start), ...arr.slice(0, start)].slice(0, n)
+ }
  const relatedPosts = [
- ...sameCategory.slice(0, 2),
- ...differentType.slice(0, 1)
- ].slice(0, 3)
+ ...rotate(sameCategory, 2),
+ ...rotate(differentType, 1),
+ ...rotate(allPosts.filter(p => p.slug !== post.slug), 3)
+ ].filter((p, i, a) => a.findIndex(x => x.slug === p.slug) === i).slice(0, 3)
 
  const relatedTools = getRelatedToolsForPost(post.tags)
 
