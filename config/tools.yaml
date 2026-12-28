@@ -2024,6 +2024,9 @@ tools:
         - question: How do Viewport Units (VW/VH) work?
           answer: "In CSS, 1vw is 1% of the viewport width and 1vh is 1% of the viewport height, so they change with the window. This converter does not read your window: its vw column assumes a 1920px-wide viewport and its vh column a 1080px-high one, so treat those two results as reference values for that screen size."
       practical_application: Modern web design demands responsive typography and layouts. Converting static pixels (px) to relative units (rem, em, vh, vw) ensures that web applications respect user accessibility settings (like default browser font sizes) and scale flawlessly across mobile, tablet, and desktop viewports.
+      related_guides:
+        - title: Length converter — feet, inches, metres and millimetres for physical measurements (TradeConvert)
+          url: https://tradeconvert.pro/length/
       code_blueprints:
         - language: css
           title: Modern CSS Root Variables
@@ -9892,6 +9895,9 @@ tools:
         - question: Why do floating-point percentages sometimes look weird in JavaScript?
           answer: "JavaScript numbers are IEEE 754 doubles, so some decimals cannot be represented exactly (0.1 + 0.2 is 0.30000000000000004). This calculator simply rounds its result to two decimal places for display; there is no special correction, so keep unrounded values for further maths."
       practical_application: Percentage calculations are the foundation of E-commerce margin math, tax deductions, and split-testing metrics. Calculating relative growth (Month-over-Month) requires precise floating-point math. Due to JavaScript's IEEE 754 precision issues (e.g., `0.1 + 0.2 === 0.30000000000000004`), naive percentage math in financial apps can lead to massive revenue discrepancies.
+      related_guides:
+        - title: Freelance hourly rate calculator — gross up your rate for tax and platform fees (Tax For Freelancers)
+          url: https://taxforfreelancers.online/tools/freelance-hourly-rate-calculator
       code_blueprints:
         - language: javascript
           title: Safe Financial Math
