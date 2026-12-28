@@ -89,15 +89,14 @@ export function getMainUrls(): SitemapUrl[] {
   //   unchanged and remains reachable/indexable via internal links;
   //   re-add it here at launch.
   const staticUrls: SitemapUrl[] = [
-    { url: `${BASE_URL}/`, changeFrequency: 'weekly', priority: 1.0 },
-    { url: `${BASE_URL}/tools`, changeFrequency: 'daily', priority: 0.95 },
+    { url: `${BASE_URL}/`, lastModified: new Date('2026-12-28'), changeFrequency: 'weekly', priority: 1.0 },
+    { url: `${BASE_URL}/tools`, lastModified: new Date('2026-12-28'), changeFrequency: 'daily', priority: 0.95 },
     { url: `${BASE_URL}/blog`, changeFrequency: 'daily', priority: 0.85 },
     { url: `${BASE_URL}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE_URL}/author`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE_URL}/contact`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE_URL}/pricing`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/submit-tool`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE_URL}/ai-visibility`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE_URL}/disclaimer`, changeFrequency: 'yearly', priority: 0.3 },
@@ -107,6 +106,7 @@ export function getMainUrls(): SitemapUrl[] {
 
   const hubUrls: SitemapUrl[] = Object.keys(CATEGORY_MAP).map((slug) => ({
     url: `${BASE_URL}/tools/hub/${slug}`,
+    lastModified: new Date('2026-12-28'),
     changeFrequency: 'weekly' as const,
     priority: 0.85,
   }))
@@ -141,6 +141,12 @@ export function getToolUrls(): SitemapUrl[] {
     .filter((t) => !t.isComingSoon)
     .map((tool) => ({
       url: `${BASE_URL}/tools/${tool.slug}/`,
+      // Real per-tool updated date when the entry carries one (set on
+      // tools whose content/category/title actually changed); absent
+      // otherwise rather than a bulk stamp.
+      ...((tool as any).updated && !isNaN(new Date((tool as any).updated).getTime())
+        ? { lastModified: new Date((tool as any).updated) }
+        : {}),
       // No lastmod: config/tools.yaml carries only releaseDate, which is a
       // batch release stamp (96 of 160 tools share 2026-05-15; the next
       // largest batches are 2026-05-01 and 2026-05-30), not a per-tool
@@ -158,7 +164,7 @@ export function getBlogUrls(): SitemapUrl[] {
   return posts
     .filter((post) => post.slug !== '_template')
     .map((post) => {
-      const d = new Date(post.date)
+      const d = new Date(post.lastUpdated || post.date)
       return {
         url: `${BASE_URL}/blog/${post.slug}/`,
         // post.date is a real per-post date from the post's own frontmatter,

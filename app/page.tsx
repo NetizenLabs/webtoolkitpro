@@ -10,7 +10,7 @@ export const dynamic = 'force-static'
 
 export const metadata: Metadata = {
   title: `WebToolkit Pro — ${TOOL_COUNT} Free Developer Tools That Run in Your Browser`,
-  description: `WebToolkit Pro (wtkpro.site) is a free web toolkit of ${TOOL_COUNT} client-side developer tools: robots.txt validator, .htaccess tester, favicon generator, JSON, Base64, cron and SEO utilities — private by design, nothing uploaded.`,
+  description: `${TOOL_COUNT} free developer tools that run in your browser: robots.txt validator, .htaccess tester, favicon generator, JSON, Base64 and cron utilities.`,
   keywords: ['wtkpro', 'WebToolkit', 'WebToolkit Pro', 'web toolkit', 'web toolkits', 'developer tools', 'json formatter', 'client-side tools'],
   alternates: { canonical: 'https://wtkpro.site/' },
   other: {
@@ -189,15 +189,30 @@ export default function Home() {
         <div className="max-w-[760px] space-y-4 text-[15px] leading-relaxed text-muted-foreground">
           <p>
             WebToolkit Pro (wtkpro.site) is a free web toolkit of {TOOL_COUNT} developer
-            tools that run entirely in your browser: formatters, converters, validators,
-            generators and SEO utilities such as the robots.txt validator, .htaccess
-            tester and favicon generator. Because processing is client-side, pasted
-            JSON, tokens and config files are not sent to a server.
+            tools that run in your browser: formatters, converters, validators,
+            generators and SEO utilities such as the{' '}
+            <Link href="/tools/robots-txt-toolkit/" className="underline underline-offset-2">robots.txt validator</Link>,{' '}
+            <Link href="/tools/htaccess-generator/" className="underline underline-offset-2">.htaccess tester</Link> and{' '}
+            <Link href="/tools/favicon-generator/" className="underline underline-offset-2">favicon generator</Link>.
+            Most processing is client-side, so pasted JSON, tokens and config files are
+            not sent to a server; tools that check a live URL say so on the page.
           </p>
           <p>
             Each tool page documents what it does with worked examples and answers to
-            common questions, and related tools are linked so a workflow can continue
-            without hunting through the directory.
+            common questions. Start from a workflow: convert values with the{' '}
+            <Link href="/tools/px-rem-converter/" className="underline underline-offset-2">px to rem converter</Link>,
+            decode a payload in the{' '}
+            <Link href="/tools/base64-encoder-decoder/" className="underline underline-offset-2">Base64 encoder and decoder</Link>,
+            compare versions in the{' '}
+            <Link href="/tools/diff-checker/" className="underline underline-offset-2">diff checker</Link>,
+            build a schedule with the{' '}
+            <Link href="/tools/cron-generator/" className="underline underline-offset-2">cron expression generator</Link>,
+            trace hops with the{' '}
+            <Link href="/tools/redirect-checker/" className="underline underline-offset-2">redirect checker</Link>,
+            add structured data with the{' '}
+            <Link href="/tools/schema-markup-generator/" className="underline underline-offset-2">JSON-LD schema generator</Link>,
+            or turn a spreadsheet export into objects with the{' '}
+            <Link href="/tools/csv-json-xml-converter/" className="underline underline-offset-2">CSV to JSON converter</Link>.
           </p>
         </div>
       </section>

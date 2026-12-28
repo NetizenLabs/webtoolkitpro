@@ -530,7 +530,7 @@ tools:
         - jwt security
   - name: Text Formatting & Case Toolkit
     slug: text-case-formatter
-    category: Text Tools
+    category: Content Utilities
     icon: Type
     tags:
       - text
@@ -540,6 +540,7 @@ tools:
       - cleaner
     priority: 10
     releaseDate: '2026-05-30'
+    updated: '2026-12-28'
     function:
       primary: Advanced Text Case & Formatting Editor
     technical:
@@ -1195,12 +1196,13 @@ tools:
       - converter
     priority: 10
     releaseDate: '2026-05-29'
+    updated: '2026-12-28'
     function:
       primary: Universal Data Converter
     technical:
       processing: client-side
     meta:
-      title: "JSON vs XML Converter — Convert CSV, JSON & XML Online"
+      title: "CSV to JSON & XML Converter — Convert CSV, JSON & XML"
       description: "Convert between CSV, JSON and XML in your browser, with a JSON vs XML comparison: when to use each, attribute handling and payload size. No uploads."
     content:
       title: Browser-Based CSV, JSON & XML Converter
@@ -1226,7 +1228,22 @@ tools:
             Usually yes for data exchange: JSON is more compact and parses natively in browsers, while XML needs
             a DOM/SAX parser and carries closing-tag overhead. For document-centric content with mixed text and
             markup, XML remains the better fit.
+        - question: "How do I convert CSV to JSON? (worked example)"
+          answer: |-
+            The header row becomes the keys and each following row becomes one object. CSV
+            id,name,active / 1,Maya,true / 2,Luis,false becomes a JSON array of two objects with id, name and
+            active keys. Watch types: CSV cells are all text, so decide whether 1 and true should become a
+            JSON number and boolean or stay strings — codes with leading zeros (02134) must stay strings or
+            the zero is lost.
+        - question: "How does nested JSON become CSV columns?"
+          answer: |-
+            Nested objects flatten with dot notation: {"user": {"name": "Maya"}, "address": {"city": "Toronto"}}
+            becomes columns user.name and address.city with one row of values. Arrays have no single cell
+            value, so they are typically joined or expanded into indexed columns — check the output before
+            importing it into a spreadsheet or database.
       keywords:
+        - csv to json converter
+        - json to csv converter
         - csv to xml converter without server
         - json to csv flatten tool
         - xml to json javascript converter
@@ -3956,6 +3973,7 @@ tools:
       - redaction
     priority: 7
     releaseDate: '2026-05-15'
+    updated: '2026-12-28'
     function:
       primary: Mask and redact sensitive data for screenshots
       secondary: Identify and hide emails, phones, and credit cards from text
@@ -3966,7 +3984,7 @@ tools:
         - masked-text
       processing: client-side
     meta:
-      title: "Data Masking Tool — Redact Emails, Phones, IPs & Card Numbers"
+      title: "Data Masking Tool — Redact PII in Pasted Text & Logs"
       description: Protect user privacy by masking sensitive information (PII) from your text and code. Automatically redact emails, credit cards, and phone numbers before taking screenshots or sharing logs.
     content:
       title: Data Masking — Secure Your Shared Information
@@ -4633,6 +4651,7 @@ tools:
       - json
     priority: 7
     releaseDate: '2026-05-15'
+    updated: '2026-12-28'
     function:
       primary: Anonymize sensitive data in JSON or CSV
       secondary: Replace PII with placeholder data for testing
@@ -4645,7 +4664,7 @@ tools:
         - csv
       processing: client-side
     meta:
-      title: "Data Anonymizer — Replace Emails, Phones, IPs & Card Numbers in Text"
+      title: "Data Anonymizer — Replace PII in JSON & CSV Datasets"
       description: Anonymize sensitive information (PII) in your JSON or CSV datasets. Replace names, emails, and phone numbers with realistic placeholders for secure application testing.
     content:
       title: Data Anonymizer — Privacy-First Testing Utility
@@ -4893,6 +4912,7 @@ tools:
       - lcp
     priority: 8
     releaseDate: '2026-05-15'
+    updated: '2026-12-28'
     function:
       primary: Generate Preload, Prefetch, and Preconnect tags
       secondary: Optimize resource discovery for critical assets
@@ -4903,7 +4923,7 @@ tools:
         - html-tags
       processing: client-side
     meta:
-      title: "Meta Tag Generator — Title, Description, Open Graph & Twitter Tags"
+      title: "Resource Hints Generator — Preload, Prefetch & Preconnect"
       description: Generate perfectly formatted preload, prefetch, and preconnect tags. Tell browsers which assets to prioritize for near-instant page loads and better LCP scores.
     content:
       title: Priority Mapper — Optimize Your Resource Discovery
@@ -6241,6 +6261,7 @@ tools:
       - google
     priority: 8
     releaseDate: '2026-05-15'
+    updated: '2026-12-28'
     function:
       primary: Generate and optimize Mobile Viewport meta tags
       secondary: Standardized tags for responsive design and mobile-first indexing
@@ -6251,7 +6272,7 @@ tools:
         - html
       processing: client-side
     meta:
-      title: "Meta Tag Generator — Title, Description, Open Graph and Twitter Tags"
+      title: "Mobile Viewport Meta Tag Generator — Responsive Meta Tags"
       description: Generate perfectly optimized viewport and mobile-friendly meta tags. Ensure your site passes the Google Mobile-Friendly test and ranks well in mobile-first indexing.
     content:
       title: "Meta Tag Generator"
@@ -8136,6 +8157,7 @@ tools:
       - automation
     priority: 8
     releaseDate: '2026-05-15'
+    updated: '2026-12-28'
     function:
       primary: Build and explain Crontab schedules
       secondary: Visual cron builder for Linux and Cloud jobs
@@ -8189,6 +8211,10 @@ tools:
             Common causes: the expression is valid but in the server timezone, not yours; the command lacks
             execute permission or a full path; cron's minimal PATH cannot find the binary; or day-of-month and
             day-of-week are both restricted, which standard cron treats as OR, not AND.
+        - question: "How do I run a job every weekday at 9am? (worked example)"
+          answer: '0 9 * * 1-5 — minute 0, hour 9, any day of month, any month, Monday to Friday. The same schedule in AWS EventBridge is cron(0 9 ? * MON-FRI *): AWS uses six fields and requires ? in one day field. In Kubernetes it stays 0 9 * * 1-5, with timeZone set on the CronJob if you do not want UTC.'
+        - question: "Cron expression for every 15 minutes?"
+          answer: '*/15 * * * * runs at minutes 0, 15, 30 and 45 of every hour. For every 15 minutes only during work hours use */15 9-17 * * 1-5. Step values divide the field range, so */7 in the minute field runs at 0, 7, 14 ... 56, then resets at the next hour — it is not a rolling 7-minute interval.'
       practical_application: Cron generators prevent human error in scheduling syntax. A misconfigured cron expression (like '* * * * *' instead of '0 0 * * *') could trigger a database backup script every minute instead of once a day, resulting in severe I/O bottlenecking and potential production server crashes.
       code_blueprints:
         - language: yaml
@@ -12362,6 +12388,7 @@ tools:
       - validator
     icon: Database
     releaseDate: '2026-05-30'
+    updated: '2026-12-28'
     function:
       primary: Generate and validate JSON-LD structured data.
     technical:
@@ -12375,7 +12402,12 @@ tools:
       title: "JSON-LD Schema Generator — FAQ, Breadcrumb & Organization Markup"
       description: "Build valid JSON-LD structured data for FAQPage, BreadcrumbList, Organization and more, and copy the schema markup into your page. Free, in-browser."
     content:
-      description: The Schema Markup Generator is an essential zero-server utility designed for technical SEO professionals and developers looking to achieve rich results in Google Search. Structured data is the language of search engines, and implementing accurate JSON-LD schema can dramatically increase your organic click-through rates by unlocking rich snippets, star ratings, and knowledge panels. Unlike server-side generators that require you to transmit proprietary business data over the internet, this toolkit compiles all Schema.org markup entirely within your browser. You can seamlessly generate structured data for Articles, Local Businesses, FAQs, Products, Events, and more. The real-time validation engine immediately detects missing required properties, ensuring your JSON-LD strictly adheres to Google's structured data guidelines before deployment. Generate, copy, and inject the script tag into your website's head section in seconds.
+      description: |-
+        Build JSON-LD structured data for FAQPage, BreadcrumbList, Organization, Article and Product, then
+        copy the script block into your page head or body. Valid markup makes a page eligible for rich
+        results where Google still supports them — breadcrumbs and Organization details, for example —
+        but it never guarantees one, and FAQ rich results ended in Google Search on 7 May 2026. Markup
+        must match content visible on the page. Everything is generated in your browser; nothing is uploaded.
       entity_definition: Schema markup (JSON-LD) is a standardized vocabulary used by search engines to understand the content of your pages. Our generator provides a streamlined interface for creating and validating Organization, Breadcrumb, and other critical entity schemas, ensuring compliance with schema.org specifications.
       how_it_works: Select the schema type you wish to generate (e.g., Organization, Breadcrumb). Fill in the required fields, and our tool instantly generates the corresponding JSON-LD output. You can also paste existing schema into the Pro Validator to check for missing required properties or syntax errors.
       use_cases:
@@ -12402,9 +12434,21 @@ tools:
             page content.
         - question: "Does FAQ schema still show rich results in Google?"
           answer: |-
-            Since August 2023 Google limits FAQ rich results mainly to well-known authoritative government and
-            health sites, so most sites will not see the expandable FAQ in results. Valid FAQPage markup still
-            helps machines understand the page, but do not add it expecting a guaranteed rich snippet.
+            No. Google limited FAQ rich results to well-known authoritative government and health sites in
+            August 2023, then stopped showing them entirely on 7 May 2026. FAQPage is still valid schema.org
+            markup and other parsers may read it, but do not add it expecting an expandable FAQ in Google
+            results. BreadcrumbList and Organization markup can still affect how a result is presented.
+        - question: "How do I write BreadcrumbList JSON-LD? (worked example)"
+          answer: |-
+            List each level as a ListItem with position, name and item URL, in order: position 1 Home
+            (https://example.com/), position 2 Blog (https://example.com/blog/), position 3 the post itself.
+            Google needs at least two items, and only the last item may omit its URL because it is the page
+            itself. Use absolute URLs on your own domain, matching the visible breadcrumb trail.
+        - question: "What should Organization schema include?"
+          answer: |-
+            One Organization block on the homepage or about page is enough: name, url, logo and sameAs links
+            to your official profiles. It tells search engines which entity owns the site; repeating it on
+            every page adds nothing. Keep the name and logo identical to what visitors see on the site.
       practical_application: Search engines are transitioning from lexical keyword matching to semantic entity understanding (The Knowledge Graph). Generating nested JSON-LD schema (e.g., linking a `WebPage` entity to an `Organization` and an `Author`) provides Google with explicit, machine-readable relationship data, severely reducing indexing ambiguity.
       code_blueprints:
         - language: json
@@ -12625,7 +12669,7 @@ tools:
             }
   - name: Compliance Audit Logger
     slug: compliance-audit-logger
-    category: Enterprise & Security
+    category: Developer Tools
     icon: ShieldCheck
     tags:
       - audit
@@ -12634,6 +12678,7 @@ tools:
       - soc2
     priority: 1
     releaseDate: '2026-06-03'
+    updated: '2026-12-28'
     function:
       primary: Securely view and export all offline interactions with sensitive utilities.
     technical:
@@ -12643,8 +12688,12 @@ tools:
       description: Securely view and export all offline interactions with sensitive utilities. Zero PII is logged.
     content:
       title: "Local Compliance Audit Log"
-      description: Engineering compliance is a critical requirement for enterprise software, where tracking 'who did what, and when' is mandatory. Constructing audit trails client-side prevents sensitive internal operations from being leaked to third-party logging APIs. By formatting and validating event ledgers offline, you guarantee that PII (Personally Identifiable Information) and PHI (Protected Health Information) remain strictly within your local environment while still producing auditor-ready documentation.
-      how_it_works: This utility leverages the browser's local File API and memory buffering to construct immutable audit logs. It securely ingests JSON or CSV event arrays, automatically applying cryptographic timestamping and SHA-256 hashing to each row to ensure data integrity. The compiled ledger is then formatted according to strict SOC2 and HIPAA logging standards and exported directly back to your local filesystem.
+      description: |-
+        A local history of tool activity recorded by other tools on this site: timestamp, tool, action,
+        status and details, with JSON export and a clear button. It is a convenience log for your own
+        session — not a SOC 2, HIPAA or ISO 27001 audit trail. It adds no user attribution, signing,
+        hash chaining or tamper evidence, and the whole log can be cleared from the browser.
+      how_it_works: Entries are read from the app's in-browser audit context and rendered as a table. Export downloads them as JSON; clear empties the log. This page does not ingest external log files and makes no analytics call of its own.
       faq:
         - question: Does this logger meet strict SOC2 compliance standards?
           answer: "No. This page views, exports and clears log entries held by the app's audit context; it adds no user attribution, signing, hash chaining or tamper evidence, and the whole log can be cleared from the browser with no confirmation. It is a convenience history of tool activity on this site, not a SOC 2, HIPAA or ISO 27001 audit trail — keep regulated records in your actual compliance system."
@@ -12652,7 +12701,11 @@ tools:
           answer: "This component itself only renders entries from the in-app audit context and downloads them as JSON on export; it makes no analytics call. What is recorded, where it persists and what the details field contains are decided by the logging tools and context provider, not this page, so a blanket 'zero PII' guarantee cannot be verified from here."
         - question: "Where do the log entries come from?"
           answer: "From other tools on this site that record activity into the app's audit context (the empty state suggests the Password Entropy Tester). This page only lists timestamp/tool/action/status/details, exports them as JSON, or clears them; it does not ingest external log files."
-      practical_application: Enterprise compliance (SOC2, HIPAA) strictly requires comprehensive audit logs for all data mutations. An audit logger structures events explicitly (Who, What, When, Where) into JSON Lines (JSONL), making it easy to stream into SIEM (Security Information and Event Management) platforms like Splunk or Datadog.
+        - question: "What does the JSON export contain?"
+          answer: "The same entries shown in the table — timestamp, tool, action, status and details for each recorded event — as a downloadable JSON file you can diff, archive or attach to a report. Nothing is sent to a server to produce it."
+        - question: "What makes a real audit log tamper-evident?"
+          answer: "Attribution (who acted), append-only storage, and integrity protection such as hash chaining or signing, so edits are detectable. A browser-held list that anyone with the device can clear has none of those, which is why this page is a session history, not compliance evidence."
+      practical_application: Use the export to check which tools ran in a session and in what order, or to attach a timestamped activity list to a bug report. For regulated records, keep the real audit trail in your compliance system with attribution and tamper evidence — this local log is not a substitute.
       code_blueprints:
         - language: json
           title: SOC2 Audit Log Format
@@ -12673,7 +12726,7 @@ tools:
         - compliance
   - name: EXIF Metadata Viewer & Stripper
     slug: exif-metadata-viewer
-    category: Security Tools
+    category: Design Tools
     icon: Camera
     tags:
       - exif
@@ -12684,6 +12737,7 @@ tools:
       - strip
     priority: 8
     releaseDate: '2026-06-12'
+    updated: '2026-12-28'
     function:
       primary: View hidden EXIF metadata and securely strip it from photos offline.
     technical:

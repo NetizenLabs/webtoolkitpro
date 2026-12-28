@@ -5,13 +5,24 @@ import CookieSettingsButton from './CookieSettingsButton'
 
 const COLUMNS: { title: string; links: { name: string; href: string; external?: boolean }[] }[] = [
   {
-    title: 'Tools',
+    title: 'Popular tools',
     links: [
-      { name: 'JSON Formatter', href: '/tools/json-formatter/' },
       { name: 'Robots.txt Validator', href: '/tools/robots-txt-toolkit/' },
       { name: '.htaccess Tester', href: '/tools/htaccess-generator/' },
       { name: 'Favicon Generator', href: '/tools/favicon-generator/' },
       { name: 'PX to REM Converter', href: '/tools/px-rem-converter/' },
+      { name: 'Base64 Encoder & Decoder', href: '/tools/base64-encoder-decoder/' },
+      { name: 'Diff Checker', href: '/tools/diff-checker/' },
+    ],
+  },
+  {
+    title: 'More tools',
+    links: [
+      { name: 'Cron Expression Generator', href: '/tools/cron-generator/' },
+      { name: 'Redirect Checker', href: '/tools/redirect-checker/' },
+      { name: 'JSON-LD Schema Generator', href: '/tools/schema-markup-generator/' },
+      { name: 'CSV to JSON Converter', href: '/tools/csv-json-xml-converter/' },
+      { name: 'JSON Formatter', href: '/tools/json-formatter/' },
       { name: 'All tools', href: '/tools/' },
     ],
   },
@@ -30,10 +41,11 @@ const COLUMNS: { title: string; links: { name: string; href: string; external?: 
     title: 'Guides',
     links: [
       { name: 'JSON Guide', href: '/guides/json/' },
-      { name: 'JWT Guide', href: '/guides/jwt/' },
-      { name: 'Regex Guide', href: '/guides/regex/' },
       { name: 'SEO Guide', href: '/guides/seo/' },
       { name: 'Cron Guide', href: '/guides/cron/' },
+      { name: 'Favicon Guide', href: '/guides/favicon/' },
+      { name: '.htaccess Guide', href: '/guides/htaccess/' },
+      { name: 'Diff Guide', href: '/guides/diff/' },
       { name: 'All guides', href: '/guides/' },
     ],
   },
@@ -67,7 +79,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-[var(--border)] mt-6">
       <div className="max-w-[1200px] mx-auto px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-8 gap-8">
           <div className="col-span-2">
             <Link href="/" aria-label="WebToolkit Pro home" className="inline-block rounded-md">
               <Logo />

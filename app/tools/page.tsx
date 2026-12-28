@@ -59,6 +59,11 @@ export default function ToolsPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <div className="max-w-[1200px] mx-auto px-6">
+        <h1 className="text-3xl font-semibold tracking-[-0.02em] pt-10 pb-2">Developer Tools Directory — All {tools.length} Tools</h1>
+        <p className="text-[15px] text-muted-foreground max-w-[720px] pb-6">
+          Every tool below runs in your browser unless the tool page says it checks a live URL.
+          Search, filter by category, or browse the full directory by category at the bottom of this page.
+        </p>
         <PersonalizationDashboard allTools={tools.map((t) => ({ slug: t.slug, name: t.name }))} />
       </div>
       <Suspense>

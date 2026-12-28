@@ -1,16 +1,16 @@
 ---
 title: "FAQ Schema Markup Tutorial — Google Rich Results 2026"
 slug: "faq-schema-markup-google-rich-results"
-meta-description: "Add FAQ schema markup to get Google rich results in 2026. Complete JSON-LD tutorial with copy-paste code, eligibility requirements, and common rejection reasons."
+meta-description: "FAQ schema markup after Google ended FAQ rich results on 7 May 2026: what FAQPage JSON-LD still does, copy-paste code, and when BreadcrumbList or Organization markup matters more."
 meta-keywords: "faq schema markup tutorial google rich results, how to add faq schema, json-ld faq generator, faq rich snippets, schema.org faqpage, structured data for ai overviews"
 canonical: "https://wtkpro.site/blog/faq-schema-markup-google-rich-results/"
 article:published_time: "2026-06-05"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-28"
 article:author: "Abu Sufyan"
 article:section: "SEO Tools"
 article:tag: "SEO, Schema Markup, JSON-LD, Google Search"
 og:title: "FAQ Schema Markup Tutorial — Google Rich Results 2026"
-og:description: "Add FAQ schema markup to get Google rich results in 2026. Complete JSON-LD tutorial with copy-paste code, eligibility requirements, and common rejection reasons."
+og:description: "FAQ schema markup after Google ended FAQ rich results on 7 May 2026: what FAQPage JSON-LD still does, with copy-paste code."
 og:image: "https://wtkpro.site/blog/faq-schema-markup-google-rich-results.jpg"
 og:type: "article"
 twitter:card: "summary_large_image"
@@ -23,13 +23,13 @@ robots: "index, follow"
 
 **How to implement perfectly formatted JSON-LD FAQPage schema to feed AI Overviews and capture complex search intent.**
 
-*Published June 05, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer & Technical SEO Consultant*
+*Published June 05, 2026 · Last updated December 28, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-stack developer & Technical SEO Consultant*
 
 ---
 
 ## Quick Answer
 
-To add FAQ schema markup to your website, you must inject a block of JSON-LD code into the `<head>` or `<body>` of your HTML document using the `@type: "FAQPage"` schema classification. While Google heavily restricted traditional accordion-style FAQ rich results in late 2023, FAQ schema remains critical in 2026 for explicitly feeding exact question-and-answer pairs directly into Google's Knowledge Graph and powering its AI Overviews (formerly SGE).
+To add FAQ schema markup, inject a JSON-LD block into the `<head>` or `<body>` with `@type: "FAQPage"`, listing each visible question and its accepted answer. Be clear about what it buys in December 2026: Google limited FAQ rich results to authoritative government and health sites in August 2023, then stopped showing them entirely on 7 May 2026. FAQPage remains valid schema.org markup that other parsers may read, but it no longer changes your Google result. If you want markup that can still affect presentation, BreadcrumbList and Organization are the better investment — generate all three with the [JSON-LD schema generator](/tools/schema-markup-generator/).
 
 👉 **[Try the Schema Markup Generator free →](https://wtkpro.site/tools/schema-markup-generator/)** — Build perfectly validated, error-free FAQ JSON-LD instantly without writing code.
 
@@ -110,7 +110,7 @@ A critical edge case that triggers Google Search Console penalties is confusing 
 ## Comprehensive FAQ
 
 ### Did Google stop showing FAQ rich results?
-In August 2023, Google severely restricted visual FAQ rich results, limiting them primarily to well-known, authoritative government and health websites to clean up SERP clutter. However, the underlying structured data remains highly relevant as a direct feed for AI Overviews and semantic entity understanding.
+Yes. Google restricted FAQ rich results to well-known authoritative government and health websites in August 2023, then stopped showing them entirely on 7 May 2026. FAQPage JSON-LD is still valid structured data and may be read by other services, but adding it will not produce an expandable FAQ in Google Search.
 
 ### Can I use FAQ schema for user-submitted questions?
 No. For forums, community boards, or product pages where users can submit multiple answers to a single question, you must use `QAPage` schema. `FAQPage` schema is exclusively for authoritative, site-provided questions and single answers.
@@ -140,7 +140,7 @@ Before deploying the code to your production server, always paste your HTML or r
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "FAQ Schema Markup Guide for Google Rich Results 2026",
-  "description": "Add FAQ schema markup to get Google rich results in 2026. Complete JSON-LD tutorial with copy-paste code, eligibility requirements, and common rejection reasons.",
+  "description": "FAQ schema markup after Google ended FAQ rich results on 7 May 2026: what FAQPage JSON-LD still does, with copy-paste code.",
   "datePublished": "2026-06-05",
   "dateModified": "2026-06-14",
   "author": {
@@ -170,7 +170,7 @@ Before deploying the code to your production server, always paste your HTML or r
       "name": "Did Google stop showing FAQ rich results?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In August 2023, Google severely restricted visual FAQ rich results, limiting them primarily to well-known, authoritative government and health websites to clean up SERP clutter. However, the underlying structured data remains highly relevant as a direct feed for AI Overviews and semantic entity understanding."
+        "text": "Yes. Google restricted FAQ rich results in August 2023, then stopped showing them entirely on 7 May 2026. FAQPage JSON-LD remains valid structured data, but it no longer produces an expandable FAQ in Google Search."
       }
     },
     {

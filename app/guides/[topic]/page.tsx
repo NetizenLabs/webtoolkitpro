@@ -242,6 +242,14 @@ export default async function GuidePage({ params }: GuidePageProps) {
  </div>
  ))}
  </div>
+ <nav aria-label="More guides" className="mt-14 border-t border-[var(--border)] pt-8">
+ <h2 className="text-[20px] font-semibold tracking-[-0.02em] mb-4">More guides</h2>
+ <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+ {GUIDES_DATA.filter((g) => g.slug !== guide.slug).map((g) => (
+ <li key={g.slug}><Link href={`/guides/${g.slug}/`} className="hover:underline">{g.title.replace(/^Complete Guide to /, '').replace(/ in 2026$/, '')} guide</Link></li>
+ ))}
+ </ul>
+ </nav>
  {guide.sources && guide.sources.length > 0 && (
  <p className="mt-8 text-[13px] text-muted-foreground">Sources: {guide.sources.join(' · ')}</p>
  )}

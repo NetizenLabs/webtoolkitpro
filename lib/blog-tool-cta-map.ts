@@ -18,6 +18,50 @@ export interface ToolCTA {
 
 export const blogToolCTAMap: Record<string, ToolCTA> = {
 
+  // ── CLUSTER TOOLS (exact article → primary tool) ──────────────────────
+  'test-htaccess-redirects': {
+    slug: 'htaccess-generator',
+    name: '.htaccess Tester & Generator',
+    description: 'Test RewriteRule and 301 redirect rules before you deploy them.',
+    emoji: '🧪',
+    badge: 'Free',
+  },
+  'cron-builders-compared': {
+    slug: 'cron-generator',
+    name: 'Cron Expression Generator',
+    description: 'Build and explain five-field crontab schedules in your browser.',
+    emoji: '⏱️',
+    badge: 'Free',
+  },
+  'cron-expression-generator-2026': {
+    slug: 'cron-generator',
+    name: 'Cron Expression Generator',
+    description: 'Build and explain five-field crontab schedules in your browser.',
+    emoji: '⏱️',
+    badge: 'Free',
+  },
+  'how-diff-algorithms-work-myers': {
+    slug: 'diff-checker',
+    name: 'Diff Checker',
+    description: 'Compare text and code side by side with a unified diff.',
+    emoji: '🔍',
+    badge: 'Free',
+  },
+  'json-vs-xml-comparison': {
+    slug: 'csv-json-xml-converter',
+    name: 'CSV to JSON & XML Converter',
+    description: 'Convert CSV, JSON and XML in your browser, attributes included.',
+    emoji: '🔄',
+    badge: 'Free',
+  },
+  'flattening-nested-json-csv': {
+    slug: 'csv-json-xml-converter',
+    name: 'CSV to JSON & XML Converter',
+    description: 'Flatten nested JSON to CSV columns, or convert CSV back to JSON.',
+    emoji: '🔄',
+    badge: 'Free',
+  },
+
   // ── JWT ────────────────────────────────────────────────────────────────────
   'generate-jwt-token-online-free': {
     slug: 'jwt-decoder-generator',
