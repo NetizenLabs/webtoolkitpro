@@ -9,19 +9,20 @@ interface ToolRatingProps {
 }
 
 export default function ToolRating({ toolName, slug }: ToolRatingProps) {
-  const [hasVoted, setHasVoted] = useState(false)
+  const [ownRating, setOwnRating] = useState<number | null>(null)
   const [hoveredStar, setHoveredStar] = useState<number | null>(null)
   
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const voted = localStorage.getItem(`wtkpro_rating_${slug}`)
-      if (voted) setHasVoted(true)
+      const parsed = voted ? parseInt(voted, 10) : NaN
+      if (parsed >= 1 && parsed <= 5) setOwnRating(parsed)
     }
   }, [slug])
 
   const handleVote = async (rating: number) => {
-    if (hasVoted) return
-    setHasVoted(true)
+    if (ownRating !== null) return
+    setOwnRating(rating)
     localStorage.setItem(`wtkpro_rating_${slug}`, rating.toString())
 
     try {
@@ -39,15 +40,15 @@ export default function ToolRating({ toolName, slug }: ToolRatingProps) {
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-4 text-sm" aria-label={`Rating for ${toolName}`}>
       <div className="flex items-center gap-1" onMouseLeave={() => setHoveredStar(null)}>
         {[1, 2, 3, 4, 5].map((star) => {
-          const isFilled = hoveredStar !== null ? star <= hoveredStar : (hasVoted ? star <= 5 : false);
+          const isFilled = hoveredStar !== null ? star <= hoveredStar : (ownRating !== null ? star <= ownRating : false);
 
           return (
             <button
               key={star}
               onClick={() => handleVote(star)}
               onMouseEnter={() => setHoveredStar(star)}
-              disabled={hasVoted}
-              className={`transition-all ${hasVoted ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
+              disabled={ownRating !== null}
+              className={`transition-all ${ownRating !== null ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
               aria-label={`Rate ${star} stars`}
             >
               <Star 
@@ -61,11 +62,10 @@ export default function ToolRating({ toolName, slug }: ToolRatingProps) {
         })}
       </div>
       <div className="flex items-center gap-2">
-        <span className="font-bold text-gray-900 dark:text-white">{hasVoted ? '5.0' : '0.0'}</span>
         <span className="text-gray-500 dark:text-[#8A9BBE]">
-          ({hasVoted ? '1' : '0'} Reviews)
+          {ownRating !== null ? `You rated this ${ownRating} of 5` : 'Rate this tool'}
         </span>
-        {hasVoted && (
+        {ownRating !== null && (
           <span className="text-green-600 dark:text-green-400 text-xs font-medium ml-2 transition-opacity duration-300">
             Thanks for rating!
           </span>

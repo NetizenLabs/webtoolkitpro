@@ -26,13 +26,13 @@ export default function AboutPage() {
  const coreValues = [
  { 
  icon: Zap, 
- title: 'Zero Server Overhead', 
- desc: 'Every engineering utility executes entirely in the client-side JavaScript thread. This guarantees instant computations, sub-10ms response loops, and zero network dependency.' 
+ title: 'Local-First Processing', 
+ desc: 'Most utilities execute entirely in your browser, so input is processed on your device. Tools that must check a live URL or domain say so on the page.' 
  },
  { 
  icon: Shield, 
  title: 'Privacy-First Architecture', 
- desc: 'Zero data transmission to external servers. Your input buffers, code snippets, API responses, and credentials never cross the network boundary. Maximum corporate security.' 
+ desc: 'For local tools, your input buffers, code snippets and credentials never leave your device. Server-check tools send only the URL or domain you ask them to check.' 
  },
  { 
  icon: Globe2, 
@@ -123,9 +123,9 @@ export default function AboutPage() {
  <section aria-label="Key Performance Indicators" className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
  {[
  { metric: TOOL_COUNT, label: 'Technical Tools' },
- { metric: '0ms', label: 'Server Lag' },
- { metric: '100%', label: 'Data Privacy' },
- { metric: 'A11y', label: 'WCAG Compliant' }
+ { metric: 'Local', label: 'Most Processing' },
+ { metric: 'Free', label: 'No Account Needed' },
+ { metric: 'A11y', label: 'Keyboard Friendly' }
  ].map((item, idx) => (
  <div key={idx} className="bg-card border border-border p-6 rounded-[10px] text-center relative overflow-hidden group">
  <div className="absolute inset-0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -147,30 +147,30 @@ export default function AboutPage() {
  </div>
  
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] text-base md:text-lg leading-relaxed mb-8 font-medium">
- WebToolkit Pro is developed and maintained by <strong className="text-gray-900 dark:text-white">Netizen Labs</strong>, a specialized engineering collective based in Lahore, Punjab. We focus on building high-performance, privacy-first technical utilities for the global developer ecosystem.
+ WebToolkit Pro is developed and maintained by <strong className="text-gray-900 dark:text-white">Netizen Labs</strong>, an independent studio run by Abu Sufyan in Lahore, Pakistan. It builds privacy-first technical utilities for developers.
  </p>
 
  {/* Structured Claims Box */}
  <div className="space-y-6 mb-8">
  <div className="p-6 bg-gray-50 dark:bg-[#111A2E] rounded-xl border border-border">
- <strong className="block text-foreground dark:text-[var(--foreground)] uppercase text-xs font-bold tracking-widest mb-1">Claim 1: Zero-Knowledge Architecture</strong>
+ <strong className="block text-foreground dark:text-[var(--foreground)] uppercase text-xs font-bold tracking-widest mb-1">Claim 1: Local Processing</strong>
  <h4 className="text-gray-900 dark:text-white font-bold mb-2">Most WebToolkit Pro tools process data locally in your browser.</h4>
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] text-sm leading-relaxed">
- <strong>Verification:</strong> All data transformations (including JSON formatting, cryptographic hashing, and token decoding) are executed entirely within the client-side browser thread using the native Web Crypto API and local Web Workers. Zero payloads transit an API gateway or touch a backend server.
+ <strong>How to verify:</strong> Open your browser DevTools Network tab while using a local tool such as the JSON formatter or hash generator — processing happens on-device and no input payload is uploaded. Tools that check live URLs or domains are the exception and state it on the page.
  </p>
  </div>
 
  <div className="p-6 bg-gray-50 dark:bg-[#111A2E] rounded-xl border border-border">
- <strong className="block text-foreground dark:text-[var(--foreground)] uppercase text-xs font-bold tracking-widest mb-1">Claim 2: Zero Server Dependency</strong>
- <h4 className="text-gray-900 dark:text-white font-bold mb-2">The utility engine requires no server-side compilation threads.</h4>
+ <strong className="block text-foreground dark:text-[var(--foreground)] uppercase text-xs font-bold tracking-widest mb-1">Claim 2: No Account, No Upload for Local Tools</strong>
+ <h4 className="text-gray-900 dark:text-white font-bold mb-2">Local tools need no account and send no input to a server.</h4>
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] text-sm leading-relaxed">
- <strong>Verification:</strong> Offline functionality is hardcoded via standard service worker caches and local browser runtimes. Our tools operate in local environments (such as airplane mode or firewalled corporate intranets) without throwing connectivity exceptions or requiring network calls.
+ <strong>How to verify:</strong> Load a local tool, switch your browser to offline mode in DevTools, and keep using it — formatting, conversion and generation continue because the work happens in the page. Live-check tools (redirects, headers, WHOIS and similar) need a connection by definition.
  </p>
  </div>
  </div>
 
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] text-base md:text-lg leading-relaxed mb-6 font-medium">
- Most online utilities require you to copy-paste sensitive credentials, server logs, or corporate datasets directly onto cloud servers. This exposes your enterprise pipeline to hidden vulnerabilities and security compliance violations. WebToolkit Pro solves this by completely isolating your workflows.
+ Most online utilities require you to copy-paste sensitive credentials, server logs, or corporate datasets directly onto cloud servers. This exposes your enterprise pipeline to hidden vulnerabilities and security compliance violations. For the many tasks that can be done locally, WebToolkit Pro keeps that data on your device instead.
  </p>
 
  {/* Machine-Extractable Comparative Spec Matrix */}
@@ -188,15 +188,15 @@ export default function AboutPage() {
  <tbody className="divide-y divide-border bg-white dark:bg-[var(--panel)]">
  <tr>
  <td className="p-4 font-medium text-gray-900 dark:text-white">Data Transit</td>
- <td className="p-4 text-foreground dark:text-foreground font-semibold">0 KB uploaded (Local runtime)</td>
+ <td className="p-4 text-foreground dark:text-foreground font-semibold">No input uploaded for local tools</td>
  <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)]">Full payload transmission via POST</td>
- <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)] font-mono">Privacy & Compliance citations</td>
+ <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)] font-mono">Check the Network tab</td>
  </tr>
  <tr>
  <td className="p-4 font-medium text-gray-900 dark:text-white">Processing Latency</td>
- <td className="p-4 text-foreground dark:text-foreground font-semibold">0 ms server overhead</td>
- <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)]">150 ms - 1,200 ms network roundtrip</td>
- <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)] font-mono">Performance & Speed benchmarks</td>
+ <td className="p-4 text-foreground dark:text-foreground font-semibold">No server roundtrip for local tools</td>
+ <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)]">A network roundtrip on every run</td>
+ <td className="p-4 text-gray-500 dark:text-[var(--muted-foreground)] font-mono">Depends on your device</td>
  </tr>
  <tr>
  <td className="p-4 font-medium text-gray-900 dark:text-white">State Retention</td>
@@ -216,7 +216,7 @@ export default function AboutPage() {
  </div>
 
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] text-base md:text-lg leading-relaxed font-medium">
- Furthermore, we firmly believe that great engineering tools should not be gated behind expensive subscriptions. That is why our entire suite of over {TOOL_COUNT} utilities is offered 100% free of charge. Whether you are validating massive JSON payloads, generating secure UUIDs, formatting XML structures, or testing regular expressions against a 10MB log file, WebToolkit Pro ensures you have the robust, locally-executing utilities required to get the job done instantly without worrying about latency or subscription limits. We&apos;ve optimized every line of code to utilize modern browser capabilities—like Web Workers and WebAssembly—to ensure that our tools outperform traditional server-rendered applications in both speed and reliability.
+ Furthermore, we firmly believe that great engineering tools should not be gated behind expensive subscriptions. That is why our suite of {TOOL_COUNT} utilities is free to use. Whether you are validating massive JSON payloads, generating secure UUIDs, formatting XML structures, or testing regular expressions against a 10MB log file, WebToolkit Pro ensures you have the robust, locally-executing utilities required to get the job done instantly without worrying about latency or subscription limits. Running locally also means results do not wait on a server roundtrip, and your input stays on your machine for local tools.
  </p>
  </div>
  </section>
@@ -255,76 +255,22 @@ export default function AboutPage() {
  </div>
  </section>
 
- {/* Performance Benchmarks */}
- <section aria-labelledby="benchmarks-heading" className="mb-20">
+ {/* Verify It Yourself */}
+ <section aria-labelledby="verify-heading" className="mb-20">
  <div className="text-center mb-12">
- <h2 id="benchmarks-heading" className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">Real Performance Benchmarks</h2>
- <p className="text-sm text-muted-foreground mt-2">Actual measurements from our production tools — not marketing numbers.</p>
+ <h2 id="verify-heading" className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">Verify It Yourself</h2>
+ <p className="text-sm text-muted-foreground mt-2">We do not publish benchmark numbers we cannot reproduce on your machine. Here is how to check the two claims that matter.</p>
  </div>
- <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
- {[
- {
- tool: 'JSON Formatter',
- metric: '23ms',
- detail: '50MB file parsed & beautified',
- bar: 95,
- color: ' ',
- },
- {
- tool: 'Hash Generator (SHA-256)',
- metric: '< 1ms',
- detail: '1KB string hashed client-side',
- bar: 99,
- color: ' ',
- },
- {
- tool: 'UUID v7 Generator',
- metric: '0.02ms',
- detail: 'Single UUID generation time',
- bar: 99,
- color: ' ',
- },
- {
- tool: 'Password Generator',
- metric: '< 0.5ms',
- detail: '128-char high-entropy password',
- bar: 98,
- color: ' ',
- },
- {
- tool: 'Base64 Encoder',
- metric: '8ms',
- detail: '10MB file encoded in-browser',
- bar: 92,
- color: ' ',
- },
- {
- tool: 'Regex Tester',
- metric: '< 2ms',
- detail: 'Pattern match on 10K lines',
- bar: 97,
- color: ' ',
- },
- ].map((b) => (
- <div key={b.tool} className="bg-card border border-border rounded-[10px] p-6 hover:border-border dark:hover:border-[var(--foreground)]/20 transition-all group">
- <div className="flex items-center justify-between mb-3">
- <h3 className="font-bold text-gray-900 dark:text-white text-sm">{b.tool}</h3>
- <span className="text-lg font-semibold text-foreground dark:text-[var(--foreground)] tabular-nums">{b.metric}</span>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+ <div className="bg-card border border-border rounded-[10px] p-8">
+ <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Privacy: watch the Network tab</h3>
+ <p className="text-sm text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">Open DevTools, select the Network tab, then use a local tool such as the JSON formatter, hash generator or UUID generator. Your input is processed in the page; no request carries it to a server. Tools that check a live URL or domain (redirects, headers, WHOIS, SSL and similar) do make a server request for the address you enter, and say so on the page.</p>
  </div>
- <p className="text-sm text-muted-foreground font-medium mb-4">{b.detail}</p>
- {/* Performance bar */}
- <div className="w-full h-1.5 bg-gray-100 dark:bg-[var(--border)] rounded-full overflow-hidden">
- <div
- className={`h-full ${b.color} rounded-full transition-all duration-700 group-hover:opacity-100 opacity-80`}
- style={{ width: `${b.bar}%` }}
- />
+ <div className="bg-card border border-border rounded-[10px] p-8">
+ <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Speed: time it on your device</h3>
+ <p className="text-sm text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">Local tools have no server roundtrip, so speed depends on your device and input size rather than our infrastructure. Paste your largest real file into the relevant tool and time it there — that measurement, on your hardware with your data, is the only benchmark that should matter to you.</p>
  </div>
  </div>
- ))}
- </div>
- <p className="text-center mt-6 text-sm text-muted-foreground font-mono uppercase tracking-widest">
- Tested on Chrome 126 · M2 MacBook Air · All processing 100% client-side
- </p>
  </section>
 
  {/* Transparency & Privacy Promise */}
@@ -337,11 +283,10 @@ export default function AboutPage() {
  <h3 className="font-bold text-gray-900 dark:text-white text-lg">What We Don&apos;t Do</h3>
  <ul className="space-y-3">
  {[
- 'No Google Analytics or third-party trackers',
- 'No user data stored on any server, ever',
- 'No account required — zero login friction',
- 'No ads injected into tool interfaces',
- 'No selling of any user behavior data',
+ 'No account required to use the tools',
+ 'Local-tool input is not uploaded or stored',
+ 'No selling of user behavior data',
+ 'Ads and analytics are disclosed here and in the Privacy Policy',
  ].map((item) => (
  <li key={item} className="flex items-start gap-3 text-sm text-gray-600 dark:text-[var(--muted-foreground)] font-medium">
  <span className="w-5 h-5 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center shrink-0 mt-0.5">
@@ -356,7 +301,7 @@ export default function AboutPage() {
  <h3 className="font-bold text-gray-900 dark:text-white text-lg">What We Do</h3>
  <ul className="space-y-3">
  {[
- 'Cloudflare Web Analytics only — privacy-first, cookieless',
+ 'Google Analytics 4 with consent defaults, plus Google AdSense ads — see the Privacy Policy',
  'All tool code is inspectable via browser DevTools',
  'Published on Product Hunt and DEV.to publicly',
  'Full legal pages: Privacy Policy, Terms, Disclaimer',
@@ -436,7 +381,7 @@ export default function AboutPage() {
  </div>
  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3">Engineering Leadership</h3>
  <p className="text-sm text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed mb-4 font-medium">
- Architected by <a href="https://abusufyan.xyz" aria-label="Visit Abu Sufyan's personal profile (opens in a new tab)" target="_blank" rel="noopener noreferrer" className="text-gray-900 dark:text-white hover:text-foreground dark:hover:text-[var(--foreground)] transition-colors font-bold outline-none focus-visible:underline">Abu Sufyan</a> at Netizen Labs, WebToolkit Pro follows strict standards of engineering excellence.
+ Built and maintained by <a href="https://abusufyan.xyz" aria-label="Visit Abu Sufyan's personal profile (opens in a new tab)" target="_blank" rel="noopener noreferrer" className="text-gray-900 dark:text-white hover:text-foreground dark:hover:text-[var(--foreground)] transition-colors font-bold outline-none focus-visible:underline">Abu Sufyan</a> at Netizen Labs, WebToolkit Pro is a one-person project; corrections and bug reports are welcome via the contact page.
  </p>
  <div className="flex flex-wrap gap-4">
  <Link 
