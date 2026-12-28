@@ -88,7 +88,7 @@ export default function AuthorPage() {
  <div className="md:col-span-2 space-y-6">
  <h2 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">Engineering Philosophy</h2>
  <p className="text-lg text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">
- Abu Sufyan is a solo indie maker based in Lahore who builds and runs WebToolkit Pro under Netizen Labs. He is the author of the site's guides and articles and the builder of its tools.
+ Abu Sufyan is a solo indie maker based in Lahore who builds and runs WebToolkit Pro under Netizen Labs. He is the author of the site&apos;s guides and articles and the builder of its tools.
  </p>
  <p className="text-gray-600 dark:text-[var(--muted-foreground)] leading-relaxed font-medium">
  Most tools process input locally in the browser, so the data never leaves the device. The few tools that must check a live URL or domain say so on the page, because those requests necessarily go through a server.
