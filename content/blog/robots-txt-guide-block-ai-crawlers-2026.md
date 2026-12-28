@@ -5,7 +5,7 @@ meta-description: "Complete robots.txt guide for 2026. Learn how to protect your
 meta-keywords: "robots txt file guide block ai crawlers 2026, block gptbot robots.txt, how to stop ai scraping website, robots.txt syntax guide, google-extended robots txt, bytespider block, robots txt tester"
 canonical: "https://wtkpro.site/blog/robots-txt-guide-block-ai-crawlers-2026/"
 article:published_time: "2026-06-03"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-28"
 article:author: "Abu Sufyan"
 article:section: "SEO Tools"
 article:tag: "SEO, AI, Security"
@@ -23,7 +23,7 @@ robots: "index, follow"
 
 **Stop LLM companies from scraping your proprietary content and draining your server CPU. Implement strict crawler directives today.**
 
-*Published June 03, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-Stack Systems Engineer*
+*Published June 03, 2026 · Last updated December 28, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Full-Stack Systems Engineer*
 
 ---
 
@@ -152,6 +152,36 @@ Significantly. AI bots are notoriously aggressive, often requesting hundreds of 
 Absolutely not. Writing `User-agent: *` and `Disallow: /` tells *every* bot, including Googlebot, Bingbot, and Applebot, to leave your site immediately. Doing this will de-index your entire website from all search engines within a few days, effectively erasing your online presence.
 
 ---
+
+
+## December 2026 update: training bots vs search bots
+
+The important distinction in 2026 is no longer "AI bot or not" — it is whether the crawler trains models, powers AI search answers (which can send referral traffic), or fetches a page because a user asked. Blocking everything with an AI name also blocks the answer engines that cite sources.
+
+| User-agent | Operator | Purpose | Blocking it means |
+| --- | --- | --- | --- |
+| `GPTBot` | OpenAI | Model training | No training use; ChatGPT search unaffected |
+| `OAI-SearchBot` | OpenAI | ChatGPT search index | Your pages cannot appear/cited in ChatGPT search |
+| `ChatGPT-User` | OpenAI | User-requested fetch | ChatGPT cannot open your page when a user asks |
+| `ClaudeBot` | Anthropic | Model training | No training use |
+| `Claude-SearchBot` | Anthropic | Claude search index | No appearance in Claude search answers |
+| `Google-Extended` | Google | Gemini/Vertex training | No training use; Google Search unaffected |
+| `CCBot` | Common Crawl | Open crawl dataset | Excluded from Common Crawl datasets |
+| `Bytespider` | ByteDance | AI training | No ByteDance training crawl |
+| `PerplexityBot` | Perplexity | Search index | No citations in Perplexity answers |
+| `Meta-ExternalAgent` | Meta | AI training | No Meta AI training crawl |
+| `Amazonbot` | Amazon | Alexa/AI services | Reduced Amazon AI visibility |
+| `Applebot-Extended` | Apple | Apple Intelligence training | No Apple training use; Siri/Spotlight search unaffected |
+
+A balanced default for most publishers: block the training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Bytespider`, `Meta-ExternalAgent`, `Applebot-Extended`) and allow the search/citation crawlers (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`) so AI answers can still cite and link to you. Robots.txt is a request, not enforcement — well-behaved operators honour it, scrapers may not; pair it with rate limiting for abusive traffic. Build and validate the file with the [Robots.txt Toolkit](/tools/robots-txt-toolkit/), and see [what llms.txt is](/blog/what-is-llms-txt/) for the complementary AI-readable summary file.
+
+## Frequently asked questions
+
+### Does blocking GPTBot remove me from ChatGPT answers?
+No. GPTBot is the training crawler. ChatGPT search uses OAI-SearchBot, and pages a user asks ChatGPT to open are fetched by ChatGPT-User. Block those only if you also want out of AI search citations.
+
+### Is robots.txt legally binding on AI crawlers?
+It is a widely honoured convention (RFC 9309), not a technical barrier. Major AI operators document that they respect it; for non-compliant scrapers you need server-level controls such as rate limiting or bot management.
 
 ## About the Author
 

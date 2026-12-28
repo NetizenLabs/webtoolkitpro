@@ -5,7 +5,7 @@ meta-description: "Everything you need to know about Base64 encoding. Learn the 
 meta-keywords: "what is base64 encoding, base64 explained, when to use base64, base64 vs encryption, base64 encoding process, secure base64 decode client side, atob and btoa utf8, url safe base64, secure offline base64 encoder, client-side base64 decoder"
 canonical: "https://wtkpro.site/blog/what-is-base64-encoding/"
 article:published_time: "2026-04-08"
-article:modified_time: "2026-06-14"
+article:modified_time: "2026-12-28"
 article:author: "Abu Sufyan"
 article:section: "Engineering"
 article:tag: "Base64, Web Dev, Data Encoding, Binary Data, Performance"
@@ -29,7 +29,7 @@ robots: "index, follow"
 <!-- ═══════════════════════════════════════════════════════
 [E-E-A-T] AUTHORSHIP + FRESHNESS
 ═══════════════════════════════════════════════════════ -->
-*Published April 08, 2026 · Last updated June 14, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Systems Architecture Engineer*
+*Published April 08, 2026 · Last updated December 28, 2026 · By [Abu Sufyan](https://github.com/abusufyan-netizen), Systems Architecture Engineer*
 
 ---
 
@@ -169,6 +169,36 @@ Because Base64 processes data in strict 24-bit (3-byte) chunks, if your file end
 <!-- ═══════════════════════════════════════════════════════
 [E-E-A-T] AUTHOR BOX
 ═══════════════════════════════════════════════════════ -->
+
+## December 2026 update: exact size maths and when not to use it
+
+Base64 encodes every 3 bytes as 4 characters, so the encoded size is deterministic — no estimation needed:
+
+| Original | Base64 length | Overhead |
+| --- | --- | --- |
+| 3 bytes | 4 chars | +33% |
+| 100 bytes | 136 chars (with padding) | +36% |
+| 1 KB (1,024 bytes) | 1,368 chars | +33.6% |
+| 1 MB | ~1.40 MB of text | +33.3% |
+
+Formula: `ceil(bytes / 3) * 4`. Small inputs pay proportionally more because of `=` padding. That overhead is acceptable for tokens, keys and small embedded assets; it is the wrong tool for images or files in an API payload, where a URL plus binary transfer is smaller and cacheable.
+
+### Base64 variants you will actually meet
+
+- **Standard (RFC 4648 §4):** `A-Z a-z 0-9 + /` with `=` padding — email attachments, PEM keys.
+- **URL-safe (RFC 4648 §5):** `-` and `_` instead of `+` and `/`, padding often stripped — JWTs and URL parameters. If a Base64 string will travel inside a URL, either use the URL-safe variant or percent-encode it; see [encodeURI vs encodeURIComponent](/blog/encodeuri-vs-encodeuricomponent/).
+- **MIME:** standard alphabet with line breaks every 76 characters — legacy email.
+
+Encode and decode locally with the [Base64 Encoder / Decoder](/tools/base64-encoder-decoder/) so tokens and keys never leave your browser, and remember Base64 is encoding, not encryption: anyone can decode it, which is why secrets inside a JWT payload are still exposed — see [decode JWT without a library](/blog/decode-jwt-without-library/).
+
+## Frequently asked questions
+
+### Why does Base64 end with = signs?
+Padding. The input is processed in 3-byte groups; if the final group has only 1 or 2 bytes, `=` characters fill the output to a multiple of 4 so decoders know how many bytes to drop.
+
+### Can I put Base64 directly in a URL?
+Only the URL-safe variant. Standard Base64 contains `+`, `/` and `=`, which have special meaning in URLs and will corrupt the value unless percent-encoded.
+
 ## About the Author
 
 **Abu Sufyan** — Systems Architecture Engineer and Founder of WebToolkit Pro. Specializes in low-latency API design, V8 engine optimization, and binary data transport architectures. [GitHub](https://github.com/abusufyan-netizen) · [Portfolio](https://wtkpro.site)

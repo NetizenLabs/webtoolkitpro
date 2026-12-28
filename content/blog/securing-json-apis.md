@@ -333,7 +333,7 @@ Use our Zero-Trust, **[Local JSON Formatter Tool](/tools/json-formatter/)**.
 Built on elite privacy architectures:
 *   **100% Client-Side Sandbox:** All syntax validation, token decoding, and schema structures execute entirely inside your local browser's physical RAM—no server uploads, no network telemetry, and strictly zero log leakage.
 *   **Real-Time Syntax Auditing:** Instantly highlights structural flaws or trailing commas as you configure your payloads.
-*   **Integrated Suite:** Use alongside our **[JSON Minifier Tool](/tools/json-minifier/)** to compress your secure payloads before deployment.
+*   **Integrated Suite:** Use alongside our **[JSON Minifier Tool](/tools/json-formatter/)** to compress your secure payloads before deployment.
 
 ---
 

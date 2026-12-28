@@ -112,6 +112,35 @@ Build and validate your platform-specific cron expressions safely without hittin
 
 ---
 
+
+## December 2026 update: dialect cheat sheet
+
+The fastest way to avoid a rejected schedule is to check which dialect you are pasting into before you deploy:
+
+| Platform | Fields | Day-of-week | Special syntax | Timezone |
+| --- | --- | --- | --- | --- |
+| Linux crontab | 5 | 0-7 (0 and 7 = Sunday) | `@daily`, `@reboot` shortcuts | Server local time |
+| Kubernetes CronJob | 5 | 0-6 | `timeZone` field (stable since v1.27) | Set `spec.timeZone` explicitly |
+| AWS EventBridge | 6 (adds year) | 1-7 (1 = Sunday), names allowed | `?` required in one day field, `L`, `W`, `#` | UTC for rules; Scheduler supports timezones |
+| Jenkins | 5 | 0-7 | `H` hash spreading | Controller timezone unless `TZ=` is set |
+| GitHub Actions | 5 | 0-6 | Minimum interval 5 minutes; runs can be delayed or dropped under load | UTC only |
+| WordPress (WP-Cron) | n/a (interval-based) | n/a | Fires on page visits unless a real cron calls it | Site timezone setting |
+
+Two traps account for most "works on my machine" cron bugs:
+
+1. **Sunday numbering.** The same `0 0 * * 1` means Monday in Linux and Kubernetes, but Sunday in AWS EventBridge (where 1 = Sunday). Always prefer names (`MON`) where the platform accepts them.
+2. **Day-of-month plus day-of-week.** Standard cron runs the job when *either* field matches (OR logic), so `0 0 1 * MON` runs on the 1st *and* every Monday — not only when the 1st is a Monday. AWS avoids the ambiguity by forcing `?` in one of the two fields.
+
+Build the expression in the [Cron Generator](/tools/cron-generator/), read it back in plain English with the [Cron Descriptor](/tools/cron-descriptor/), and convert a working schedule to Kubernetes YAML with [Cron to Kubernetes](/tools/cron-to-k8s/). For the WordPress pseudo-cron model specifically, see [WordPress Cron vs Linux Cron](/blog/wordpress-cron-vs-linux-cron/).
+
+## Frequently asked questions
+
+### Why did AWS reject my Linux cron expression?
+AWS EventBridge uses six fields (the sixth is the year) and forbids `*` in both day fields at once. Replace one day field with `?`, for example `cron(0 12 ? * MON-FRI *)`.
+
+### Does Kubernetes CronJob support timezones?
+Yes. The `spec.timeZone` field is stable since Kubernetes v1.27; older clusters interpret schedules in the controller's timezone, usually UTC. Set it explicitly so daylight-saving changes do not shift your job by an hour twice a year.
+
 **Abu Sufyan** · Full-stack developer · Founder of WebToolkit Pro
 [Github](https://github.com/abusufyan-netizen)
 

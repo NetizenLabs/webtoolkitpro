@@ -146,7 +146,41 @@ A: Browser-based testing tools cannot easily attach custom client certificates t
 
 ---
 
+
+## December 2026 update: status-code and header checklist
+
+A browser tester is only useful if you read the whole response, not just the body. Work through this checklist before concluding an endpoint is broken:
+
+| Signal | What it tells you | Common cause |
+| --- | --- | --- |
+| `401 Unauthorized` | Authentication missing or rejected | Expired token, wrong `Authorization` scheme (`Bearer` vs raw key) |
+| `403 Forbidden` | Authenticated but not allowed | Wrong scope/role, IP allowlist, WAF rule |
+| `404` on a known route | Wrong base URL or version prefix | Missing `/v1`, trailing-slash redirect dropping the path |
+| `405 Method Not Allowed` | Route exists, method does not | `PUT` vs `PATCH` confusion; check the `Allow` header |
+| `409 Conflict` | State conflict | Duplicate create, stale version/etag |
+| `422 Unprocessable Entity` | Validation failed | Read the field-level errors in the body, not just the status |
+| `429 Too Many Requests` | Rate limited | Honour `Retry-After`; check `X-RateLimit-*` headers |
+| `502/503/504` | Gateway or upstream failure | Usually not your payload — retry, then check provider status |
+
+Headers worth reading on every response: `Content-Type` (is it really JSON?), `Cache-Control` and `ETag` (are you looking at a cached copy?), `Retry-After` on 429/503, and any request-id header (`X-Request-Id`, `cf-ray`) — quote it in support tickets instead of screenshots.
+
+### Reproduce it outside the browser before filing a bug
+
+Convert the working browser request into a shareable command with the [cURL Converter](/tools/curl-converter/), and validate the JSON body with the [JSON Formatter](/tools/json-formatter/) before sending — a trailing comma in the payload is still the most common cause of a mysterious `400`. If the response is a JWT, inspect its claims locally with the [JWT Decoder](/tools/jwt-decoder-generator/) rather than pasting it into a third-party site.
+
+### Localhost and private-network limits
+
+Modern browsers restrict public websites from calling `localhost` and private-network addresses (Private Network Access), on top of mixed-content blocking for `http://` targets from an `https://` page. For local APIs, run the tester from the same origin, use your framework's dev proxy, or fall back to `curl`. That is a browser security boundary, not a bug in the tool.
+
+## Frequently asked questions
+
+### Why does the same request work in Postman but fail in the browser?
+Postman is not bound by CORS or mixed-content rules; browsers are. If the API does not return `Access-Control-Allow-Origin` for the tool's origin, the browser blocks reading the response even though the server processed the request.
+
+### How do I test a webhook receiver from the browser?
+Send a POST with the provider's example payload and the same `Content-Type` the provider uses. Signature headers (for example Stripe's `Stripe-Signature`) cannot be forged without the signing secret, so test signature handling with the provider's own CLI or test events.
+
 **Abu Sufyan** · Full-stack developer · Founder of WebToolkit Pro
 [Github](https://github.com/abusufyan-netizen)
 
-Last updated: June 2026
+Last updated: December 2026

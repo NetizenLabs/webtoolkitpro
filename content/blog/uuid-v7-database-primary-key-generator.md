@@ -3,7 +3,7 @@ title: "UUID v7 Primary Keys: Build One in JavaScript and Read the Timestamp Bac
 seoTitle: "UUID v7 Database Primary Keys: Build One in JS, Read the Timestamp"
 description: "UUID v4 primary keys scatter inserts across a B-tree. Build a UUID v7 in plain JavaScript, decode its embedded timestamp, and see why its ordering fixes the problem — with code you can run."
 date: '2026-06-26'
-lastUpdated: '2026-12-10'
+lastUpdated: "2026-12-28"
 category: "Engineering"
 tags: ["uuid", "database", "performance", "architecture"]
 keywords: ["uuid v7 database primary key generator", "uuid v7 vs v4", "uuid v7 javascript", "database primary key", "b-tree indexing"]
@@ -156,3 +156,5 @@ A: Yes, since PostgreSQL 18 (released 25 September 2025), which added a native `
 **Q: Does the timestamp in a v7 leak information?**
 
 A: Yes — anyone who sees the id can decode approximately when the row was created. That is fine for an internal primary key, but think twice before putting v7 ids in public URLs.
+
+> Note the unit: UUID v7 embeds **milliseconds**, while JWT `exp` and Unix time use **seconds**. If a timestamp looks off by 1000x, see [Unix timestamp: seconds vs milliseconds](/blog/unix-timestamp-seconds-vs-milliseconds/).

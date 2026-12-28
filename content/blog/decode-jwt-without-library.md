@@ -234,7 +234,43 @@ Test your tokens securely without uploading payloads to external servers. Use ou
 
 ---
 
+
+## December 2026 update: expiry checks and common decode errors
+
+Decoding is only half the job — most client code decodes a JWT to answer one question: "is this session still valid?" The `exp` claim is a Unix timestamp **in seconds**, while `Date.now()` returns **milliseconds**. Mixing the two is the single most common JWT bug, and it makes every token look valid for roughly 50,000 years or already expired, depending on the direction of the mistake:
+
+```javascript
+const { payload } = nativeJWTDecode(token);
+const nowSeconds = Math.floor(Date.now() / 1000);
+const secondsLeft = payload.exp - nowSeconds; // negative = expired
+```
+
+If a timestamp value looks wrong by a factor of 1000, check the unit first — our guide to [Unix timestamps in seconds vs milliseconds](/blog/unix-timestamp-seconds-vs-milliseconds/) shows how to tell them apart by digit count, and the [Timestamp Converter](/tools/timestamp-converter/) converts either one.
+
+### Decode errors and what they actually mean
+
+| Error | Likely cause | Fix |
+| --- | --- | --- |
+| `Invalid JWT format` | Token was truncated, or it is an opaque token, not a JWT | Check for exactly two dots; confirm the issuer actually issues JWTs |
+| `DOMException: The string to be decoded is not correctly encoded` | Base64URL characters (`-`, `_`) or missing padding passed to `atob()` | Translate to standard Base64 and restore padding first |
+| `SyntaxError` from `JSON.parse` | Payload segment decoded but is not JSON (wrong segment, or encrypted JWE) | Decode segment 2 for claims; a 5-segment token is a JWE, not a plain JWT |
+| Claims look stale | You decoded a cached token after refresh rotation | Decode the current token from storage, not a copy captured at login |
+
+### Safer defaults
+
+- Treat decoded claims as **display data only** (name, avatar, expiry countdown). Authorization decisions belong on the server after signature verification — see [JWT Security Best Practices](/blog/jwt-security-best-practices/).
+- Reject tokens whose header `alg` is `none` anywhere near a verification path, and never let the token choose its own algorithm.
+- To inspect a token without sending it anywhere, use the client-side [JWT Decoder & Generator](/tools/jwt-decoder-generator/) and compare with [decoding a JWT without sending it to a server](/blog/jwt-decode-without-sending-to-server/).
+
+## Frequently asked questions
+
+### How do I check if a JWT is expired in JavaScript?
+Decode the payload, then compare its `exp` claim (seconds since the epoch) with `Math.floor(Date.now() / 1000)`. Add a small buffer, such as 60 seconds, to allow for clock drift and to refresh before the token actually expires.
+
+### Why does my decoded payload show garbled characters?
+The payload contains multi-byte UTF-8 text that was decoded as Latin-1 by `atob()`. Convert the binary string through `TextDecoder` or the percent-encoding route shown above before calling `JSON.parse`.
+
 **Abu Sufyan** · Full-stack developer · Founder of WebToolkit Pro
 [Github](https://github.com/abusufyan-netizen)
 
-Last updated: May 2026
+Last updated: December 2026
