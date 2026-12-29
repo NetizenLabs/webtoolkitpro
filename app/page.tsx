@@ -217,6 +217,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* LaunchNest badge (homepage only) */}
+      <section className="py-10 border-t border-[var(--border)]" aria-label="Featured on LaunchNest">
+        <p className="text-[11px] uppercase tracking-[0.07em] text-muted-foreground mb-3">Featured on</p>
+        <a href="https://launchnest.io/p/webtoolkit-pro" target="_blank" rel="noopener" className="inline-block max-w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://launchnest.io/badge/webtoolkit-pro.svg?variant=featured&theme=light" alt="WebToolkit Pro on LaunchNest" width="220" height="56" className="block max-w-full h-auto dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="https://launchnest.io/badge/webtoolkit-pro.svg?variant=featured" alt="WebToolkit Pro on LaunchNest" width="220" height="56" className="hidden max-w-full h-auto dark:block" />
+        </a>
+      </section>
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
