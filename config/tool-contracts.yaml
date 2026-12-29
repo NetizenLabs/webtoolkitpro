@@ -1471,17 +1471,23 @@ contracts:
   - slug: percentage-calc
     contractComplete: true
     type: calculator
-    intentQueries: [percentage calculator, what is x percent of y, percent of a number calculator]
-    leadAnswer: "Work out what X% of Y is: the answer is (X / 100) x Y, shown to two decimal places, so 15% of 240 is 36.00. Bulk mode takes one pair of numbers per line and answers each line the same way. That is the only operation here; percentage increase, decrease, difference and 'what percent is A of B' are not calculated."
+    intentQueries: [percentage off calculator, discount calculator percent, percentage calculator, what is x percent of y]
+    leadAnswer: "Work out a percentage off / discount: sale price = price x (1 - percent off / 100), so 25% off 80 saves 20.00 and you pay 60.00, and 15% off 240 saves 36.00 and you pay 204.00. The second mode answers what X% of Y is ((X / 100) x Y, so 15% of 240 is 36.00), including bulk pairs one per line. Percentage increase, decrease, difference and 'what percent is A of B' are not calculated."
     io:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [diff-checker, character-counter]
     related: [aspect-ratio-calc, character-counter, api-latency-calculator, subnet-calculator]
     examples:
-      - title: "A tip or discount amount"
-        input: "What is 15% of 240?"
-        output: "36.00, from (15 / 100) x 240. For a price after a 15% discount you still subtract it yourself: 240 - 36 = 204."
+      - title: "Percentage off a price"
+        input: "25% off 80"
+        output: "You pay 60.00 and save 20.00, from 80 x (1 - 25 / 100) = 80 x 0.75."
+      - title: "Discount percent on a larger price"
+        input: "15% off 240"
+        output: "You pay 204.00 and save 36.00, from 240 x 0.85; the discount amount alone is 15% of 240 = 36.00."
+      - title: "Stacked discounts do not add"
+        input: "20% off, then an extra 10% off 100"
+        output: "You pay 72.00, not 70.00: 100 x 0.80 x 0.90 = 72.00, a 28% total discount."
       - title: "Bulk pairs, one per line"
         input: "10 100 on the first line, 50 200 on the second"
         output: "10.00 and 100.00, each line read as a percentage and the number it applies to."
@@ -1491,7 +1497,7 @@ contracts:
       - "Percentages above 100 and negative values work as plain arithmetic, but an empty field produces NaN rather than a prompt to fill it in."
     sources: ["MDN Web Docs: Number.prototype.toFixed"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 

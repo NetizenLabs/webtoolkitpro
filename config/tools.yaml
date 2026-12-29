@@ -9898,9 +9898,9 @@ tools:
         - number
       processing: client-side
     content:
-      title: "Percentage Calculator — What Is X% of Y?"
-      description: Calculate percentages, increases, decreases, and differences instantly. Perfect for business logic, layout math, and data analysis.
-      tldr: Solve complex percentage increases, decreases, and relative difference formulas instantly for data analysis and CSS layouts.
+      title: "Percentage Off Calculator — Discount & Sale Price"
+      description: "Percentage off calculator: enter percent off and price to get sale price and savings, plus what X% of Y is, with a discount percent table."
+      tldr: "Sale price = price x (1 - percent off / 100): 25% off 80 is 60.00, saving 20.00. Also answers what X% of Y is, in bulk too."
       entity_definition: The Percentage Calculator is a high-speed arithmetic utility designed for data analysts, e-commerce developers, and layout engineers. Percentages represent fractions of 100 and are the cornerstone of relative mathematics. Whether a developer is translating absolute pixel widths into fluid CSS percentage grid columns, or an analyst is computing month-over-month revenue growth, finding the exact relative difference manually is prone to human error. This tool wraps four distinct algebraic percentage formulas into a single, instant UI.
       how_it_works: The calculator executes four distinct JavaScript algebraic functions depending on your need. For example, to find 'Percentage Increase', it subtracts the old value from the new value, divides the difference by the absolute value of the old number, and multiplies by 100 to yield a precise percentage float.
       use_cases:
@@ -9909,15 +9909,23 @@ tools:
         - Measuring Server SLA (Service Level Agreement) uptime compliance (e.g., achieving 99.99% availability).
         - Analyzing month-over-month traffic and revenue growth for digital marketing reports.
       features:
-        - Four distinct logic modes (X% of Y, X is what % of Y, % Increase/Decrease, and Exact Difference).
+        - "Percentage off / discount mode: sale price, amount saved and original price, updating as you type."
+        - What-is-X%-of-Y mode, including bulk pairs one per line.
+        - Discount percent table for 5% to 75% off a price of 100.
         - High-precision floating point math execution.
         - Supports complex negative numbers and decimals.
         - 100% offline, privacy-focused client-side execution.
       faq:
+        - question: How do I calculate a percentage off a price?
+          answer: "Multiply the price by (1 - percent off / 100). 25% off 80 is 80 x 0.75 = 60.00, saving 20.00. 15% off 240 is 240 x 0.85 = 204.00, saving 36.00."
+        - question: How much is 20% off?
+          answer: "You pay 80% of the price: 20% off 100 is 80.00, and 20% off 45 is 45 x 0.80 = 36.00."
+        - question: Do stacked discounts add up?
+          answer: "No, they multiply: 20% off then 10% off is 0.80 x 0.90 = 0.72, so on 100 you pay 72.00, a 28% total discount, not 30%."
         - question: Are percentage increases and decreases reversible?
-          answer: "No: $100 up 50% is $150, and $150 down 50% is $75, not $100, because the base changed. Note this calculator only works out X% of Y (including bulk pairs); percentage increase and decrease are not computed here, so apply the result to the starting value yourself."
+          answer: "No: $100 up 50% is $150, and $150 down 50% is $75, not $100, because the base changed. This calculator works out percentage off (sale price and savings) and X% of Y including bulk pairs; percentage increase is not computed here."
         - question: How do you calculate percentage difference vs percentage change?
-          answer: "Percentage change compares a new value with an old one: (new - old) / old x 100. Percentage difference compares two values against their average: |a - b| / ((a + b) / 2) x 100. Neither is calculated by this tool, which answers only 'what is X% of Y'."
+          answer: "Percentage change compares a new value with an old one: (new - old) / old x 100. Percentage difference compares two values against their average: |a - b| / ((a + b) / 2) x 100. Neither is calculated by this tool, which answers percentage off and 'what is X% of Y'."
         - question: Why do floating-point percentages sometimes look weird in JavaScript?
           answer: "JavaScript numbers are IEEE 754 doubles, so some decimals cannot be represented exactly (0.1 + 0.2 is 0.30000000000000004). This calculator simply rounds its result to two decimal places for display; there is no special correction, so keep unrounded values for further maths."
       practical_application: Percentage calculations are the foundation of E-commerce margin math, tax deductions, and split-testing metrics. Calculating relative growth (Month-over-Month) requires precise floating-point math. Due to JavaScript's IEEE 754 precision issues (e.g., `0.1 + 0.2 === 0.30000000000000004`), naive percentage math in financial apps can lead to massive revenue discrepancies.
@@ -9935,12 +9943,14 @@ tools:
               return Number(percentage.toFixed(2)); // Round safely to 2 decimal places
             }
     meta:
-      title: "Percentage Calculator — What Is X% of Y?"
-      description: Calculate percentages, increases, decreases, and differences instantly. Perfect for business logic, layout math, and data analysis.
+      title: "Percentage Off Calculator — Discount & Sale Price"
+      description: "Percentage off calculator: enter percent off and price to get sale price and savings, plus what X% of Y is, with a discount percent table."
     seo:
       title: Percentage Calculator — Quick Math & Value Changes
       description: Calculate percentages instantly. Find X percent of Y, calculate percentage increases or decreases, and solve complex layout ratios effortlessly.
       keywords:
+        - percentage off calculator
+        - discount calculator percent
         - percentage calculator
         - calculate percentage increase
         - find percent of a number
