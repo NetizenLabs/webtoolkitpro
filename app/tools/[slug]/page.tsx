@@ -27,10 +27,10 @@ export async function generateStaticParams() {
   }))
 }
 
-// ISR: revalidate tool pages once per day in the background
-// Keeps pages fast while allowing content updates without a full redeploy
+// Fully static: tool content only changes on deploy, so no ISR.
+// Daily revalidation counted an ISR read on every crawler/bot hit and
+// pushed the Vercel free team toward its ISR Reads limit (2026-12-29).
 export const dynamic = 'force-static'
-export const revalidate = 86400
 
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const tool = getToolBySlug(params.slug)

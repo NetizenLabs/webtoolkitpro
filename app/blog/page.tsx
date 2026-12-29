@@ -7,27 +7,16 @@ import { getToolBySlug } from '@/lib/tools'
 import RelatedToolsInline from '@/components/blog/RelatedToolsInline'
 import { TOOL_COUNT } from '@/lib/constants'
 
-// ISR: cache blog listing at the CDN edge for 1 hour
-// This is the primary fix for the /blog RES 83 score → targets TTFB reduction
-export const revalidate = 3600
+// Fully static: the listing only changes on deploy, so no ISR.
+// Query-param pagination forced ISR reads on every hit and pushed the
+// Vercel free team toward its ISR Reads limit (2026-12-29). All posts
+// render on one static page; updates ride the next deploy.
+export const dynamic = 'force-static'
 
-export async function generateMetadata({ searchParams }: { searchParams: { page?: string, jpage?: string } }) {
- const isTauri = process.env.TAURI_ENV === 'true'
- const page = isTauri ? '1' : (searchParams?.page || '1')
- const jpage = isTauri ? '1' : (searchParams?.jpage || '1')
- 
- let url = 'https://wtkpro.site/blog/'
- const params = []
- if (page !== '1') params.push(`page=${page}`)
- if (jpage !== '1') params.push(`jpage=${jpage}`)
- 
- if (params.length > 0) {
- url += `?${params.join('&')}`
- }
-
- const pageSuffix = page !== '1' ? ` - Page ${page}` : '';
- const title = `Web Dev Tutorials, SEO Guides & Cases${pageSuffix} | WebToolkit Pro`;
- const description = `Master modern web development with free expert tutorials, technical guides, and performance case studies. Learn secure workflows, CSS, and technical SEO.${pageSuffix ? ' ' + pageSuffix.trim() : ''}`;
+export async function generateMetadata() {
+ const url = 'https://wtkpro.site/blog/'
+ const title = `Web Dev Tutorials, SEO Guides & Cases | WebToolkit Pro`;
+ const description = `Master modern web development with free expert tutorials, technical guides, and performance case studies. Learn secure workflows, CSS, and technical SEO.`;
 
  return {
  title: title,
@@ -110,15 +99,14 @@ function Pagination({ currentPage, totalItems, limit, paramName }: { currentPage
  )
 }
 
-export default function BlogPage({ searchParams }: { searchParams: { page?: string, jpage?: string } }) {
- const isTauri = process.env.TAURI_ENV === 'true'
+export default function BlogPage() {
  const allPosts = getAllPosts()
  const blogs = allPosts.filter(p => p.type === 'blog')
  const journals = allPosts.filter(p => p.type === 'journal')
 
- const blogPage = isTauri ? 1 : parseInt(searchParams?.page || '1')
- const journalPage = isTauri ? 1 : parseInt(searchParams?.jpage || '1')
- const limit = isTauri ? 1000 : 30
+ const blogPage = 1
+ const journalPage = 1
+ const limit = 1000
 
  const blogStart = (blogPage - 1) * limit
  const currentBlogs = blogs.slice(blogStart, blogStart + limit)
