@@ -112,13 +112,21 @@ contracts:
       - title: "JSON object to XML element"
         input: "{\"user\": {\"name\": \"Ada\"}}"
         output: "<user><name>Ada</name></user>"
+      - title: "Quoted field containing a comma"
+        input: "name,note\nAda,\"paid, in full\""
+        output: "[{\"name\": \"Ada\", \"note\": \"paid, in full\"}] - the quoted comma stays inside one field (RFC 4180)."
+      - title: "Repeated XML elements become an array"
+        input: "<user><tag>admin</tag><tag>owner</tag></user>"
+        output: "{\"user\": {\"tag\": [\"admin\", \"owner\"]}} - repeated tags map to a JSON array, a single tag maps to one value."
     edgeCases:
       - "CSV has no types: numbers, booleans and nulls come back as strings unless inferred."
       - "XML attributes and repeated elements do not map one-to-one onto JSON objects."
       - "Quoted CSV fields containing commas or newlines must be parsed, not split on commas."
+      - "A UTF-8 BOM at the start of a CSV file can glue itself to the first header name (\ufeffname) and break key lookups; strip it before converting."
+      - "Duplicate CSV headers overwrite each other in JSON objects; rename repeated columns before converting."
     sources: ["RFC 4180 Common Format for CSV Files", "RFC 8259 The JSON Data Interchange Format"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 
@@ -139,13 +147,21 @@ contracts:
       - title: "Organization markup skeleton"
         input: "Name: Example Ltd, URL: https://example.com"
         output: "{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Example Ltd\", \"url\": \"https://example.com\"}"
+      - title: "BreadcrumbList markup skeleton"
+        input: "Home > Tools > Robots.txt Toolkit"
+        output: "{\"@context\": \"https://schema.org\", \"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://example.com/\"}]}"
+      - title: "Article markup skeleton"
+        input: "Headline, author and publish date of a blog post"
+        output: "{\"@context\": \"https://schema.org\", \"@type\": \"Article\", \"headline\": \"Post title\", \"datePublished\": \"2026-12-29\", \"author\": {\"@type\": \"Person\", \"name\": \"Author Name\"}}"
     edgeCases:
       - "Markup must describe content visible on the page; marking up hidden text risks a manual action."
       - "One JSON-LD block per type is cleaner than several conflicting blocks for the same entity."
       - "Validate with Google's Rich Results Test after deploying; valid syntax is not eligibility."
+      - "URLs in markup (item, url, image) should be absolute https URLs; relative paths are a common validation warning."
+      - "Product markup with offers needs price and priceCurrency together; a price without a currency is incomplete data."
     sources: ["Schema.org vocabulary", "Google Search Central structured data documentation"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 
@@ -193,13 +209,20 @@ contracts:
       - title: "62.5% root trick"
         input: "24px at 10px root (html { font-size: 62.5% })"
         output: "2.4rem, but user font preferences are overridden, which hurts accessibility."
+      - title: "Common sizes at a 16px root"
+        input: "12px, 18px, 32px, 48px at 16px root"
+        output: "12px = 0.75rem, 18px = 1.125rem, 32px = 2rem, 48px = 3rem (each value divided by 16)."
+      - title: "Rem back to px"
+        input: "0.875rem and 2.5rem at 16px root"
+        output: "0.875 x 16 = 14px; 2.5 x 16 = 40px. Small values: 10px = 0.625rem and 1px = 0.0625rem."
     edgeCases:
       - "Media-query rem values use the initial font size, not your html font-size declaration."
       - "Rounding to 2 decimals shifts large spacing values; keep 3-4 decimals in design systems."
       - "Border widths and hairlines are usually better left in px."
+      - "Em is not rem: inside a 20px parent, 1.5em = 30px, while 1.5rem stays 24px at a 16px root because rem follows the root only."
     sources: ["MDN Web Docs: rem length unit", "WCAG 2.1 Success Criterion 1.4.4 Resize Text"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 
@@ -220,13 +243,20 @@ contracts:
       - title: "Unified diff hunk header"
         input: "Two files differing at line 12"
         output: "@@ -12,3 +12,3 @@ means 3 lines starting at line 12 in both versions."
+      - title: "Added and removed lines in unified diff"
+        input: "Version A has 3 lines, version B adds a fourth line at the end"
+        output: "@@ -1,3 +1,4 @@ - the hunk starts at line 1, covers 3 old lines and 4 new lines; the added line is prefixed with +."
+      - title: "Word-level change in prose"
+        input: "The meeting is on Tuesday vs The meeting is on Thursday"
+        output: "One word changed (Tuesday -> Thursday); a line diff marks the whole line removed and re-added, word diff shows only the changed word."
     edgeCases:
       - "Moved blocks show as delete plus insert in line diffs; word-level diff reads better for prose."
       - "Different line endings (CRLF vs LF) can mark every line changed until normalized."
       - "Very large files need chunking; character-level diff on megabytes is quadratic and slow."
+      - "A missing final newline shows as \\ No newline at the end of file in unified diff; adding one is a real one-line change in most tools."
     sources: ["GNU diffutils manual: Unified Format"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 
@@ -247,13 +277,21 @@ contracts:
       - title: "Every 15 minutes"
         input: "Run four times an hour"
         output: "*/15 * * * *"
+      - title: "Every 5 minutes: */5 * * * *"
+        input: "Run every five minutes"
+        output: "*/5 * * * * runs at minutes 0, 5, 10 ... 55 - 12 times an hour, 288 times a day, aligned to the clock, not five minutes from when you saved it."
+      - title: "Daily at midnight: 0 0 * * *"
+        input: "Run once a day at midnight"
+        output: "0 0 * * * (same as @daily). 30 2 * * 0 is Sundays at 02:30; 0 0 1 * * is midnight on the 1st of each month."
     edgeCases:
       - "Cron uses the server timezone unless CRON_TZ is set; DST shifts jobs twice a year."
       - "AWS EventBridge cron has six fields and ? placeholders; standard crontab syntax fails there."
       - "0 0 1 * 1 runs on the 1st AND every Monday (OR semantics), not only Mondays that are the 1st."
+      - "Leaving the minute as * runs every minute of the matching hour: * 9 * * 1-5 is 60 weekday runs, not one 09:00 run."
+      - "Steps divide the field, they do not repeat evenly unless they divide it: */7 in minutes fires at 0, 7, 14 ... 56, then 0 again four minutes later."
     sources: ["crontab(5) Linux manual page", "POSIX crontab specification"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-29"
     index: true
     status: live
 
