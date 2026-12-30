@@ -189,7 +189,7 @@ Chrome caches favicons aggressively in a hidden local SQLite database, ignoring 
 RELATED TOOLS / INTERNAL LINKS
 ═══════════════════════════════════════════════════════ -->
 **Related tools:**
-- [CSS Box Shadow Generator](https://wtkpro.site/tools/css-shadow-gen/) — Visually construct complex shadows and export clean CSS.
+- [CSS Box Shadow Generator](https://wtkpro.site/tools/css-generators/) — Visually construct complex shadows and export clean CSS.
 - [SVG Optimizer](https://wtkpro.site/tools/svg-optimizer/) — Massively compress your SVG favicons before deployment.
 
 ---

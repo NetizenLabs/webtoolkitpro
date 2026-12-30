@@ -166,7 +166,7 @@ Headers worth reading on every response: `Content-Type` (is it really JSON?), `C
 
 ### Reproduce it outside the browser before filing a bug
 
-Convert the working browser request into a shareable command with the [cURL Converter](/tools/curl-converter/), and validate the JSON body with the [JSON Formatter](/tools/json-formatter/) before sending — a trailing comma in the payload is still the most common cause of a mysterious `400`. If the response is a JWT, inspect its claims locally with the [JWT Decoder](/tools/jwt-decoder-generator/) rather than pasting it into a third-party site.
+Convert the working browser request into a shareable command with the [cURL Converter](/tools/curl-converter/), and validate the JSON body with the [JSON Formatter](/tools/json-formatter/) before sending — a trailing comma in the payload is still the most common cause of a mysterious `400`. If the response is a JWT, inspect its claims locally with the [JWT Decoder](/tools/jwt-decoder-generator/) rather than pasting it into a third-party site. When a response code is unfamiliar, look it up in the [HTTP Status Codes](/tools/http-status-codes/) reference instead of guessing whether the fault is yours or the server's.
 
 ### Localhost and private-network limits
 

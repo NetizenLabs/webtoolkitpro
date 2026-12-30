@@ -77,7 +77,7 @@ contracts:
       accepts: [image/png, image/jpeg, image/svg+xml]
       produces: [image/png, image/x-icon, text/html]
       sendTo: [meta-tag-generator, color-converter]
-    related: [meta-tag-generator, color-converter, image-compressor-pro]
+    related: [meta-tag-generator, color-converter, image-compressor-pro, image-resizer]
     examples:
       - title: "Browser tab and bookmark sizes"
         input: "512x512 logo.png"
@@ -174,7 +174,7 @@ contracts:
       accepts: [text/plain, application/octet-stream]
       produces: [text/plain, application/octet-stream]
       sendTo: [json-formatter, jwt-decoder-generator, diff-checker]
-    related: [jwt-decoder-generator, json-formatter, url-encoder]
+    related: [jwt-decoder-generator, json-formatter, url-encoder, html-encoder]
     examples:
       - title: "Encode plain text"
         input: "hello"
@@ -269,7 +269,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [diff-checker]
-    related: [regex-tester, diff-checker]
+    related: [regex-tester, diff-checker, timestamp-converter]
     examples:
       - title: "Weekday morning job"
         input: "09:00 Monday to Friday"
@@ -304,7 +304,7 @@ contracts:
       accepts: [text/uri-list]
       produces: [application/json, text/plain]
       sendTo: [htaccess-generator, robots-txt-toolkit]
-    related: [htaccess-generator, robots-txt-toolkit, sitemap-validator]
+    related: [htaccess-generator, robots-txt-toolkit, sitemap-validator, http-status-codes]
     examples:
       - title: "Healthy permanent move"
         input: "http://example.com/old"
@@ -336,7 +336,7 @@ contracts:
       accepts: [application/json, text/plain]
       produces: [application/json, text/plain]
       sendTo: [csv-json-xml-converter, yaml-formatter, diff-checker, base64-encoder-decoder]
-    related: [csv-json-xml-converter, yaml-formatter, json-schema-validator, diff-checker]
+    related: [csv-json-xml-converter, yaml-formatter, json-schema-validator, diff-checker, yaml-to-json]
     examples:
       - title: "Pretty-print a compact object"
         input: "{\"name\":\"Ada\",\"roles\":[\"admin\",\"dev\"]}"
@@ -363,7 +363,7 @@ contracts:
       accepts: [text/plain]
       produces: [application/json, text/plain]
       sendTo: [json-formatter, base64-encoder-decoder, timestamp-converter]
-    related: [base64-encoder-decoder, json-formatter, hash-generator]
+    related: [base64-encoder-decoder, json-formatter, hash-generator, timestamp-converter]
     examples:
       - title: "Read the claims in a token"
         input: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMiLCJuYW1lIjoiQWRhIiwiZXhwIjoxNzAwMDAwMDAwfQ.<signature>"
@@ -533,13 +533,30 @@ contracts:
       - title: "The epoch itself"
         input: "0"
         output: "1970-01-01T00:00:00Z. Negative values are dates before 1970."
+      - title: "The start of 2025 in UTC"
+        input: "1735689600"
+        output: "2025-01-01T00:00:00Z. In a timezone ahead of UTC the local rendering is already the morning of 1 January; the instant is identical."
+      - title: "A 13-digit millisecond value"
+        input: "1700000000000"
+        output: "The same instant as 1700000000 seconds: 2023-11-14T22:13:20Z. Divide by 1,000 to get the 10-digit Unix timestamp."
+    referenceTable:
+      title: "Timestamp digits by unit"
+      columns: ["Unit", "Digits today", "Example"]
+      rows:
+        - ["Seconds (Unix)", "10", "1700000000"]
+        - ["Milliseconds (JavaScript)", "13", "1700000000000"]
+        - ["Microseconds", "16", "1700000000000000"]
+        - ["Nanoseconds", "19", "1700000000000000000"]
     edgeCases:
       - "A 13-digit value is milliseconds and a 10-digit value is seconds; feeding one where the other is expected lands in 1970 or the year 55000."
       - "Signed 32-bit timestamps overflow on 2038-01-19, the Year 2038 problem, in systems that still store epoch seconds in an int32."
       - "Timestamps carry no timezone, so converting one to a wall-clock time without naming the zone is where off-by-hours bugs come from."
+      - "Unix time ignores leap seconds: every day is exactly 86,400 seconds in epoch arithmetic, so timestamps do not map one-to-one onto UTC clock labels around a leap second."
+      - "Fractional timestamps such as 1700000000.5 are valid in many systems and mean half a second past the whole second; truncating instead of rounding shifts the result by up to a second."
+      - "Dates before 1970 are negative timestamps, and some databases and APIs reject them even though the arithmetic is fine; check the receiving system before sending historical dates."
     sources: ["POSIX.1 Seconds Since the Epoch", "MDN Web Docs: Date"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -560,13 +577,33 @@ contracts:
       - title: "Eight-digit HEX with opacity"
         input: "#00000080"
         output: "rgba(0, 0, 0, 0.5), because alpha 0x80 is 128 of 255."
+      - title: "RGB to HEX"
+        input: "rgb(37, 99, 235)"
+        output: "#2563EB — 37 is 25 in hex, 99 is 63, and 235 is EB."
+      - title: "HEX to RGBA"
+        input: "#FF5733"
+        output: "rgba(255, 87, 51, 1) — FF is 255, 57 is 87, 33 is 51, and with no alpha pair the opacity is 1."
+    referenceTable:
+      title: "Basic colours in HEX and RGB"
+      columns: ["Colour", "HEX", "RGB"]
+      rows:
+        - ["Black", "#000000", "rgb(0, 0, 0)"]
+        - ["White", "#FFFFFF", "rgb(255, 255, 255)"]
+        - ["Red", "#FF0000", "rgb(255, 0, 0)"]
+        - ["Green (CSS green)", "#008000", "rgb(0, 128, 0)"]
+        - ["Lime", "#00FF00", "rgb(0, 255, 0)"]
+        - ["Blue", "#0000FF", "rgb(0, 0, 255)"]
+        - ["Gray", "#808080", "rgb(128, 128, 128)"]
     edgeCases:
       - "Three-digit shorthand such as #0DB expands by doubling each digit to #00DDBB, not by padding with zeros."
       - "Alpha is 0-255 in eight-digit HEX but 0-1 in rgba(), so converting rounds: 0.5 becomes 80 in hex, which is really 128/255."
       - "HEX and RGB describe the same sRGB colour; neither tells you whether text on it passes contrast ratios, which needs a separate check."
+      - "Named CSS colours are a fixed list, not a conversion: rebeccapurple is #663399, but arbitrary names do not convert, and grey/gray spellings both exist for several values."
+      - "HSL and HSV describe the same colour differently and are not interchangeable with RGB numbers; converting requires the hue calculation, not a channel copy."
+      - "Out-of-range channel values such as rgb(300, 0, 0) are clamped by browsers, so a converted value can differ from what a strict converter reports."
     sources: ["CSS Color Module Level 4", "MDN Web Docs: hex-color"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -606,7 +643,7 @@ contracts:
       accepts: [text/markdown, text/plain]
       produces: [text/html, text/plain]
       sendTo: [html-beautifier, diff-checker]
-    related: [html-to-markdown, html-beautifier, word-counter]
+    related: [html-to-markdown, html-beautifier, word-counter, html-formatter]
     examples:
       - title: "Heading, emphasis and a list"
         input: "## Release notes\\n\\nThis is **ready** to ship.\\n\\n- Fixed login\\n- Faster search"
@@ -614,13 +651,33 @@ contracts:
       - title: "Inline code stays literal"
         input: "Run `npm test` before merging."
         output: "Run <code ...>npm test</code> before merging, with the backticks removed and the command wrapped in a code element."
+      - title: "A blockquote becomes a blockquote element"
+        input: "> Ship the small version first."
+        output: "A blockquote element with styling classes containing the quoted sentence, ready to paste into a page."
+      - title: "Emphasis and code in one line"
+        input: "This is **important** and *urgent*: run `npm run build`."
+        output: "Strong around important, emphasis around urgent, and a code element around the command, with the Markdown markers removed."
+    referenceTable:
+      title: "Supported Markdown syntax"
+      columns: ["Markdown", "Becomes"]
+      rows:
+        - ["# Heading", "Styled h2 (the page keeps its own h1)"]
+        - ["## Heading", "Styled h2"]
+        - ["**bold**", "<strong> element"]
+        - ["*italic*", "<em> element"]
+        - ["`code`", "<code> element"]
+        - ["> quote", "<blockquote> element"]
+        - ["- item", "<li> list item"]
     edgeCases:
       - "Raw HTML in the source passes through unescaped, so only convert Markdown you trust or sanitize the output before publishing it."
       - "A single # heading is emitted as a styled h2, not an h1, so the page keeps one top-level heading of its own."
       - "Numbered lists, link syntax [text](url) and image syntax are not converted and will appear as literal text in the output."
+      - "Underscore emphasis and strikethrough are outside the supported subset, so _italic_ and ~~deleted~~ can pass through as literal characters; check the output before publishing."
+      - "Angle brackets in your text are treated as HTML, not escaped: writing a < b in Markdown can swallow text as a bogus tag in the output."
+      - "Setext headings (underlined with === or ---) are not converted; use # style headings so the structure survives conversion."
     sources: ["CommonMark Specification", "GitHub Flavored Markdown Specification"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -668,13 +725,31 @@ contracts:
       - title: "Read a minified SVG"
         input: "<svg viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>"
         output: "The rect element moves onto its own indented line inside svg, so attributes can be edited without hunting through one line."
+      - title: "Attributes stay on the opening tag"
+        input: "<user id=\"7\" role=\"admin\"><name>Ayesha</name><active>true</active></user>"
+        output: "<user id=\"7\" role=\"admin\">\n  <name>Ayesha</name>\n  <active>true</active>\n</user>"
+      - title: "Minify before sending a payload"
+        input: "<note>\n  <to>Tove</to>\n  <from>Jani</from>\n</note>"
+        output: "<note><to>Tove</to><from>Jani</from></note> — the same document with the indentation whitespace removed."
+    referenceTable:
+      title: "XML, HTML and JSON compared"
+      columns: ["Rule", "XML", "HTML", "JSON"]
+      rows:
+        - ["Closing tags", "Always required", "Some optional (br, img)", "Not applicable"]
+        - ["Case sensitivity", "Yes: <Item> differs from <item>", "No", "Keys are case-sensitive"]
+        - ["Attribute values", "Must be quoted", "Quotes often optional", "Strings must be double-quoted"]
+        - ["Comments", "<!-- ... -->", "<!-- ... -->", "Not supported"]
+        - ["Typical use", "Feeds, sitemaps, config, SVG", "Web pages", "APIs and app data"]
     edgeCases:
       - "Mismatched or unclosed tags are not repaired or reported with a line and column; a real XML parser is needed to prove well-formedness."
       - "Whitespace inside mixed content, such as a paragraph with inline elements, can be significant, and reformatting may change how it renders."
       - "XML names are case-sensitive and namespaces matter: <Item> and <item> are different elements, and a formatter will not reconcile them."
+      - "Characters such as & and < inside text content must be escaped as &amp; and &lt; or wrapped in a CDATA section; a formatter will not escape them for you."
+      - "Comments and processing instructions are part of the document text, so check they survive formatting before committing the result over a template."
+      - "An XML declaration such as <?xml version=\"1.0\" encoding=\"UTF-8\"?> belongs on the very first line with nothing before it, not even a blank line, or strict parsers reject the file."
     sources: ["W3C Extensible Markup Language (XML) 1.0"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -695,13 +770,31 @@ contracts:
       - title: "Catch a tab character"
         input: "key:\\n\\t- item"
         output: "Parse error: YAML forbids tab characters for indentation; replace the tab with spaces."
+      - title: "Indent a nested list consistently"
+        input: "steps:\n    - name: build\n      run: npm ci\n    - name: test\n      run: npm test"
+        output: "steps:\n  - name: build\n    run: npm ci\n  - name: test\n    run: npm test"
+      - title: "Spot the line that does not parse"
+        input: "name: app\n  version: 1.0.0"
+        output: "An error naming line 2: version is indented under a plain string value, so the mapping structure is invalid. Align version with name to fix it."
+    referenceTable:
+      title: "YAML values that need quotes"
+      columns: ["You write", "Parsed as", "Write instead"]
+      rows:
+        - ["yes / no / on / off", "Boolean in YAML 1.1, string in YAML 1.2", "\"yes\" if you mean the word"]
+        - ["version: 1.0", "The number 1, trailing zero lost", "version: \"1.0\""]
+        - ["release: 2026-01-01", "A timestamp, not a plain string", "release: \"2026-01-01\""]
+        - ["zip: 01234", "A number; the leading zero is dropped", "zip: \"01234\""]
+        - ["title: Note: read this", "A nested mapping, usually an error", "title: \"Note: read this\""]
     edgeCases:
       - "Anchors, aliases, merge keys, block scalars and multi-document files are outside this subset parser, so a valid advanced file can still error here."
       - "Unquoted yes, no, on and off are booleans in YAML 1.1 but plain strings in YAML 1.2, a classic config surprise when tools disagree."
       - "Formatting re-emits parsed data, so comments in the original file are not preserved."
+      - "Duplicate keys in one mapping are invalid YAML, but many parsers silently keep the last value; if a setting seems ignored, search the file for the key appearing twice."
+      - "A colon followed by a space inside an unquoted value starts a nested mapping, so a title like \"Note: read this\" must be quoted or the file will not parse as intended."
+      - "Very long plain scalars fold across lines with single spaces, which changes the value if you expected the line breaks to survive; use a block scalar in a full YAML editor for literal text."
     sources: ["YAML 1.2 Specification"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -722,13 +815,31 @@ contracts:
       - title: "Convert a PNG screenshot"
         input: "A PNG with sharp text edges at quality 80"
         output: "JPEG artifacts appear around the text. For screenshots and logos, resizing or keeping PNG often beats lossy compression."
+      - title: "Quality 60 versus 80 on the same photo"
+        input: "The same JPG compressed at quality 60, then at 80"
+        output: "Quality 60 gives the smaller file with softer detail and more visible artifacts in skies and gradients; 80 keeps detail that survives zooming. Compare both downloads at the size the page will display."
+      - title: "A logo with transparency"
+        input: "A PNG logo with a transparent background at quality 85"
+        output: "The output JPEG has no transparency, so the logo sits on a flattened background. For logos and icons, keep PNG or SVG instead of compressing to JPEG."
+    referenceTable:
+      title: "Pick the format before compressing"
+      columns: ["Format", "Best for", "Watch out"]
+      rows:
+        - ["JPEG", "Photographs", "No transparency; artifacts on text and logos"]
+        - ["PNG", "Logos, screenshots, transparency", "Huge files for photographs"]
+        - ["WebP", "Web photos and graphics", "Older software may not open it"]
+        - ["SVG", "Icons and simple illustrations", "Not for photographs; can contain scripts"]
+        - ["GIF", "Simple animation", "256 colours; large files"]
     edgeCases:
       - "Output is always JPEG, so transparency in a PNG is flattened, typically onto black, and animated images lose their animation."
       - "Dimensions do not change: a 6000-pixel-wide photo stays 6000 pixels wide, so resize as well when the display size is small."
       - "Re-encoding an already-compressed JPEG loses quality again each time; always compress from the original file."
+      - "Re-encoding typically strips EXIF metadata such as camera settings and GPS location, which helps privacy but means the compressed file is not an archival copy."
+      - "Very large dimensions can exhaust browser memory during canvas re-encoding even when the file size looks modest; resize first if a huge photo fails to process."
+      - "Quality numbers are not standardized across encoders: quality 80 here is not identical to quality 80 in Photoshop or another tool, so compare output sizes, not just the number."
     sources: ["MDN Web Docs: HTMLCanvasElement toDataURL", "JPEG (ISO/IEC 10918) image coding standard"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -741,7 +852,7 @@ contracts:
       accepts: [text/plain, text/html]
       produces: [text/html, text/plain]
       sendTo: [schema-markup-generator, robots-txt-toolkit, snippet-preview]
-    related: [schema-markup-generator, meta-length-checker, og-debugger, twitter-card-gen]
+    related: [schema-markup-generator, meta-length-checker, og-debugger, twitter-card-gen, slug-generator]
     examples:
       - title: "Tags for a product page"
         input: "Title: Trail Shoes - Example Store; description: Waterproof trail shoes with free returns."
@@ -795,7 +906,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [url-encoder, text-case-formatter]
-    related: [slug-optimizer, url-encoder, meta-tag-generator]
+    related: [slug-optimizer, url-encoder, meta-tag-generator, regex-explainer]
     examples:
       - title: "Title to slug"
         input: "How to Build a REST API in 2026"
@@ -803,13 +914,30 @@ contracts:
       - title: "Accents and punctuation"
         input: "Café: 10 Tips for Crème Brûlée!"
         output: "cafe-10-tips-for-creme-brulee, with accents normalized away and punctuation dropped."
+      - title: "Symbols and an ampersand"
+        input: "10 SEO Tips: Titles, URLs & Meta Tags"
+        output: "10-seo-tips-titles-urls-meta-tags — the colon, comma and ampersand are dropped and the words join with hyphens."
+      - title: "A long title with a length limit"
+        input: "The Complete Beginner Guide to Building Fast Static Websites in 2026, maximum length set"
+        output: "A shortened slug cut at the length limit. Check the end of the result: a cut mid-word reads badly, so trim to the last full word before publishing."
+    referenceTable:
+      title: "Slug do and don't"
+      columns: ["Title", "Weak slug", "Better slug"]
+      rows:
+        - ["How to Bake Sourdough Bread", "How_To_Bake_Sourdough_Bread", "how-to-bake-sourdough-bread"]
+        - ["10 Tips for Better Sleep in 2026", "10-tips-for-better-sleep-in-2026", "tips-for-better-sleep"]
+        - ["SEO: The Ultimate Complete Guide!!!", "seo-the-ultimate-complete-guide", "seo-guide"]
+        - ["Café Menu & Prices", "café-menu-&-prices", "cafe-menu-prices"]
     edgeCases:
       - "Changing a slug after indexing breaks the old URL unless a 301 redirect maps it to the new one."
       - "Stop-word removal can change meaning: a title about being or not being loses the words the argument turns on."
       - "Scripts without Latin transliteration, such as Chinese or Arabic titles, strip to little or nothing here and need a hand-written slug."
+      - "Two different titles can generate the same slug, and most CMSs then append -2 or overwrite silently; check for duplicates when importing or bulk-creating posts."
+      - "Dates in slugs age the URL: a slug containing 2026 looks stale in 2028 and tempts a rename that needs a redirect, so keep years in the title, not the slug, for evergreen pages."
+      - "Very short slugs collide with reserved paths such as /admin/, /login/ or /api/ in some frameworks; a one-word slug deserves a check against your route list."
     sources: ["Google Search Central: URL structure best practices"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -830,13 +958,32 @@ contracts:
       - title: "Check a card layout"
         input: "Generate one short paragraph and paste it into the card"
         output: "If the card clips or stretches awkwardly with placeholder text, real copy of similar length will break it too."
+      - title: "Filler for an email template"
+        input: "Generate two paragraphs and paste them into the template body"
+        output: "The layout, line height and button spacing can be judged at realistic text volume before the real campaign copy is written."
+      - title: "Stress-test a narrow sidebar"
+        input: "Generate one paragraph for a 300px sidebar card"
+        output: "If the card overflows or the call-to-action is pushed out of view with placeholder text, real copy of similar length will break it too; shorten the copy or widen the card."
+    referenceTable:
+      title: "Placeholder lengths by component"
+      columns: ["Component", "Typical length"]
+      rows:
+        - ["Button label", "1-3 words"]
+        - ["Card title", "4-8 words"]
+        - ["Card summary", "15-25 words"]
+        - ["Meta description", "150-160 characters"]
+        - ["Blog introduction", "40-60 words"]
+        - ["Empty-state message", "10-20 words"]
     edgeCases:
       - "Placeholder text left on a published page can be indexed and reads as an unfinished site, so search the codebase for lorem before launch."
       - "Latin word lengths differ from your real language, so line breaks and hyphenation in the mockup are indicative, not exact."
       - "Screen readers will read placeholder Latin aloud, which is another reason it must never reach production content."
+      - "Lorem ipsum word lengths are longer on average than typical English UI copy, so buttons and labels mocked up with it may look emptier once real text lands."
+      - "Placeholder text in screenshots and demos has a way of reaching production; search templates and seed data for \"lorem\" as part of the launch checklist."
+      - "For forms and error states, realistic dummy content beats Latin: a fake name, email and error message expose truncation and validation problems lorem ipsum never will."
     sources: ["Cicero, De finibus bonorum et malorum (source text)"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -849,7 +996,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [slug-generator, word-counter, diff-checker]
-    related: [slug-generator, word-counter, character-counter, diff-checker]
+    related: [slug-generator, word-counter, character-counter, diff-checker, regex-explainer, markdown-html-converter]
     examples:
       - title: "Shouted heading to title case"
         input: "THE QUICK BROWN FOX"
@@ -883,7 +1030,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [character-counter, readability-checker, keyword-density, text-case-formatter]
-    related: [character-counter, line-counter, readability-checker, keyword-density]
+    related: [character-counter, line-counter, readability-checker, keyword-density, lorem-ipsum, markdown-html-converter]
     examples:
       - title: "Count a two-line draft"
         input: "The quick brown fox\njumps over."
@@ -891,13 +1038,32 @@ contracts:
       - title: "Bulk mode counts a list line by line"
         input: "Bulk mode on:\nFirst title here\nSecond longer title here"
         output: "Line 1: 3 words, 16 characters. Line 2: 4 words, 24 characters."
+      - title: "Hashtags and numbers still count"
+        input: "#SEO tips for 2026: 10 ideas"
+        output: "6 words and 28 characters. The hashtag, the year and the number each count as a word because whitespace separates them."
+      - title: "Check a headline against a limit"
+        input: "Paste a draft headline, then trim words until the count fits"
+        output: "The count updates as you type, so you can see each deleted word come off the total instead of recounting by hand."
+    referenceTable:
+      title: "Common length limits to check against"
+      columns: ["Where", "Limit"]
+      rows:
+        - ["Post on X", "280 characters"]
+        - ["Instagram caption", "2,200 characters"]
+        - ["LinkedIn post", "3,000 characters"]
+        - ["SEO title tag", "About 50-60 characters before truncation"]
+        - ["Meta description", "About 155-160 characters before truncation"]
+        - ["Double-spaced page (12pt)", "Roughly 250 words"]
     edgeCases:
       - "Words split on whitespace only, so 'well-known' and 'hello—world' each count as one word, while a standalone dash surrounded by spaces counts as a word of its own."
       - "Characters are JavaScript string length (UTF-16 code units): most emoji count as 2, and a family emoji joined with zero-width joiners counts as many more."
       - "Blank lines are not counted in the line total, but their line breaks still count toward the character total."
+      - "Contractions and possessives count as one word: \"don't\" and \"team's\" are single whitespace-separated runs, which matches how most word processors count them too."
+      - "A pasted URL counts as one very long word, so a reference list full of links inflates the character count far more than the word count."
+      - "Scripts written without spaces, such as Chinese and Japanese, report a near-zero word count for a long passage; use the character count for those languages."
     sources: ["Unicode Standard Annex #29: Text Segmentation", "MDN Web Docs: String length"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -910,7 +1076,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [word-counter, meta-length-checker, slug-generator]
-    related: [word-counter, line-counter, meta-length-checker, keyword-density]
+    related: [word-counter, line-counter, meta-length-checker, keyword-density, morse-code]
     examples:
       - title: "Total versus without spaces"
         input: "Hello world"
@@ -972,13 +1138,30 @@ contracts:
       - title: "Wider indentation for review"
         input: "Indent size 4, input <section><h2>Title</h2></section>"
         output: "<section>\n    <h2>Title</h2>\n</section>"
+      - title: "Indent table markup"
+        input: "<table><tr><th>Name</th><th>Role</th></tr><tr><td>Ayesha</td><td>Editor</td></tr></table>"
+        output: "<table>\n  <tr>\n    <th>Name</th>\n    <th>Role</th>\n  </tr>\n  <tr>\n    <td>Ayesha</td>\n    <td>Editor</td>\n  </tr>\n</table>"
+      - title: "Untangle a minified navigation"
+        input: "<nav><ul><li><a href=\"/\">Home</a></li><li><a href=\"/blog/\">Blog</a></li></ul></nav>"
+        output: "<nav>\n  <ul>\n    <li><a href=\"/\">Home</a></li>\n    <li><a href=\"/blog/\">Blog</a></li>\n  </ul>\n</nav>"
+    referenceTable:
+      title: "Indentation conventions"
+      columns: ["Style", "Where you will see it"]
+      rows:
+        - ["2 spaces", "Most JavaScript, React and Vue projects; this tool's default"]
+        - ["4 spaces", "Many PHP, Python-template and enterprise codebases"]
+        - ["Tabs", "Go and some HTML-only projects; width is reader-controlled"]
+        - ["No indentation (minified)", "Production output, where bytes matter more than readability"]
     edgeCases:
       - "Formatting is not validation: unclosed or mismatched tags are re-indented as written, not repaired or reported, so a tidy result can still be invalid HTML."
       - "Whitespace inside <pre>, <textarea> and inline scripts can be meaningful; diff the formatted output before committing it over a template."
       - "The Minify Only button removes spaces around { } : ; , ( ) everywhere, including inside visible text and attribute values, so 'Hello , world' loses its spaces; use the HTML Minifier for production markup."
+      - "Void elements such as <br>, <img> and <input> have no closing tag; a formatter leaves them as written, so XHTML-style <br /> and HTML-style <br> both survive unchanged."
+      - "Attribute order and quoting style are preserved, which keeps diffs small, but it also means formatting will not normalize single quotes to double quotes for you."
+      - "Inline SVG and MathML inside HTML follow XML habits; heavy re-indentation can make path data harder to read, so check those blocks before committing formatted output."
     sources: ["HTML Living Standard (WHATWG)", "js-beautify documentation"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1072,7 +1255,7 @@ contracts:
       accepts: [application/json, text/plain]
       produces: [application/yaml, text/plain]
       sendTo: [yaml-to-json, yaml-formatter, json-formatter]
-    related: [yaml-to-json, json-formatter, csv-json-xml-converter, k8s-yaml-validator]
+    related: [yaml-to-json, json-formatter, csv-json-xml-converter, k8s-yaml-validator, yaml-formatter]
     examples:
       - title: "JSON array to YAML"
         input: "[{\"id\":1,\"name\":\"WebToolkit\"},{\"id\":2,\"name\":\"Pro\"}]"
@@ -1107,13 +1290,33 @@ contracts:
       - title: "Anchors expand into plain JSON"
         input: "defaults: &d\n  retries: 3\njob:\n  <<: *d\n  name: sync"
         output: "The job object in the JSON carries both \"retries\": 3 and \"name\": \"sync\"; JSON has no anchor syntax to preserve."
+      - title: "Lists of maps become arrays of objects"
+        input: "users:\n  - name: Ayesha\n    role: admin\n  - name: Bilal\n    role: editor"
+        output: "{\n  \"users\": [\n    { \"name\": \"Ayesha\", \"role\": \"admin\" },\n    { \"name\": \"Bilal\", \"role\": \"editor\" }\n  ]\n}"
+      - title: "Booleans and null keep their types"
+        input: "draft: true\npublished: false\nowner: null"
+        output: "{ \"draft\": true, \"published\": false, \"owner\": null } — YAML true/false/null map directly onto the JSON literals."
+    referenceTable:
+      title: "YAML types and their JSON form"
+      columns: ["YAML value", "JSON result"]
+      rows:
+        - ["name: app", "\"name\": \"app\""]
+        - ["port: 8080", "\"port\": 8080"]
+        - ["ratio: 0.75", "\"ratio\": 0.75"]
+        - ["draft: true", "\"draft\": true"]
+        - ["owner: null (or ~)", "\"owner\": null"]
+        - ["tags: [a, b]", "\"tags\": [\"a\", \"b\"]"]
+        - ["release: 2026-01-01", "\"release\": \"2026-01-01T00:00:00.000Z\""]
     edgeCases:
       - "Unquoted dates are parsed as timestamps and emitted as ISO strings, so release: 2026-01-01 becomes \"2026-01-01T00:00:00.000Z\"; quote the value in YAML to keep it a plain date string."
       - "Comments and original key formatting are lost, and integer-like keys are reordered by JavaScript object rules, so the JSON is a data equivalent, not a textual translation."
       - "Bulk mode separates documents with a // --- NEXT DOCUMENT --- line, which makes the combined output invalid JSON until you split it; empty or false documents in the stream are skipped."
+      - "Very large integers lose precision in JSON consumers that parse numbers as double-precision floats; quote IDs and account numbers in YAML if every digit matters."
+      - "Duplicate keys in YAML are invalid, and most parsers keep only the last value, so a converted file can silently drop a setting that appeared twice."
+      - "YAML anchors expand during conversion, so a compact file using anchors can produce much larger JSON; that expansion is correct, because JSON has no reference mechanism."
     sources: ["YAML 1.2 Specification", "RFC 8259 The JSON Data Interchange Format", "js-yaml documentation"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1134,13 +1337,34 @@ contracts:
       - title: "Two problems reported together"
         input: "Data {\"email\":\"not-an-email\"} against the same schema plus an email pattern ^[^@]+@[^@]+\\.[^@]+$"
         output: "$.name and $.age report Missing required field, and $.email reports Does not match pattern, each on its own line."
+      - title: "An enum value that is not allowed"
+        input: "Data {\"status\":\"archived\"} against a schema with \"status\": {\"enum\": [\"draft\", \"live\"]}"
+        output: "$.status reports that archived is not one of the allowed values, so the fix is in the data or in the enum list, not in the JSON syntax."
+      - title: "One bad item in an array"
+        input: "Data {\"items\":[1, \"two\", 3]} against a schema requiring items to be integers"
+        output: "$.items[1] reports the type mismatch at the exact index, while the valid items pass; you do not have to bisect the array by hand."
+    referenceTable:
+      title: "Schema keywords this validator enforces"
+      columns: ["Keyword", "Checks", "Example"]
+      rows:
+        - ["type", "Value type: string, integer, number, boolean, object, array", "\"type\": \"integer\""]
+        - ["required", "Listed fields must be present", "\"required\": [\"name\", \"age\"]"]
+        - ["properties", "Per-field rules for object members", "\"age\": {\"type\": \"integer\"}"]
+        - ["items", "Rule applied to every array element", "\"items\": {\"type\": \"string\"}"]
+        - ["enum", "Value must be one of a fixed list", "\"enum\": [\"draft\", \"live\"]"]
+        - ["pattern", "String must match a regex (unanchored)", "\"pattern\": \"^[^@]+@[^@]+$\""]
+        - ["minimum / maximum", "Numeric bounds, inclusive", "\"minimum\": 18"]
+        - ["minLength / maxLength", "String length bounds", "\"minLength\": 2"]
     edgeCases:
       - "Pattern checks are unanchored substring matches, as in JSON Schema itself: the pattern [0-9]+ accepts 'abc123xyz', so anchor with ^ and $ when the whole string must match."
       - "A union type such as \"type\": [\"string\", \"null\"] is not supported and is silently unchecked, as are additionalProperties, format, exclusiveMinimum and minItems; a pass here is not full draft 2020-12 validation."
       - "Properties are only checked when present, so an optional field with the wrong type is caught, but a misspelled field name passes unless it is also listed under required."
+      - "The integer type accepts 1 but not 1.5, while number accepts both; JSON itself has one numeric type, so a value like 1.0 can pass as an integer in some validators and fail in others."
+      - "required only checks that a field exists, not that it is useful: an empty string or null satisfies required unless minLength or a non-null type also applies."
+      - "Schemas describe the data you expect, not the data you wish for; an over-strict schema that rejects valid API responses breaks clients just as surely as no schema at all."
     sources: ["JSON Schema 2020-12 Core and Validation specifications", "RFC 8259 The JSON Data Interchange Format"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1215,13 +1439,32 @@ contracts:
       - title: "Raising the cost"
         input: "Same password at cost 12 instead of 10"
         output: "The prefix becomes $2a$12$ and hashing takes about 2^2 = 4 times longer, for you and for anyone guessing passwords against a leaked database."
+      - title: "Bulk mode hashes a list"
+        input: "Bulk mode on, one password per line, cost 10"
+        output: "One 60-character $2a$10$ hash per line, each with its own random salt, so identical passwords in the list still produce different hashes."
+      - title: "Cost 4 is for tests only"
+        input: "A throwaway password at cost factor 4"
+        output: "A hash beginning $2a$04$ that returns almost instantly. That speed is exactly why cost 4 must never protect real accounts; it exists so test suites stay fast."
+    referenceTable:
+      title: "Bcrypt cost factor and relative work"
+      columns: ["Cost", "Relative hashing time", "Typical use"]
+      rows:
+        - ["4", "1/64 of cost 10", "Tests only"]
+        - ["10", "1x (baseline)", "Older default; low for new systems"]
+        - ["12", "4x", "Common current choice"]
+        - ["13", "8x", "Higher-value accounts"]
+        - ["14", "16x", "Noticeable login delay; measure first"]
+        - ["15", "32x", "Rarely worth it; can freeze a browser tab"]
     edgeCases:
       - "Bcrypt only uses the first 72 bytes of the password; anything beyond that is silently ignored, so two long passphrases sharing a 72-byte prefix verify as identical. Pre-hashing or a different algorithm is needed for longer secrets."
       - "Hashing runs synchronously on the page, so cost 15, or a long bulk list, can freeze the tab for seconds; cost 4 is far below current guidance and exists for testing, not production password storage."
       - "The password is typed into a plain, visible text box and a generated hash is a live credential equivalent for offline guessing: generate production hashes in your own application code, not in a web page, and never paste a real user's password here."
+      - "The 60-character hash embeds everything verification needs — algorithm, cost and salt — so store the whole string; there is no separate salt column to manage."
+      - "Bcrypt is deliberately not memory-hard, so GPUs attack it efficiently compared with Argon2id; for new systems, Argon2id is the current first choice and bcrypt the acceptable legacy option."
+      - "Raising the cost later only affects new hashes: existing users keep their old cost until they next log in, when the password can be rehashed transparently at the higher cost."
     sources: ["OWASP Password Storage Cheat Sheet", "Provos and Mazieres, A Future-Adaptable Password Scheme (1999)"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1323,13 +1566,34 @@ contracts:
       - title: "A pattern outside the glossary"
         input: "\\d{3}-\\d{4}"
         output: "No common patterns detected. This is a custom literal or complex expression. The \\d digit class and {3} repeat are valid regex, they are simply not in the explainer's list."
+      - title: "A capitalized-word pattern"
+        input: "^[A-Z][a-z]+$"
+        output: "Notes for ^ and $ anchors, the [A-Z] and [a-z] character classes and the + quantifier: one uppercase letter, then one or more lowercase letters, and nothing else."
+      - title: "A price pattern the glossary only partly covers"
+        input: "\\$\\d+\\.\\d{2}"
+        output: "The escaped dot and {2} repeat are explained, but \\d is outside the glossary, so the digit parts earn no note even though the pattern is valid."
+    referenceTable:
+      title: "Regex tokens at a glance"
+      columns: ["Token", "Meaning"]
+      rows:
+        - ["^ / $", "Start / end of string (or line with the m flag)"]
+        - [".", "Any character except a newline"]
+        - ["* / + / ?", "Zero or more / one or more / zero or one"]
+        - ["{n,m}", "Between n and m repeats"]
+        - ["\\d \\w \\s", "Digit / word character / whitespace"]
+        - ["[abc] / [^abc]", "One of a, b, c / anything except a, b, c"]
+        - ["a|b", "Alternation: a or b"]
+        - ["(...)", "Capture group"]
     edgeCases:
       - "Notes are triggered by substring search, not parsing, so a + or @ inside a character class or escaped as a literal still earns its quantifier or literal note, and the /g shown around the input is decoration: flags are neither read nor explained."
       - "An explanation is not a correctness check: the email pattern above rejects plus-addressing and TLDs longer than six letters, and no regex fully validates email addresses. Test real inputs in the Regex Tester before shipping a pattern."
       - "Regex dialects differ: a pattern explained in JavaScript terms may use lookbehind or named groups that Python, Go (RE2) or a database engine rejects, and nested quantifiers can backtrack catastrophically on adversarial input."
+      - "Quantifiers are greedy by default: <.+> on \"<b>bold</b>\" matches the whole string, not just <b>; the lazy form <.+?> stops at the first closing bracket."
+      - "A dot matches any character except a newline in most flavors, so a pattern that works on one line can silently fail on multi-line text until the s flag is set."
+      - "Escaping rules differ inside and outside character classes: [.] means a literal dot, while \\. outside a class does the same job; mixing them up is a common source of over-matching."
     sources: ["ECMA-262 ECMAScript Language Specification: RegExp", "MDN Web Docs: Regular expressions"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1404,13 +1668,33 @@ contracts:
       - title: "A /30 point-to-point block"
         input: "10.0.0.5 with CIDR 30"
         output: "Network 10.0.0.4, broadcast 10.0.0.7, mask 255.255.255.252, usable hosts 10.0.0.5 to 10.0.0.6, 2 in total."
+      - title: "A /26 office subnet"
+        input: "192.168.1.70 with CIDR 26"
+        output: "Network 192.168.1.64, broadcast 192.168.1.127, mask 255.255.255.192, usable hosts 192.168.1.65 to 192.168.1.126, 62 in total."
+      - title: "A /16 private block"
+        input: "172.16.5.4 with CIDR 16"
+        output: "Network 172.16.0.0, broadcast 172.16.255.255, mask 255.255.255.0, usable hosts 172.16.0.1 to 172.16.255.254, 65,534 in total."
+    referenceTable:
+      title: "Common subnet sizes"
+      columns: ["Prefix", "Subnet mask", "Usable hosts"]
+      rows:
+        - ["/24", "255.255.255.0", "254"]
+        - ["/25", "255.255.255.128", "126"]
+        - ["/26", "255.255.255.192", "62"]
+        - ["/27", "255.255.255.224", "30"]
+        - ["/28", "255.255.255.240", "14"]
+        - ["/29", "255.255.255.248", "6"]
+        - ["/30", "255.255.255.252", "2"]
     edgeCases:
       - "Prefix extremes are mishandled: /31 and /32 report 0 usable hosts with first/last host values outside the block, and /0 computes the wrong mask entirely, so do not plan point-to-point links or a default route from these results."
       - "Cloud VPCs reserve more than the classic two addresses: AWS reserves five per subnet (network, router, DNS, future use, broadcast), so a /24 there yields 251 usable addresses, not 254."
       - "Input checking is loose: non-numeric octets and out-of-range prefixes can produce plausible-looking but meaningless output instead of an error, so sanity-check the mask against the prefix (a /26 mask is 255.255.255.192) before using a result."
+      - "Private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are not routed on the public internet, so a subnet plan that needs inbound connections must sit behind NAT or a load balancer."
+      - "The gateway is conventionally the first usable address (.1 in a /24) but nothing enforces it; document the choice, because every device on the subnet must agree."
+      - "Splitting one block into unequal subnets (VLSM) works largest-first: allocate the biggest subnet, then carve the remainder, or the address space fragments into unusable gaps."
     sources: ["RFC 4632 Classless Inter-domain Routing (CIDR)", "RFC 3021 Using 31-Bit Prefixes on IPv4 Point-to-Point Links"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1431,13 +1715,31 @@ contracts:
       - title: "One step lighter fails AA normal"
         input: "Foreground #777777 on background #FFFFFF"
         output: "4.48:1, just under the 4.5:1 AA normal threshold, though it still passes AA large text at 3:1."
+      - title: "Maximum contrast"
+        input: "Foreground #000000 on background #FFFFFF"
+        output: "21:1, the highest ratio possible. Pure black on white passes every WCAG level, though many designs soften it slightly for comfort."
+      - title: "The lightest grey that passes AAA"
+        input: "Foreground #595959 on background #FFFFFF"
+        output: "7.0:1, which passes AAA normal text (7:1) as well as AA. Any lighter grey on white drops below AAA."
+    referenceTable:
+      title: "WCAG contrast thresholds"
+      columns: ["Criterion", "Minimum ratio"]
+      rows:
+        - ["AA normal text (under 18pt, or 14pt bold)", "4.5:1"]
+        - ["AA large text (18pt+, or 14pt+ bold)", "3:1"]
+        - ["AAA normal text", "7:1"]
+        - ["AAA large text", "4.5:1"]
+        - ["Non-text elements: icons, input borders, focus indicators", "3:1"]
     edgeCases:
       - "Use six-digit HEX only: three-digit shorthand such as #FFF and rgb() values are not parsed correctly here and can produce NaN instead of a ratio."
       - "Alpha is not composited: an eight-digit HEX value is read from its first three channel pairs, so translucent text over a photo or gradient needs checking against the actual pixels behind it."
       - "The four cards grade text only. WCAG 2.1 also asks 3:1 for essential non-text elements such as input borders and icons, which is the same number as AA large but a different criterion."
+      - "Contrast over photos and gradients varies pixel by pixel; check the lightest and darkest areas behind the text, or add a solid overlay so one ratio actually applies."
+      - "Placeholder text, disabled controls and focus indicators are where contrast failures hide: placeholders still need 4.5:1 to be readable, even though disabled elements are exempt."
+      - "Dark mode inverts the problem rather than solving it: a pair that passes on white can fail on near-black, so check both themes with the actual background values."
     sources: ["WCAG 2.1 Success Criterion 1.4.3 Contrast (Minimum)", "WCAG 2.1 Success Criterion 1.4.6 Contrast (Enhanced)", "W3C definition of relative luminance"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1450,7 +1752,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [image-resizer, css-generators, px-rem-converter]
-    related: [image-resizer, css-generators, responsive-checker-pro, px-rem-converter]
+    related: [image-resizer, css-generators, responsive-checker-pro, px-rem-converter, image-compressor-pro]
     examples:
       - title: "Full HD video frame"
         input: "Width 1920, height 1080"
@@ -1585,7 +1887,7 @@ contracts:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [sitemap-generator, robots-txt-toolkit, xml-formatter, canonical-checker]
-    related: [sitemap-generator, robots-txt-toolkit, canonical-checker, broken-link-checker]
+    related: [sitemap-generator, robots-txt-toolkit, canonical-checker, broken-link-checker, xml-formatter]
     examples:
       - title: "A small urlset sitemap"
         input: "https://example.com/sitemap.xml containing two url entries"
@@ -1700,7 +2002,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [diff-checker, base64-encoder-decoder]
-    related: [html-entities, url-encoder, xss-scanner, html-beautifier]
+    related: [html-entities, url-encoder, xss-scanner, html-beautifier, html-formatter]
     examples:
       - title: "Encode a tag so it displays as text"
         input: "<p>Tom & \"Jerry\"</p>"
@@ -1708,13 +2010,31 @@ contracts:
       - title: "Decode entities back"
         input: "&lt;strong&gt;Fish &amp; Chips&lt;/strong&gt;"
         output: "Fish & Chips (the decoded tags are stripped, only text remains)"
+      - title: "Encode an attribute value safely"
+        input: "title=\"Fish & Chips\""
+        output: "title=&quot;Fish &amp; Chips&quot; — encoding the quotes and ampersand stops the value breaking out of the attribute."
+      - title: "Show code in a tutorial"
+        input: "Use <div class=\"card\"> for each item"
+        output: "Use &lt;div class=&quot;card&quot;&gt; for each item — pasted into a page, this displays the tag as readable text instead of creating the element."
+    referenceTable:
+      title: "The five characters HTML encoding escapes"
+      columns: ["Character", "Encoded form", "Why"]
+      rows:
+        - ["&", "&amp;", "Starts an entity reference"]
+        - ["<", "&lt;", "Starts a tag"]
+        - [">", "&gt;", "Ends a tag"]
+        - ["\" (double quote)", "&quot;", "Ends a double-quoted attribute"]
+        - ["' (single quote)", "&#039;", "Ends a single-quoted attribute"]
     edgeCases:
       - "Only &, <, >, \" and ' are encoded; other characters such as © or é pass through unchanged, not as named entities."
       - "Decoding assigns the input to a div's innerHTML and reads textContent, so real tags in the input are removed rather than shown, and untrusted markup should not be pasted into Decode."
       - "Encoding already-encoded text double-encodes it: &lt; becomes &amp;lt; and displays literally as &lt;."
+      - "Order matters when encoding by hand: encode & first, or the ampersands introduced by &lt; and &gt; get encoded again into &amp;lt;."
+      - "Numeric character references such as &#169; and named ones such as &copy; are equivalent in HTML; this encoder leaves © as the literal character, which is fine in a UTF-8 page."
+      - "Encoding is context-specific: HTML entities do not make a value safe inside a JavaScript string, a CSS url() or an href, each of which needs its own escaping rules."
     sources: ["WHATWG HTML Standard: character references", "OWASP Cross Site Scripting Prevention Cheat Sheet"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -1727,7 +2047,7 @@ contracts:
       accepts: [text/html, text/plain]
       produces: [text/html, text/plain]
       sendTo: [html-minifier, html-to-markdown, diff-checker]
-    related: [html-formatter, html-minifier, css-formatter-minifier, xml-beautifier]
+    related: [html-formatter, html-minifier, css-formatter-minifier, xml-beautifier, html-encoder]
     examples:
       - title: "Indent nested markup"
         input: "<div><p>Hello</p><ul><li>One</li></ul></div>"
@@ -1916,7 +2236,7 @@ contracts:
       accepts: [application/xml, text/plain]
       produces: [application/yaml, text/plain]
       sendTo: [yaml-formatter, yaml-to-json, diff-checker]
-    related: [yaml-formatter, csv-json-xml-converter, xml-beautifier, json-yaml-jsonl-converter]
+    related: [yaml-formatter, csv-json-xml-converter, xml-beautifier, json-yaml-jsonl-converter, xml-formatter]
     examples:
       - title: "Text elements become values"
         input: "<root><name>Ada</name><city>Lahore</city></root>"
@@ -1978,13 +2298,36 @@ contracts:
       - title: "Decode a greeting with a word break"
         input: ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
         output: "HELLO WORLD (decoded output is always uppercase)"
+      - title: "Encode a word"
+        input: "HELLO"
+        output: ".... . .-.. .-.. ---"
+      - title: "Decode digits"
+        input: ".---- ..--- ...--"
+        output: "123 (decoded output is always uppercase for letters; digits decode as themselves)"
+    referenceTable:
+      title: "Morse code for digits"
+      columns: ["Digit", "Morse"]
+      rows:
+        - ["1", ".----"]
+        - ["2", "..---"]
+        - ["3", "...--"]
+        - ["4", "....-"]
+        - ["5", "....."]
+        - ["6", "-...."]
+        - ["7", "--..."]
+        - ["8", "---.."]
+        - ["9", "----."]
+        - ["0", "-----"]
     edgeCases:
       - "Punctuation and accented letters are not in the map and are dropped without warning, leaving extra spaces in the output: 'SOS!' encodes with a trailing blank where the exclamation mark was."
       - "Decoding needs a space between every letter and ' / ' between words; the run-together form ...---... does not decode, and unknown codes are dropped silently."
       - "There is no timing or sound: real Morse sending depends on dot, dash and gap durations, which this text output does not specify."
+      - "Real Morse timing is part of the code: a dash is three dot-lengths, gaps between letters are three units and between words seven; text form with spaces only approximates that rhythm."
+      - "Without spaces between letters, Morse is ambiguous: .-.. could be L, or A followed by a run of dots, which is why decoders need the separators this tool expects."
+      - "Prosigns such as SOS sent as one run (...---...) and error signals exist in radio practice but are outside this converter's letter-by-letter map."
     sources: ["ITU-R Recommendation M.1677-1: International Morse Code", "ARRL: Morse Code (CW) operating basics"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -2051,7 +2394,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [word-counter, keyword-density, text-similarity]
-    related: [word-counter, keyword-density, character-counter, line-counter]
+    related: [word-counter, keyword-density, character-counter, line-counter, lorem-ipsum]
     examples:
       - title: "Simple sentences score off the top of the scale"
         input: "The cat sat on the mat. The dog ran in the sun."
@@ -2221,13 +2564,32 @@ contracts:
       - title: "Meet an upload limit"
         input: "A multi-megabyte photo with a target of 500 KB"
         output: "A re-encoded JPEG or WebP at or under roughly 500 KB, with quality reduced as far as needed to get there."
+      - title: "Halve a photo for a blog post"
+        input: "A 4000x3000 photo resized to 2000x1500"
+        output: "The same image at half the width and height, a quarter of the pixels. File size drops a lot but not always to exactly a quarter, because compression efficiency changes with detail."
+      - title: "Square crop warning"
+        input: "A 1600x1200 photo forced to 800x800 with aspect lock off"
+        output: "The image stretches vertically instead of cropping. For a square result without distortion, crop first or resize to 800x600 and accept the rectangle."
+    referenceTable:
+      title: "Common image sizes"
+      columns: ["Use", "Dimensions"]
+      rows:
+        - ["Open Graph / social share card", "1200 x 630"]
+        - ["YouTube thumbnail", "1280 x 720"]
+        - ["Instagram square post", "1080 x 1080"]
+        - ["X (Twitter) post image", "1600 x 900"]
+        - ["Full-width website hero", "1920 wide (height varies)"]
+        - ["Favicon source image", "512 x 512"]
     edgeCases:
       - "PNG is lossless and poor for photographs: a resized photo saved as PNG can be larger than the original, while JPEG or WebP is far smaller but drops transparency."
       - "Animated GIFs and multi-frame images do not survive canvas-based resizing as animations; expect a single still frame."
       - "Re-encoding strips EXIF metadata such as location and camera settings, which is good for privacy but removes data you may want to keep in an archive copy."
+      - "Pixels are what screens use; DPI only matters for print. A 1200x630 image at 72 DPI and at 300 DPI is the same file on screen — print size is pixels divided by DPI."
+      - "Enlarging beyond the original dimensions invents no detail: the result is softer, and upscaling more than about 1.5x usually looks worse than displaying the original smaller."
+      - "Resizing can shift colours if the source uses a wide-gamut profile such as Display P3 and the output is treated as sRGB; check saturated reds and greens after conversion."
     sources: ["MDN Web Docs: Canvas API (drawImage and toBlob)", "web.dev: Image performance (responsive images)"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -2537,7 +2899,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [yaml-formatter, diff-checker, dockerfile-generator]
-    related: [dockerfile-generator, yaml-formatter, env-file-validator, nginx-generator]
+    related: [dockerfile-generator, yaml-formatter, env-file-validator, nginx-generator, yaml-to-json]
     examples:
       - title: "Default app plus database"
         input: "Leave the two default services as they are"
@@ -2680,13 +3042,31 @@ contracts:
       - title: "The easily confused pair"
         input: "Compare 401 and 403"
         output: "401 means unauthenticated (log in first); 403 means authenticated but not allowed, so logging in again will not help."
+      - title: "Search by the words in an error message"
+        input: "Search: not found"
+        output: "404 Not Found — the resource does not exist at this URL. Check the path and method before assuming the server is down."
+      - title: "Choosing a redirect for a moved page"
+        input: "A page has moved permanently to a new URL"
+        output: "301 Moved Permanently passes ranking signals to the new URL and browsers cache it; use 302 instead while the move might still be reversed."
+    referenceTable:
+      title: "Status code classes"
+      columns: ["Class", "Meaning", "Common codes"]
+      rows:
+        - ["1xx", "Informational: request received, continuing", "100 Continue"]
+        - ["2xx", "Success", "200 OK, 201 Created, 204 No Content"]
+        - ["3xx", "Redirection: further action needed", "301, 302, 304 Not Modified"]
+        - ["4xx", "Client error: the request is wrong", "400, 401, 403, 404, 422, 429"]
+        - ["5xx", "Server error: the server failed", "500, 502, 503, 504"]
     edgeCases:
       - "400 versus 422: use 400 when the request cannot be parsed at all, and 422 when it parses but the data fails validation; RFC 9110 names 422 'Unprocessable Content' while this list uses the older 'Unprocessable Entity'."
       - "301 is cached aggressively by browsers, so use 302 while a redirect target may still change; undoing a cached 301 for existing visitors is effectively impossible."
       - "502, 503 and 504 point at different layers — bad gateway response, service unavailable, gateway timeout — and returning 500 for all three hides where the failure is."
+      - "307 and 308 preserve the request method and body across a redirect, unlike 301 and 302 which historically let browsers rewrite a POST into a GET; APIs that redirect should prefer 307/308."
+      - "A 204 No Content response must not carry a body, and some clients hang or error if one is sent; return 200 with an empty JSON object if the client expects a payload."
+      - "Retry-After can be seconds or an HTTP date; sending it with 429 and 503 turns a blind retry loop into a polite wait, but only if clients actually read the header."
     sources: ["RFC 9110: HTTP Semantics, status codes", "IANA HTTP Status Code Registry", "MDN Web Docs: HTTP response status codes"]
     author: abu-sufyan
-    lastReviewed: "2026-12-22"
+    lastReviewed: "2026-12-30"
     index: true
     status: live
 
@@ -3215,7 +3595,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [whois-lookup, domain-age-checker, ssl-checker]
-    related: [whois-lookup, domain-age-checker, ping-test, ssl-checker]
+    related: [whois-lookup, domain-age-checker, ping-test, ssl-checker, subnet-calculator]
     examples:
       - title: "Compare resolvers for one domain"
         input: "example.com, record type A"
@@ -3564,7 +3944,7 @@ contracts:
       accepts: [text/uri-list, text/plain]
       produces: [text/plain]
       sendTo: [redirect-chain-finder, url-parser]
-    related: [redirect-chain-finder, redirect-checker, sitemap-validator, url-parser]
+    related: [redirect-chain-finder, redirect-checker, sitemap-validator, url-parser, slug-generator]
     examples:
       - title: "Self-referencing canonical, as rendered"
         input: "https://example.com/page (page declares the same URL as canonical)"
@@ -3618,7 +3998,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [url-encoder, text-case-formatter, character-counter]
-    related: [slug-generator, url-encoder, url-parser, meta-tag-generator]
+    related: [slug-generator, url-encoder, url-parser, meta-tag-generator, word-counter]
     examples:
       - title: "A typical post title"
         input: "10 Best SEO Tools for 2026!"
@@ -3645,7 +4025,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [whois-lookup, ip-geolocation, dns-propagation]
-    related: [whois-lookup, ip-geolocation, ssl-checker, http-headers-inspector]
+    related: [whois-lookup, ip-geolocation, ssl-checker, http-headers-inspector, subnet-calculator]
     examples:
       - title: "Single host, as rendered"
         input: "example.com"
@@ -4020,7 +4400,7 @@ contracts:
       accepts: [text/plain]
       produces: [text/plain]
       sendTo: [api-endpoint-verifier, redirect-checker]
-    related: [api-endpoint-verifier, redirect-checker, ssl-checker, csp-builder]
+    related: [api-endpoint-verifier, redirect-checker, ssl-checker, csp-builder, http-status-codes]
     examples:
       - title: "Inspect a homepage"
         input: "https://example.com"
@@ -4100,7 +4480,7 @@ contracts:
       accepts: [text/html, text/plain]
       produces: [text/plain]
       sendTo: [html-beautifier, meta-tag-generator]
-    related: [heading-visualizer, dom-analyzer, meta-tag-generator, color-blind-simulator]
+    related: [heading-visualizer, dom-analyzer, meta-tag-generator, color-blind-simulator, color-contrast]
     examples:
       - title: "Missing vs present alt"
         input: "<img src=\"banner.jpg\" alt=\"Summer Sale 2025\"> <img src=\"icon.png\">"
@@ -4369,7 +4749,7 @@ contracts:
       accepts: [text/plain, application/json]
       produces: [application/json, text/plain]
       sendTo: [json-formatter, http-headers-inspector]
-    related: [http-headers-inspector, curl-converter, http-status-codes, json-formatter]
+    related: [http-headers-inspector, curl-converter, http-status-codes, json-formatter, json-schema-validator]
     examples:
       - title: "Prefilled GET request"
         input: "GET https://jsonplaceholder.typicode.com/todos/1 with Accept: application/json, Send"

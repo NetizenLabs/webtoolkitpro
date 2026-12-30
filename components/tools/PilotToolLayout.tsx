@@ -322,6 +322,47 @@ export default function PilotToolLayout({
         </section>
       )}
 
+      {contract.referenceTable && contract.referenceTable.rows.length > 0 && (
+        <section aria-labelledby="pilot-reference" className="pt-10 mt-10" style={{ borderTop: '1px solid var(--border)' }}>
+          <h2 id="pilot-reference" className="text-[20px] tracking-[-0.02em] font-semibold m-0 mb-5">
+            {contract.referenceTable.title}
+          </h2>
+          <div className="overflow-x-auto max-w-[860px]">
+            <table className="w-full text-[14px]" style={{ borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  {contract.referenceTable.columns.map((col) => (
+                    <th
+                      key={col}
+                      scope="col"
+                      className="text-left font-semibold px-3 py-2"
+                      style={{ borderBottom: '1px solid var(--border)' }}
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {contract.referenceTable.rows.map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td
+                        key={j}
+                        className="px-3 py-2 align-top"
+                        style={{ borderBottom: '1px solid var(--border)', ...muted }}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       {contract.edgeCases.length > 0 && (
         <section aria-labelledby="pilot-edge-cases" className="pt-10 mt-10" style={{ borderTop: '1px solid var(--border)' }}>
           <h2 id="pilot-edge-cases" className="text-[20px] tracking-[-0.02em] font-semibold m-0 mb-4">

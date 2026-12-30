@@ -31,7 +31,7 @@ robots: "index, follow"
 
 To meet the legal WCAG 2.2 Level AA compliance standard in 2026, normal text (under 24px regular or 18.5px bold) must have a minimum contrast ratio of **4.5:1** against its background. Large text (24px+ regular or 18.5px+ bold) and active UI components (like buttons and form borders) require a minimum ratio of **3.0:1**. Decorative elements and corporate logos are exempt from these requirements.
 
-👉 **[Try the Contrast Checker free →](/tools/contrast-checker/)** — instantly validate foreground and background hex codes to ensure WCAG AA and AAA compliance.
+👉 **[Try the Contrast Checker free →](/tools/color-contrast/)** — instantly validate foreground and background hex codes to ensure WCAG AA and AAA compliance.
 
 ---
 
@@ -97,7 +97,7 @@ input::placeholder {
 
 Calculating relative luminance formulas by hand is impossible. When receiving a design file, immediately run the hex codes through our free Contrast Checker. It instantly highlights whether a color pair passes or fails AA and AAA standards for both large and small text.
 
-[Open Contrast Checker — Free, No Signup →](/tools/contrast-checker/)
+[Open Contrast Checker — Free, No Signup →](/tools/color-contrast/)
 
 ---
 
@@ -143,8 +143,9 @@ No. In WCAG documentation, "text size" refers strictly to the rendered CSS `font
 ---
 
 **Related tools:**
-- [Contrast Checker](/tools/contrast-checker/) — Validate WCAG AA and AAA color ratios instantly.
-- [CSS Box Shadow Generator](/tools/css-shadow-gen/) — Generate accessible, high-contrast focus indicators for UI components.
+- [Contrast Checker](/tools/color-contrast/) — Validate WCAG AA and AAA color ratios instantly.
+- [Color Converter](/tools/color-converter/) — Convert HEX to RGBA (and back) when your design tokens and CSS use different formats.
+- [CSS Box Shadow Generator](/tools/css-generators/) — Generate accessible, high-contrast focus indicators for UI components.
 
 ---
 

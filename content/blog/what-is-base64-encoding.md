@@ -41,7 +41,7 @@ Target: 80-150 words. Answer the core question comprehensively.
 
 Base64 is a binary-to-text encoding algorithm designed to safely transmit complex data (like images or cryptographic keys) across legacy text-only networks. It mathematically maps arbitrary 8-bit binary data into a restricted, safe alphabet of 64 printable ASCII characters (A-Z, a-z, 0-9, `+`, and `/`). However, this mathematical conversion expands the payload size by exactly 33.3%. While excellent for small configuration files or JWT tokens, misusing Base64 to encode large media files in JSON APIs will saturate network bandwidth and freeze browser parsing threads. 
 
-👉 **[Need to decode a string without sending it to a server? Try our Base64 Encoder/Decoder →](https://wtkpro.site/tools/base64-encoder/)** — 100% client-side to protect your proprietary data from network interception.
+👉 **[Need to decode a string without sending it to a server? Try our Base64 Encoder/Decoder →](https://wtkpro.site/tools/base64-encoder-decoder/)** — 100% client-side to protect your proprietary data from network interception.
 
 ---
 
@@ -126,7 +126,7 @@ TOOL INTEGRATION — natural, not forced
 
 Because Base64 strings can contain proprietary API keys or malicious scripts (like a Base64-encoded XSS payload), you should never paste them into random online tools that send the data to a remote server. 
 
-[Open the Base64 Encoder / Decoder Tool — Free, No Signup →](https://wtkpro.site/tools/base64-encoder/)
+[Open the Base64 Encoder / Decoder Tool — Free, No Signup →](https://wtkpro.site/tools/base64-encoder-decoder/)
 
 Use our zero-knowledge decoder. It uses your browser's native Web APIs to process the string locally in your sandboxed tab. It instantly handles UTF-8 multi-byte characters and URL-safe conversions, ensuring your sensitive data never leaves your machine.
 

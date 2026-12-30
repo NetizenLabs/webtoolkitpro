@@ -79,6 +79,14 @@ export interface ToolExample {
   output: string
 }
 
+/** Hand-authored reference table (authority batch 2026-12-30). Optional:
+ * only tools where a real data table fits naturally carry one. */
+export interface ToolReferenceTable {
+  title: string
+  columns: string[]
+  rows: string[][]
+}
+
 export interface ToolContract {
   slug: string
   contractComplete: boolean
@@ -96,6 +104,7 @@ export interface ToolContract {
   /** Curated related tools, max 6. */
   related: string[]
   examples: ToolExample[]
+  referenceTable?: ToolReferenceTable
   edgeCases: string[]
   sources: string[]
   author: string

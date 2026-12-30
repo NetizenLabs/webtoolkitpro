@@ -145,6 +145,12 @@ tools:
           answer: Yes. The tool runs local JavaScript algorithms to precisely multiply and divide the base-16 integer pairs into their exact 0-255 decimal equivalents.
         - question: How do I convert a HEX colour with opacity to RGBA?
           answer: Take an 8-digit hex like #1E2D4780. The first six digits are the colour (#1E2D47 = rgb(30, 45, 71)) and the last pair is the alpha — 80 in hex is 128 in decimal, and 128 ÷ 255 = 0.5, so the result is rgba(30, 45, 71, 0.5). Paste any 6- or 8-digit hex here and the tool does the division for you.
+        - question: "What is the difference between HEX, RGB and HSL?"
+          answer: "HEX and RGB are the same sRGB colour written two ways: #2563EB is rgb(37, 99, 235). HSL describes colour as hue angle, saturation and lightness, which is easier to adjust by eye — darkening a colour means lowering lightness — but it converts to the same final RGB values."
+        - question: "How do I convert RGB to HEX manually?"
+          answer: "Convert each channel (0-255) to two hex digits and join them after a #. For rgb(37, 99, 235): 37 = 25, 99 = 63, 235 = EB, giving #2563EB. Values under 16 need a leading zero, so rgb(5, 0, 0) is #050000, not #50000."
+        - question: "How does opacity work in HEX colours?"
+          answer: "Add a fourth pair of hex digits for alpha: #00000080 is black at 0x80/255, about 50% opacity, equal to rgba(0, 0, 0, 0.5). Fully opaque is FF and fully transparent is 00. Older browsers ignored eight-digit HEX, but support is now universal."
       practical_application: Design teams heavily rely on Hexadecimal (HEX) color codes in Figma or Sketch because they are concise and easy to copy. However, when front-end engineers implement complex, modern UI patterns like 'Glassmorphism' or layered modal backdrops, standard HEX codes fall short because they lack an alpha channel for transparency. Converting these HEX values to RGBA is a strict requirement for creating dynamic hover states, subtle box-shadows, and overlay masks. This utility bridges the gap between static design files and dynamic CSS architectures, allowing engineers to quickly extract the exact decimal equivalents needed to inject opacity without relying on heavy CSS preprocessors.
       code_blueprints:
         - language: css
@@ -1576,6 +1582,12 @@ tools:
           answer: Human brains are wired to read words. If you use English placeholder text (like 'Insert copy here'), clients will read the words and critique the copy instead of looking at your design. Latin text provides the visual weight of language but forces the viewer to focus purely on typography and layout.
         - question: Will search engines index my site if I leave Lorem Ipsum on it?
           answer: Yes, and that is a bad thing. Google's algorithms can detect standard placeholder text and may flag your site as 'under construction' or low quality. Always ensure you replace dummy text with real content before pushing a website to production.
+        - question: "Is Lorem Ipsum real Latin?"
+          answer: "Not quite. It is scrambled, altered Latin derived from Cicero's \"de Finibus Bonorum et Malorum\" (45 BC), with words changed and sentences broken up so it reads as texture rather than language. That is deliberate: readers judge the design instead of the words."
+        - question: "How much placeholder text should I generate for a mockup?"
+          answer: "Match the volume you expect in production, then test the extremes: one short paragraph and three long ones. Layouts that survive both rarely break when real copy arrives. For cards and list items, generate enough to fill the longest realistic entry, not the average."
+        - question: "Can I generate a specific number of words or sentences?"
+          answer: "This generator works in paragraphs of four to seven sentences. For an exact word count, generate a paragraph and trim it with the Word Counter, which also confirms the final count before you paste it into the design."
       practical_application: When designing UI/UX wireframes or testing database character encodings, using real content can distract stakeholders from the structural layout. Lorem Ipsum provides a visually balanced distribution of letters, mimicking standard English syntax, making it the industry standard for prototyping layouts in Figma, Tailwind, or React.
       code_blueprints:
         - language: javascript
@@ -2298,6 +2310,12 @@ tools:
           answer: WCAG AAA is the highest and strictest level of accessibility compliance. It requires a contrast ratio of 7.0:1 for normal text and 4.5:1 for large text. Achieving AAA is difficult and usually required only for specialized accessibility websites or specific government portals.
         - question: Does contrast matter for non-text UI elements?
           answer: "Yes, under WCAG 2.1 non-text elements such as icons, input borders and chart parts need at least 3:1 against adjacent colours. This checker grades text combinations only (AA/AAA, normal and large), so compare your ratio against 3:1 yourself for UI components."
+        - question: "How is the contrast ratio calculated?"
+          answer: "Each colour's relative luminance is computed from its sRGB channels with gamma correction, then the ratio is (lighter luminance + 0.05) divided by (darker luminance + 0.05). The result ranges from 1:1 for identical colours to 21:1 for black on white, and it does not depend on which colour is text and which is background."
+        - question: "How do I fix a failing contrast ratio?"
+          answer: "Darken the text on light backgrounds or lighten it on dark ones until the ratio clears the threshold; small steps matter near the boundary, since #777777 on white fails AA at 4.48:1 while #767676 passes at 4.54:1. Increasing font size or weight can also move text into the large-text category with its lower 3:1 AA threshold."
+        - question: "Does contrast matter for placeholder text?"
+          answer: "Yes. Placeholder text is real text users must read, and the common light-grey placeholder fails AA on white. WCAG exempts disabled controls, not placeholders. Use a colour that reaches 4.5:1, and never rely on the placeholder as the only label for a field."
       practical_application: WCAG (Web Content Accessibility Guidelines) AA compliance mandates a minimum contrast ratio of 4.5:1 for normal text. Ensuring high contrast isn't just about inclusivity for visually impaired users; it directly impacts usability on mobile devices under harsh glare and is a ranking factor for Google's UX signals.
       code_blueprints:
         - language: css
@@ -2387,6 +2405,12 @@ tools:
           answer: Generally, no. Best practice is to store raw, unencoded data in your database, and only encode the HTML entities at the exact moment you are rendering the data out to the browser. This prevents 'double-encoding' issues.
         - question: "Which characters does the encoder change?"
           answer: "Exactly five: & becomes &amp;, < becomes &lt;, > becomes &gt;, double quote becomes &quot; and single quote becomes &#039;. Everything else, including accented letters and symbols, passes through unchanged. Decoding reverses entities but also strips any real tags in the input, leaving only their text."
+        - question: "What is the difference between HTML encoding and URL encoding?"
+          answer: "HTML encoding escapes the characters that are special in markup (&, <, >, quotes) as entities such as &amp; and &lt;. URL encoding percent-escapes characters that are special in addresses, such as spaces becoming %20 and & becoming %26. Using one where the other belongs either breaks links or leaves markup unescaped."
+        - question: "What are HTML entities?"
+          answer: "HTML entities are named or numbered references that represent characters in markup: &copy; and &#169; both mean ©, and &lt; means <. They exist so characters that would be parsed as markup, or that are hard to type, can appear as text. Browsers decode them when rendering the page."
+        - question: "Do I need to encode apostrophes in HTML?"
+          answer: "Only inside a single-quoted attribute value, where an apostrophe would end the attribute early. In normal page text and double-quoted attributes, apostrophes are safe as-is. This encoder converts them to &#039; anyway, which renders identically and is safe in every attribute style."
       practical_application: HTML encoding neutralizes Cross-Site Scripting (XSS) payloads by converting execution characters (`<`, `>`, `"`) into safe HTML entities (`&lt;`, `&gt;`). If user-generated content (like blog comments or forum posts) is injected directly into the DOM without encoding, attackers can steal authentication cookies.
       code_blueprints:
         - language: javascript
@@ -2472,6 +2496,12 @@ tools:
           answer: Because the number was read in the wrong unit. A seconds value interpreted as milliseconds shrinks a thousandfold and lands in January 1970 — 1700000000 read that way is 20 January 1970. A millisecond value interpreted as seconds stretches a thousandfold into the year 55840. This converter guesses the unit from the digit count, which covers seconds and milliseconds. Microsecond timestamps (16 digits) pasted here are read as milliseconds — divide by 1,000 first.
         - question: Is a Unix timestamp the same in every timezone?
           answer: Yes — that is the point of it. The number names one instant worldwide; timezones only change how it is written down. 1700000000 is 22:13:20 on 14 November 2023 in London and 03:13:20 on 15 November in Karachi (UTC+5) — two labels, one moment. It is also why the timestamp itself never shifts for daylight saving; only its local display does.
+        - question: "How do I convert a Unix timestamp to a date in Excel?"
+          answer: "Use =(A1/86400)+DATE(1970,1,1) where A1 holds the timestamp in seconds, then format the cell as a date-time. The result is in UTC; add your timezone offset in hours divided by 24 if you need local time."
+        - question: "How do I get the current Unix timestamp in code?"
+          answer: "In JavaScript, Math.floor(Date.now()/1000) gives seconds; in Python, int(time.time()); in SQL, UNIX_TIMESTAMP() in MySQL or EXTRACT(EPOCH FROM NOW()) in PostgreSQL. All return seconds since 1970-01-01T00:00:00Z, ignoring leap seconds."
+        - question: "Why does my timestamp have 13 digits?"
+          answer: "Because it is in milliseconds, not seconds. JavaScript Date.now() returns 13-digit milliseconds, while Unix timestamps in APIs and databases are usually 10-digit seconds. Divide a 13-digit value by 1,000 before treating it as a Unix timestamp, or the date lands tens of thousands of years in the future."
       practical_application: |-
         Start with one real conversion. The timestamp 1700000000 is Tuesday 14 November 2023, 22:13:20 in UTC — 2023-11-14T22:13:20Z in ISO 8601. The same instant reads 03:13:20 on Wednesday 15 November in Karachi (UTC+5) and 17:13:20 on Tuesday 14 November in New York (EST, UTC-5). In milliseconds it is 1700000000000, and this converter reads both forms to the same second — it tells them apart by digit count (10 for seconds, 13 for milliseconds, 16 for the microsecond timestamps some logging systems emit, which pasted here are misread as milliseconds and land in the year 55840).
 
@@ -2650,6 +2680,12 @@ tools:
           answer: Yes. Paste the text in and it is counted exactly as pasted; because words split on any whitespace — spaces, tabs, line breaks — text copied from a table counts cell by cell. There is no file upload, so for a document, copy the text across first.
         - question: What is a good average sentence length?
           answer: "About 15 to 20 words per sentence is a comfortable average for clear writing; much beyond that, readers lose the thread. This tool does not count sentences, so count them in your draft and divide the word count by that number. For a full readability score rather than a single average, try the Readability Checker tool."
+        - question: "How many words are on a typical page?"
+          answer: "A double-spaced page in a standard 12pt font holds roughly 250 words, and a single-spaced page roughly 500. That is why a 10-page double-spaced essay is usually a 2,500-word target. Margins, headings and font size move the real number, so treat page counts as estimates and word counts as exact."
+        - question: "Does the word counter count numbers as words?"
+          answer: "Yes. Anything separated by whitespace counts, so \"2026\" and \"10\" are each one word, and \"10,000\" is also one word because the comma does not split it. A standalone dash with spaces around it counts as a word of its own, which is worth knowing when you are a few words over a strict limit."
+        - question: "What is the difference between word count and character count?"
+          answer: "Word count measures length for readers and assignments; character count measures length for systems with hard limits, such as a 280-character post or a meta description. The same sentence can be short in words and long in characters if it uses long words, which is why both numbers are shown together."
       practical_application: |
         Here is a real check, start to finish — a short passage about a student trimming an essay:
 
@@ -3119,6 +3155,12 @@ tools:
           answer: Always use hyphens! Google's algorithm explicitly treats hyphens as word separators. If you use an underscore (like 'my_new_post'), Google reads it as one giant word ('mynewpost'), which severely hurts your ranking potential.
         - question: Does this tool handle foreign languages or accents?
           answer: Yes, our normalization engine automatically converts accented characters (like 'é' or 'ç') into their standard English equivalents ('e' and 'c') to ensure maximum browser compatibility.
+        - question: "What is the ideal length for a URL slug?"
+          answer: "Three to five descriptive words is a good target: long enough to say what the page is about, short enough to share and remember. Search engines do not reward stuffing extra keywords in, and long slugs get truncated in results and social shares."
+        - question: "What is the difference between a slug, a permalink and a URL?"
+          answer: "The URL is the full address. The permalink is the permanent URL of a post, as opposed to archive or search URLs. The slug is just the human-readable final part of that URL, such as my-first-post in example.com/blog/my-first-post/."
+        - question: "Can I change a slug after publishing?"
+          answer: "You can, but the old URL stops working unless you add a permanent (301) redirect from the old slug to the new one. Without it, bookmarks, backlinks and indexed results land on a 404. Change slugs rarely, and always redirect."
       technical_specs:
         - label: Format
           value: URL-Safe String
@@ -3409,6 +3451,12 @@ tools:
           answer: PNG is a 'lossless' format, meaning it doesn't compress color data well for complex photographs. If you are resizing a complex photograph and want a small file size, you should always select JPEG or WebP as your output format. Save PNG exclusively for simple logos or images requiring transparent backgrounds.
         - question: Are my personal photos being uploaded to your servers for processing?
           answer: No! Privacy is our core guarantee. The entire image decoding, resizing, and re-encoding process happens within your own computer's RAM inside your browser. No files are ever transmitted.
+        - question: "Can I resize an image without losing quality?"
+          answer: "Downsizing always discards pixels, but if the result is displayed at or below its new dimensions, no visible quality is lost. Loss appears when a small image is displayed large, or when lossy re-encoding is applied repeatedly. Keep the original file as your master copy."
+        - question: "What image size should I use for a website hero?"
+          answer: "Around 1920 pixels wide covers most full-width heroes on desktop; serve smaller variants (such as 768 and 1280 wide) to phones with responsive images so mobile visitors do not download the desktop file. Compress after resizing, not before."
+        - question: "How many pixels do I need for printing?"
+          answer: "Multiply the print size in inches by 300 for sharp print: an 8x10 inch print needs 2400x3000 pixels. At 150 DPI the same print needs 1200x1500 and looks acceptable at arm's length. Screen use ignores DPI entirely."
       technical_specs:
         - label: Engine
           value: HTML5 Canvas
@@ -3498,6 +3546,12 @@ tools:
           answer: SHA-256 is designed to be fast, which makes it easier to crack via brute force. Bcrypt is intentionally slow and adaptive.
         - question: "Can I verify a password against a bcrypt hash here?"
           answer: "No, this tool only generates hashes; it has no compare/verify function. Verification belongs in your application code (for example bcrypt.compare in Node or checkpw in Python), where the stored hash's embedded salt and cost are read back automatically. Never paste a real user's password and stored hash into a web page to test them."
+        - question: "Is bcrypt still secure for password storage?"
+          answer: "Yes, when used at a sensible cost (12 or higher today) it remains an accepted password hash, though Argon2id is preferred for new systems because it also resists GPU attacks with memory hardness. What is never acceptable is a fast hash such as SHA-256, which lets attackers test billions of guesses per second."
+        - question: "How should I store a bcrypt hash in a database?"
+          answer: "Store the full 60-character string in a CHAR(60) or VARCHAR(60) column. The algorithm, cost factor and salt are embedded in the string itself, so no extra columns are needed, and verification libraries parse them back out automatically."
+        - question: "Do I need to store the salt separately?"
+          answer: "No. Bcrypt generates a fresh random salt for every hash and embeds it in the output string, between the cost prefix and the digest. Storing the complete hash stores the salt with it, which is why the same password hashes differently every time."
       practical_application: Bcrypt is the industry standard for password storage because its 'work factor' intentionally slows down brute-force attacks. When migrating user databases or manually verifying compromised accounts, a standalone Bcrypt tool allows security teams to validate hashes without exposing raw credentials to a live environment.
       code_blueprints:
         - language: python
@@ -4185,6 +4239,12 @@ tools:
           answer: This tool focuses on *explanation*. For real-time testing against sample strings, use our 'Regex Tester' tool in the sidebar.
         - question: "Which regex constructs does the explainer cover?"
           answer: "Only a fixed shortlist: ^ and $ anchors, the + quantifier, a literal @, an escaped dot \\., a {2,6} repeat and one specific character class from the pre-filled email pattern. Groups, alternation, *, ?, other repeats, \\d, \\w, \\s, lookarounds and flags are not explained, and the pattern is never run against sample text. Use the Regex Tester to see what a pattern actually matches."
+        - question: "What do ^ and $ mean in a regular expression?"
+          answer: "^ anchors the match to the start of the string (or line, with the m flag) and $ anchors it to the end. Without them, a pattern matches anywhere inside the text, which is why validation patterns usually include both: ^[0-9]+$ accepts \"123\" but not \"abc123\"."
+        - question: "What do \\d, \\w and \\s mean in regex?"
+          answer: "\\d matches a digit 0-9, \\w matches a word character (letters, digits and underscore), and \\s matches whitespace including spaces, tabs and newlines. Their uppercase forms \\D, \\W and \\S match everything except those sets."
+        - question: "What is the difference between greedy and lazy quantifiers?"
+          answer: "A greedy quantifier such as .+ takes as much as it can while still allowing the rest of the pattern to match; a lazy one such as .+? takes as little as possible. On \"<b>bold</b>\", <.+> matches the entire string and <.+?> matches only <b>."
       practical_application: Regular Expressions (Regex) are powerful text parsing tools used for form validation, data extraction, and server log analysis. However, a poorly written regex can cause Catastrophic Backtracking, completely locking up a Node.js server's event loop (Regex Denial of Service - ReDoS). Breaking down the regex into a visual tree is essential for code review.
       code_blueprints:
         - language: javascript
@@ -7756,6 +7816,12 @@ tools:
           answer: Currently, this specific tool is hyper-optimized for IPv4 bitwise mathematics and legacy Class A/B/C routing. A dedicated, 128-bit IPv6 hexadecimal subnetting tool is required for modern IPv6 addressing.
         - question: "Why does a /31 or /32 show zero usable hosts?"
           answer: "Because the calculator always subtracts the network and broadcast addresses, which breaks down at the extremes: a /32 is a single host route with one usable address, and a /31 point-to-point link has two usable addresses under RFC 3021. Its first/last host values for those prefixes fall outside the block, and a /0 prefix computes the wrong mask, so use it for ordinary prefixes such as /8 to /30."
+        - question: "How many usable hosts are in a /24, /25 and /26?"
+          answer: "A /24 has 254 usable hosts, a /25 has 126, and a /26 has 62. Each extra prefix bit halves the block: total addresses are 2^(32-prefix), minus 2 for the network and broadcast addresses."
+        - question: "What does CIDR notation like /24 mean?"
+          answer: "The number after the slash counts the network bits in the address. /24 means the first 24 bits identify the network and the remaining 8 bits identify hosts, giving 256 addresses. A bigger number means a smaller subnet: /30 has only 4 addresses."
+        - question: "What are the private IP address ranges?"
+          answer: "10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 to 172.31.255.255) and 192.168.0.0/16 are reserved for private networks and are not routed on the public internet. Home routers almost always use 192.168.x.x; cloud VPCs commonly use 10.x.x.x."
       practical_application: Subnetting divides a massive IP network into smaller, secure, and manageable logical networks. Cloud architects rely on CIDR (Classless Inter-Domain Routing) notation when designing AWS VPCs (Virtual Private Clouds) to ensure public-facing subnets are strictly isolated from private database subnets.
       code_blueprints:
         - language: yaml
@@ -8103,6 +8169,12 @@ tools:
             on/off signals.
         - question: What is SOS in Morse code?
           answer: "... --- ... with spaces between the letters in this tool: three dots, three dashes, three dots. Written run together as ...---... it is the international distress signal, but the decoder here needs the spaces (and ' / ' between words) to tell the letters apart."
+        - question: "What is the Morse code for numbers?"
+          answer: "Digits use five symbols each: 1 is .----, 2 is ..---, 3 is ...--, 4 is ....-, 5 is ....., 6 is -...., 7 is --..., 8 is ---.., 9 is ----. and 0 is -----. The pattern is easy to remember: dots give way to dashes as the digit grows."
+        - question: "What does SOS stand for in Morse code?"
+          answer: "SOS (... --- ...) does not stand for words; it was chosen because the pattern is unmistakable and easy to send under stress. Phrases like \"Save Our Souls\" are backronyms invented afterwards."
+        - question: "How is Morse code different from the NATO phonetic alphabet?"
+          answer: "Morse encodes letters as dots and dashes for telegraphy and radio signalling. The NATO phonetic alphabet (Alfa, Bravo, Charlie) spells letters as whole words so they survive noisy voice channels. One replaces the signal, the other clarifies speech."
       practical_application: >-
         Morse code is the ultimate fallback for low-bandwidth, high-noise
         communication environments. In software, it is occasionally utilized in
@@ -8983,6 +9055,12 @@ tools:
           answer: Yes, the parser fully resolves YAML anchors (&) and aliases (*) during the parsing phase. It merges referenced structures into the final JSON output, producing valid, fully expanded JSON objects.
         - question: Why does the YAML parser throw a syntax error when using tab characters?
           answer: The official YAML specifications forbid using tab characters for indentation. All indentation must be done using standard spaces (typically 2 or 4 spaces). If you paste text containing tabs, our validator will highlight the exact line to help you correct it.
+        - question: "Why convert YAML to JSON?"
+          answer: "JSON is what APIs, browsers and most programming languages consume natively, while YAML is what humans prefer to edit. Converting lets you author config in YAML and feed it to a JSON-only tool, validate a Kubernetes manifest with JSON tooling, or diff two configs in a normalized form."
+        - question: "How do I convert JSON back to YAML?"
+          answer: "Use the reverse converter: paste JSON and get YAML with the same data. Expect formatting differences on the round trip — comments, quoting style and anchor structure do not survive, because JSON never carried them."
+        - question: "Can I convert a multi-document Kubernetes YAML file?"
+          answer: "Yes, bulk mode reads a stream of documents separated by --- lines, such as a manifest bundle, and prints each document as its own JSON block. Split the blocks before feeding them to a JSON parser, since the combined output is not one valid JSON document."
       keywords:
         - yaml to json converter
         - convert yaml to json online
@@ -9172,6 +9250,12 @@ tools:
           answer: "Indentation between elements is normally insignificant, but whitespace inside mixed content, such as a paragraph with inline elements, can be part of the text. Keep the original file and diff the formatted version if the document mixes text and markup."
         - question: "Can I minify XML here as well as beautify it?"
           answer: "Yes, the same tool collapses whitespace to produce a compact single-line document for transport or storage. Minifying removes the indentation beautifying added, and the same mixed-content caution applies in reverse."
+        - question: "What is the difference between XML and HTML?"
+          answer: "XML is a strict data format: every tag must close, names are case-sensitive, and attribute values must be quoted. HTML is a forgiving document format where browsers repair unclosed tags and ignore case. That strictness is why XML suits feeds, sitemaps and config, while HTML suits pages."
+        - question: "Does an XML formatter validate my XML?"
+          answer: "No. Beautifying only re-indents the text; it does not prove the document is well-formed or that it matches a schema. A tidy-looking result can still contain mismatched tags. Use a real XML parser or validator when you need that guarantee."
+        - question: "Why does my XML file start with <?xml version=\"1.0\"?>?"
+          answer: "That is the XML declaration. It states the XML version and character encoding so parsers read the bytes correctly. It is optional for UTF-8 documents but common in feeds and sitemaps, and when present it must be the first thing in the file."
       practical_application: XML remains the backbone of financial protocols (FIXML), RSS feeds, and enterprise SOAP APIs. Because XML relies heavily on nested tags and namespaces, unformatted XML payloads are nearly impossible to debug. A formatter normalizes indentation, exposing structural errors like unclosed nodes or orphaned attributes.
       code_blueprints:
         - language: javascript
@@ -10390,6 +10474,12 @@ tools:
           answer: "Start around 80% for photographs and compare the preview and file size: lower settings shrink further but add visible artifacts, especially around edges and text. There is no universal saving percentage; an already-compressed JPEG barely shrinks, while a PNG photo usually shrinks a lot when re-encoded as JPEG."
         - question: Are my photos uploaded to your server?
           answer: No. Unlike other online image compressors, this tool processes everything directly inside your browser. Your images never leave your local device, making it 100% secure for compressing sensitive or proprietary photos.
+        - question: "What image quality setting is best for websites?"
+          answer: "For photographs, quality 75-85 is the usual sweet spot: files shrink dramatically from camera originals while artifacts stay hard to see at display size. Go lower for thumbnails and background images, higher for portfolio or product shots people will zoom into."
+        - question: "Can I compress an image without losing quality?"
+          answer: "Lossless compression (PNG optimization, lossless WebP) removes redundant data without changing pixels, but gains are modest on photographs. Lossy JPEG compression gives far smaller files by discarding detail. For photos on the web, a well-chosen lossy setting is normally invisible; for screenshots and logos, lossless formats protect sharp edges."
+        - question: "How do I compress an image to under 100 KB?"
+          answer: "Combine both levers: resize to the dimensions the page actually displays, then lower quality until the file fits. A 4000-pixel photo displayed at 800 pixels wide wastes most of its bytes; resizing first often reaches 100 KB at a higher quality than compression alone."
       practical_application: E-commerce sites are notoriously heavy due to unoptimized product photos. Utilizing WebAssembly (Wasm) ports of MozJPEG or libimagequant allows the browser to perform lossless and lossy compression entirely client-side. This eliminates massive server bandwidth costs and protects user privacy.
       code_blueprints:
         - language: javascript
@@ -12653,6 +12743,12 @@ tools:
           answer: "This tool converts one way only, Markdown to HTML, so it cannot turn HTML back into Markdown. Pasting HTML in passes it through largely untouched, including any inline styles, which is why only Markdown you trust should be converted and published without sanitizing."
         - question: Can I convert an entire web page?
           answer: "No. Paste Markdown source, not a web page. For a full document with tables, links and code fences, use a complete CommonMark parser; this converter is for short, simple Markdown such as release notes, headings and lists."
+        - question: "When should I write Markdown instead of HTML?"
+          answer: "Markdown suits content: articles, documentation, READMEs and notes, where headings, lists and emphasis are most of the structure. HTML suits layout: navigation, forms and components that need classes, attributes and nesting Markdown cannot express. Converting Markdown to HTML at publish time gives you both."
+        - question: "Can I convert a README to HTML with this tool?"
+          answer: "For a simple README, yes: headings, bold, italic, inline code, blockquotes and dash lists convert. Tables, links, images and fenced code blocks are not handled, so a typical GitHub README with badges and tables needs a full CommonMark converter instead."
+        - question: "Does this converter support Markdown tables?"
+          answer: "No. Table syntax with pipes and dashes is outside the supported subset and appears as literal text in the output. For a small table, write the HTML table directly; for a large one, generate it from CSV with a table tool and paste the result."
       practical_application: Markdown is the standard for technical documentation (GitHub Readmes, Obsidian notes) because it removes UI friction. However, web browsers strictly render HTML. Converting Markdown to semantic HTML on the server (using libraries like `remark`) ensures rich text is parsed securely while remaining compatible with headless CMS workflows.
       code_blueprints:
         - language: javascript
@@ -13022,6 +13118,12 @@ tools:
           answer: "2, 4 or 8 spaces per nesting level, with lines wrapped at 80 characters. The formatted result can be copied or downloaded as an .html file."
         - question: "Is my HTML uploaded anywhere?"
           answer: "No. Formatting runs in your browser with the js-beautify library; the markup you paste is not sent to a server by this tool."
+        - question: "How do I beautify HTML in VS Code?"
+          answer: "Open the file and press Shift+Alt+F (Format Document), or right-click and choose Format Document. VS Code's built-in HTML formatter indents by nesting level. Use this online formatter when you only have a fragment, such as markup copied from an email template or a CMS field."
+        - question: "What is the difference between an HTML formatter and a validator?"
+          answer: "A formatter only changes whitespace and indentation; a validator checks the markup against the HTML specification and reports unclosed tags, bad nesting and invalid attributes. Formatted HTML can still be invalid, so run a validator when the page renders incorrectly."
+        - question: "Can formatting HTML change how the page renders?"
+          answer: "Almost never, with one exception: whitespace between inline elements is rendered as a space. Re-indenting markup such as <span>a</span><span>b</span> across lines can introduce a visible gap. Diff the result and check inline-element runs before shipping."
       keywords:
         - html formatter online
         - beautify html code
@@ -13460,6 +13562,12 @@ tools:
             No. Formatting only changes whitespace and layout: the same keys,
             values and list items come out, with two-space indents and block-style
             lists. The one exception is comments, which are removed.
+        - question: "What is the difference between YAML and JSON?"
+          answer: "YAML is a human-first superset-style format for configuration: indentation defines structure, comments are allowed, and quoting is usually optional. JSON is stricter and machine-first: braces, quoted keys, no comments. Most YAML converts cleanly to JSON, which is why tools offer YAML-to-JSON conversion for APIs that only accept JSON."
+        - question: "Why are tabs not allowed for YAML indentation?"
+          answer: "The YAML specification forbids tab characters in indentation because tabs render at different widths in different editors, which would make the structure ambiguous. Use spaces, conventionally two per level, and set your editor to insert spaces in .yaml files to stop the error recurring."
+        - question: "How many spaces should YAML be indented?"
+          answer: "Two spaces per level is the near-universal convention in Kubernetes, GitHub Actions and Docker Compose files. YAML itself accepts any consistent amount, but mixing 2 and 4 spaces in one file is a common source of parse errors, which is what formatting normalizes."
       practical_application: >-
         A config file that grew by copy-paste usually has mixed indents and a
         flow-style list somewhere. Take the tool's own sample — server indented
@@ -13543,6 +13651,12 @@ tools:
             required, properties and items. format, allOf, anyOf, oneOf and
             additionalProperties are not checked yet, so a schema using them will
             not be fully enforced.
+        - question: "What does additionalProperties: false do in JSON Schema?"
+          answer: "It forbids any field not listed under properties, which catches typos and unexpected data in strict APIs. Note this validator ignores additionalProperties, so a pass here does not prove a payload has no extra fields; use a full draft 2020-12 validator for that check."
+        - question: "Which JSON Schema draft should I use?"
+          answer: "Draft 2020-12 is the current version and what most new tooling targets; draft-07 is still widespread in older APIs and form generators. The core keywords used here — type, required, properties, items, enum, pattern — behave the same across drafts, so simple schemas are portable."
+        - question: "How do I validate an API response against a schema?"
+          answer: "Save a real response body, write or generate a schema from the fields your code depends on, then validate the saved body whenever the API changes. Checking only the fields you consume, rather than the whole payload, keeps the test stable when the provider adds new fields."
       practical_application: >-
         An API that rejects a request with a bare "invalid payload" tells you
         nothing; this validator tells you the exact field. Take the tool's own
@@ -13633,6 +13747,12 @@ tools:
             418 or 451, are not included.
         - question: "What is the difference between 401 and 403?"
           answer: "401 Unauthorized means the request has no valid authentication: log in or send credentials and retry. 403 Forbidden means the server understood who you are and still refuses; re-authenticating will not change the answer."
+        - question: "What is the difference between 301 and 302 redirects for SEO?"
+          answer: "A 301 tells search engines the move is permanent, so indexing and ranking signals consolidate on the new URL. A 302 says the move is temporary and the original URL stays indexed. Use 301 for real migrations and 302 for short-lived detours such as maintenance or A/B tests."
+        - question: "What does a 503 error mean and how do I fix it?"
+          answer: "503 Service Unavailable means the server is up but cannot handle the request right now — overload, maintenance, or a dependency being down. It is usually temporary: retry later, check whether the host is rate-limiting you, and return Retry-After from your own API when you send a 503."
+        - question: "Should I return 403 or 404 for a resource the user cannot see?"
+          answer: "Returning 404 hides whether the resource exists, which is safer for private data such as another user's documents. Returning 403 is clearer for resources whose existence is public but access is restricted. Pick based on whether existence itself is sensitive."
       practical_application: >-
         A checkout endpoint makes all three decisions in one request. The body is
         not valid JSON: return 400 Bad Request — the server cannot parse it. The

@@ -40,6 +40,19 @@ function normalizeContract(raw: any): ToolContract | null {
     },
     related: Array.isArray(raw.related) ? raw.related : [],
     examples: Array.isArray(raw.examples) ? raw.examples : [],
+    referenceTable:
+      raw.referenceTable &&
+      typeof raw.referenceTable.title === 'string' &&
+      Array.isArray(raw.referenceTable.columns) &&
+      Array.isArray(raw.referenceTable.rows)
+        ? {
+            title: raw.referenceTable.title,
+            columns: raw.referenceTable.columns.map(String),
+            rows: raw.referenceTable.rows
+              .filter((r: any) => Array.isArray(r))
+              .map((r: any[]) => r.map(String)),
+          }
+        : undefined,
     edgeCases: Array.isArray(raw.edgeCases) ? raw.edgeCases : [],
     sources: Array.isArray(raw.sources) ? raw.sources : [],
     author: typeof raw.author === 'string' ? raw.author : '',

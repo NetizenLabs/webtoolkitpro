@@ -125,7 +125,7 @@ By default in an unconfigured browser, yes. However, the entire point of `rem` i
 
 **Related tools:**
 - [CSS Unit Converter](https://wtkpro.site/tools/css-unit-converter/) — Convert between px, rem, em, pt, vw and vh when a layout needs more than the px-to-rem step covered above.
-- [CSS Box Shadow Generator](https://wtkpro.site/tools/css-shadow-gen/) — Generate complex, layered shadows using precise pixel measurements.
+- [CSS Box Shadow Generator](https://wtkpro.site/tools/css-generators/) — Generate complex, layered shadows using precise pixel measurements.
 - [Color Contrast Checker](https://wtkpro.site/tools/color-contrast/) — Ensure your text colors have sufficient contrast ratios to pass WCAG AA and AAA standards.
 
 ---

@@ -127,6 +127,8 @@ Standard validators only know about built-in resources (Deployments, Pods, Servi
 
 **Related tools:**
 - [JSON to YAML Converter](https://wtkpro.site/tools/json-yaml-jsonl-converter/) — Instantly translate JSON payloads into cleanly formatted YAML.
+- [YAML Formatter & Validator](https://wtkpro.site/tools/yaml-formatter/) — Normalize indentation and catch the line that does not parse before you validate.
+- [YAML to JSON Converter](https://wtkpro.site/tools/yaml-to-json/) — Expand anchors and merge keys into plain JSON for tools that only accept JSON.
 - [Base64 Encode/Decode](https://wtkpro.site/tools/base64-encoder-decoder/) — Safely encode your API keys before placing them inside Kubernetes Secret manifests.
 
 ---
