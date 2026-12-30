@@ -399,6 +399,11 @@ const nextConfig = {
       { source: '/blog/llm-latency-ux-impact/', destination: '/guides/performance/', permanent: true },
       { source: '/compare/gzip-vs-brotli', destination: '/blog/gzip-brotli-compression-web-performance/', permanent: true },
       { source: '/compare/gzip-vs-brotli/', destination: '/blog/gzip-brotli-compression-web-performance/', permanent: true },
+      // GSC 404 fix (2026-12-30): /tools/compare variant + absorbed JSON post
+      { source: '/tools/compare/gzip-vs-brotli', destination: '/blog/gzip-brotli-compression-web-performance/', permanent: true },
+      { source: '/tools/compare/gzip-vs-brotli/', destination: '/blog/gzip-brotli-compression-web-performance/', permanent: true },
+      { source: '/blog/the-ultimate-guide-to-json-formatter', destination: '/guides/json/', permanent: true },
+      { source: '/blog/the-ultimate-guide-to-json-formatter/', destination: '/guides/json/', permanent: true },
       { source: '/blog/css-units-explained', destination: '/guides/css/', permanent: true },
       { source: '/blog/css-units-explained/', destination: '/guides/css/', permanent: true },
       { source: '/blog/modern-css-architecture', destination: '/guides/css/', permanent: true },
