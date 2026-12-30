@@ -149,6 +149,7 @@ RELATED TOOLS / INTERNAL LINKS
 ═══════════════════════════════════════════════════════ -->
 **Related tools:**
 - [Redirect Checker](https://wtkpro.site/tools/redirect-checker/) — Audit your 301/302 redirect chains to prevent SEO bleed post-migration.
+- [Subnet Calculator](https://wtkpro.site/tools/subnet-calculator/) — Work out network, broadcast and usable host ranges when a migration changes your address block.
 - [What is My IP](https://wtkpro.site/tools/what-is-my-ip/) — Quickly extract your local IPv4/IPv6 address for firewall configuration.
 
 ---

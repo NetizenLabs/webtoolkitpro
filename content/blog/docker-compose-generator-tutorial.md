@@ -158,7 +158,7 @@ Docker Compose automatically looks for a file named exactly `.env` in the same d
 
 **Related tools:**
 - [Docker Compose Generator](/tools/docker-compose-gen/) — Visually build perfectly indented, schema-valid YAML compose files.
-- [JSON to YAML Converter](/tools/json-to-yaml/) — Easily convert data formats when configuring modern CI/CD orchestration tools.
+- [JSON to YAML Converter](/tools/json-yaml-jsonl-converter/) — Easily convert data formats when configuring modern CI/CD orchestration tools.
 
 ---
 

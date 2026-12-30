@@ -637,7 +637,7 @@ export const JsonTreeToGridVisualizer: React.FC = () => {
 
 Pasting proprietary corporate data, customer records, or massive API payloads into un-vetted third-party converter sites exposes your stack to severe data leakage and privacy risks. 
 
-Process your flat files securely using our **[JSON to CSV Converter Tool](/tools/json-to-csv/)**.
+Process your flat files securely using our **[JSON to CSV Converter Tool](/tools/csv-json-xml-converter/)**.
 
 Built strictly on zero-trust principles:
 *   **100% Client-Side Sandbox:** All flattening mapping, array expansions, and CSV conversions execute entirely inside your browser's local sandbox memory. Zero server uploads, zero payload caching.

@@ -96,6 +96,12 @@ for (const c of contracts) {
   if (!Array.isArray(c.related) || !c.related.length || c.related.length > 6) err(`${id}: related must be 1-6 curated slugs`)
   if (!Array.isArray(c.examples) || c.examples.length < 2) err(`${id}: examples needs >=2 real input/output pairs`)
   else for (const ex of c.examples) if (!ex?.title || !ex?.input || !ex?.output) err(`${id}: example missing title/input/output`)
+  if (c.referenceTable !== undefined) {
+    const rt = c.referenceTable
+    if (!rt?.title || !Array.isArray(rt.columns) || rt.columns.length < 2) err(`${id}: referenceTable needs title and >=2 columns`)
+    else if (!Array.isArray(rt.rows) || rt.rows.length < 3) err(`${id}: referenceTable needs >=3 rows`)
+    else for (const row of rt.rows) if (!Array.isArray(row) || row.length !== rt.columns.length) err(`${id}: referenceTable row width != columns`)
+  }
   if (!Array.isArray(c.edgeCases) || c.edgeCases.length < 2) err(`${id}: edgeCases needs >=2 entries`)
   const faq = tool.content?.faq ?? []
   if (faq.length < 3) err(`${id}: registry FAQ count ${faq.length} < 3 (unique-content bar)`)

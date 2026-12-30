@@ -319,7 +319,7 @@ export const SchemaInjector: React.FC<SchemaInjectorProps> = ({ schemaData }) =>
 
 Drafting nested schema graph payloads manually in text editors is notoriously error-prone. To generate valid structured data safely:
 
-Use our highly advanced **[Schema Markup Generator System](/tools/schema-generator/)**.
+Use our highly advanced **[Schema Markup Generator System](/tools/schema-markup-generator/)**.
 
 Engineered on absolute security isolation principles:
 *   **100% Client-Side Executable Sandbox:** All JSON syntax creation, nested property alignments, and validation sequences are processed securely inside your local browser hardware constraints. Zero API network calls, zero data logging.

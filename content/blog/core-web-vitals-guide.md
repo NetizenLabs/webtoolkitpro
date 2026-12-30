@@ -131,7 +131,7 @@ Field data (real Chrome users, via Search Console and the Chrome UX Report) is w
 - **INP:** break up long JavaScript tasks, defer non-critical scripts, and avoid heavy work inside click handlers. INP replaced FID in March 2024 because it measures every interaction, not just the first.
 - **CLS:** set explicit `width`/`height` (or `aspect-ratio`) on images and embeds, and reserve space for banners/ads instead of injecting them above content.
 
-Check your own pages with the [Site Audit Pro](/tools/site-audit-pro/) and keep social/SEO metadata correct with the [Meta Tag Generator](/tools/meta-tag-generator/) while you optimise.
+Check your own pages with the [Site Audit Pro](/tools/site-audit-pro/) and keep social/SEO metadata correct with the [Meta Tag Generator](/tools/meta-tag-generator/) while you optimise. Oversized images are the most common LCP drag: resize them to display dimensions with the [Image Resizer](/tools/image-resizer/), then shrink the file further with the [Image Compressor](/tools/image-compressor-pro/).
 
 ## Frequently asked questions
 

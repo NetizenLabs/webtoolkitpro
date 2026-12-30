@@ -115,6 +115,7 @@ Site migrations almost always fail due to broken 301 redirect mapping. If you ch
 
 **Related tools:**
 - [Sitemap Validator](/tools/sitemap-validator/) — Validate XML sitemaps locally to eliminate 404s and redirect chains.
+- [Word Counter](/tools/word-counter/) — Check title, meta description and content length against platform limits before publishing.
 - [HTML Minifier](/tools/html-minifier/) — Reduce your DOM size and TTFB to improve Core Web Vitals.
 
 ---

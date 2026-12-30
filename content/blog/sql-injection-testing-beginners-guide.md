@@ -31,7 +31,7 @@ robots: "index, follow"
 
 To test for SQL injection (SQLi) vulnerabilities, you must identify input vectors (search bars, URL parameters, authentication forms) and inject characters that interrupt standard SQL syntax, such as a single quote (`'`). If the application returns a raw database error, or if logical tautologies like `' OR 1=1 --` bypass authentication, the input is improperly sanitized. Always perform testing strictly within isolated local environments (like Docker sandboxes) to prevent accidental data destruction, and remediate vulnerabilities by enforcing parameterized queries on the backend.
 
-👉 **[Try the SQL Formatter free →](https://wtkpro.site/tools/sql-formatter/)** — Visualize and clean up messy SQL injection payloads to understand exactly how they manipulate query logic.
+👉 **[Try the SQL Formatter free →](https://wtkpro.site/tools/sql-toolkit/)** — Visualize and clean up messy SQL injection payloads to understand exactly how they manipulate query logic.
 
 ---
 
@@ -121,7 +121,7 @@ Most modern Object-Relational Mappers (ORMs) like Prisma, TypeORM, or Entity Fra
 ---
 
 **Related tools:**
-- [SQL Formatter](https://wtkpro.site/tools/sql-formatter/) — Format, visualize, and debug complex SQL injection payloads safely.
+- [SQL Formatter](https://wtkpro.site/tools/sql-toolkit/) — Format, visualize, and debug complex SQL injection payloads safely.
 - [URL Encoder/Decoder](https://wtkpro.site/tools/url-encoder/) — URL-encode your SQLi payloads to bypass basic WAF and frontend sanitization filters.
 
 ---
